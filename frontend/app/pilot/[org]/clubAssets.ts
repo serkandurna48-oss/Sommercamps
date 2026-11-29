@@ -73,7 +73,7 @@ const JK_ASSETS: ClubAssets = {
   heroMobileOrigin: '50% 90%',
   heroPositionMobile: '50% 88%',
   heroMobileBanner: true,
-  // Five photos from training, shown as a slideshow next to the "Über uns" text (Serkan 17.11.).
+  // Photos from training, shown as a slideshow next to the "Über uns" text (Serkan 17.11., three more 29.11.).
   aboutSlideshow: true,
   galleryImages: [
     '/jk/about/01.jpg',
@@ -81,6 +81,9 @@ const JK_ASSETS: ClubAssets = {
     '/jk/about/03.jpg',
     '/jk/about/04.jpg',
     '/jk/about/05.jpg',
+    '/jk/about/06.jpg',
+    '/jk/about/07.jpg',
+    '/jk/about/08.jpg',
   ],
   galleryAltTexts: {
     '/jk/about/01.jpg': 'Trainer Jan-Maximilian Krug klatscht mit einem Spieler ab',
@@ -88,6 +91,9 @@ const JK_ASSETS: ClubAssets = {
     '/jk/about/03.jpg': 'Trainer erklärt einem jungen Spieler eine Übung am Ball',
     '/jk/about/04.jpg': 'Spieler bei einer Ballübung im Training',
     '/jk/about/05.jpg': 'Zwei Spieler der JK Performance Academy Arm in Arm',
+    '/jk/about/06.jpg': 'Gruppenfoto der Spieler und Trainer der JK Performance Academy auf dem Platz',
+    '/jk/about/07.jpg': 'Jan-Maximilian Krug mit Familie und einem Spielball',
+    '/jk/about/08.jpg': 'Trainer Jan-Maximilian Krug lacht beim Training',
   },
   logoImage: '/jk/logo.jpg',
   campGallery: {
@@ -104,12 +110,12 @@ const JK_ASSETS: ClubAssets = {
     heading: 'Unser Team',
     leadRole: 'Gründer',
     photo: { src: '/jk/team/trainerteam.jpg', alt: 'Trainerteam der JK Performance Academy' },
-    // Names and roles as confirmed by Jan (17.11.2026).
+    // Names, roles and order as confirmed by Jan (23.11.2026).
     members: [
+      { name: 'Danny Breitfelder', role: 'Partner-Trainer', imageSrc: '/jk/team/danny-breitfelder.jpg', imagePosition: '45% 20%' },
       { name: 'Jan Baruschka', role: 'Partner-Trainer', imageSrc: '/jk/team/jan-baruschka.jpg', imagePosition: 'center 30%' },
       { name: 'Christian Andrecht', role: 'Partner-Trainer', imageSrc: '/jk/team/christian-andrecht.jpg', imagePosition: 'center 25%' },
-      { name: 'Danny Breitfelder', role: 'Gast-Profi', imageSrc: '/jk/team/danny-breitfelder.jpg', imagePosition: '45% 20%' },
-      { name: 'Jil Krug', imageSrc: '/jk/team/jil-krug.jpg', imagePosition: 'center 25%' },
+      { name: 'Jil-Viviane Wiegand', role: 'Partner', imageSrc: '/jk/team/jil-viviane-wiegand.jpg', imagePosition: 'center 25%' },
       // Members without a photo are not shown on the page until one is added.
       { name: 'Serkan Durna', role: 'Gast-Profi und IT-Koordinator' },
     ],

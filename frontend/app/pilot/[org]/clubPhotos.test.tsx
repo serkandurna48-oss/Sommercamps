@@ -52,14 +52,20 @@ it('JK page shows the slideshow in "Über uns", camp photos, the trainer team an
   const about = html.slice(html.indexOf('id="s-ueber-uns"'))
   expect(about).toContain('about-slides')
   expect(about).not.toContain('about-media')
-  expect((about.match(/class="about-slide( is-active)?"/g) ?? [])).toHaveLength(5)
+  expect((about.match(/class="about-slide( is-active)?"/g) ?? [])).toHaveLength(8)
 
   const camps = html.slice(html.indexOf('id="s-camps"'), html.indexOf('id="s-ueber-uns"'))
   expect(camps).toContain('Eindrücke aus unseren Camps')
   expect((camps.match(/camp-gallery-item /g) ?? [])).toHaveLength(4)
 
   expect(html).toContain('id="team-heading"')
-  for (const name of ['Jan Baruschka', 'Christian Andrecht', 'Danny Breitfelder', 'Jil Krug']) expect(html).toContain(name)
+  for (const name of ['Jan Baruschka', 'Christian Andrecht', 'Danny Breitfelder', 'Jil-Viviane Wiegand']) expect(html).toContain(name)
+  expect(html).not.toContain('Jil Krug')
+  // Danny leads the trainer grid and is a partner trainer (Jan 23.11.2026).
+  const grid = html.slice(html.indexOf('class="team-grid"'))
+  expect(grid.indexOf('Danny Breitfelder')).toBeLessThan(grid.indexOf('Jan Baruschka'))
+  expect(grid).not.toContain('Gast-Profi')
+  expect(grid).toMatch(/Jil-Viviane Wiegand<\/h3><p class="team-role">Partner<\/p>/)
   // Members without a photo stay hidden until a photo exists.
   expect(html).not.toContain('Serkan Durna')
   expect(html).not.toContain('team-initials')

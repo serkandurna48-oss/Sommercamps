@@ -18,8 +18,9 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
       return NextResponse.json({ error: 'not_found' }, { status: 404, headers: HEADERS })
     }
     const list = await fetchTrainingOffers(orgSlug)
-    const details = (await Promise.all(list.map(offer => fetchTrainingOffer(orgSlug, offer.slug))))
-      .filter(detail => detail !== null)
+    // One broken offer must not hide all others: failed or vanished offers are skipped.
+    const outcomes = await Promise.allSettled(list.map(offer => fetchTrainingOffer(orgSlug, offer.slug)))
+    const details = outcomes.flatMap(outcome => outcome.status === 'fulfilled' && outcome.value ? [outcome.value] : [])
     return NextResponse.json(buildTrainingFeed(org, details, request.nextUrl.origin), { headers: HEADERS })
   } catch {
     return NextResponse.json({ error: 'unavailable' }, { status: 502, headers: { ...HEADERS, 'Cache-Control': 'no-store' } })

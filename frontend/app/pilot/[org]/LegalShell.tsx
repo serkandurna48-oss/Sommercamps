@@ -8,6 +8,7 @@ import type { OrganizationPublic } from '../../lib/saasApi'
 import { orgShortCode } from '../../lib/parentFlowFormat'
 import { withDefaultDesign } from './defaultDesign'
 import { safeWebsiteUrl } from '../../lib/websiteUrl'
+import { participantModeOf } from '../../lib/participantMode'
 import GrainOverlay from './GrainOverlay'
 import { publicFontClassName } from './publicFonts'
 import PublicFooter from './PublicFooter'
@@ -24,8 +25,9 @@ export default function LegalShell({ org: storedOrg, children }: { org: Organiza
   const ground = THEME_SURFACE[org.theme] ?? THEME_SURFACE.tradition
   const brand = computeBrandSafe(org.primary_color, ground)
   const short = orgShortCode(org.name)
-  // Providers with their own website: the header leads back there, not to the CampsPilot page.
-  const website = safeWebsiteUrl(org.website_url)
+  // Self-booking providers (personal trainers) with their own website: that website is the
+  // front door, so the header leads back there. Clubs keep the way back to their CampsPilot page.
+  const website = participantModeOf(org) === 'self' ? safeWebsiteUrl(org.website_url) : null
 
   return (
     <div

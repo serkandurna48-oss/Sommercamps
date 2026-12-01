@@ -45,3 +45,14 @@ it('is 502 without caching when the API fails', async () => {
   expect(res.status).toBe(502)
   expect(res.headers.get('cache-control')).toBe('no-store')
 })
+
+it('skips an offer whose details fail instead of failing the whole feed', async () => {
+  vi.mocked(fetchTrainingOffers).mockResolvedValueOnce([{ slug: 'a' }, { slug: 'kaputt' }] as never)
+  vi.mocked(fetchTrainingOffer).mockImplementation(async (_org, slug) => {
+    if (slug === 'kaputt') throw new Error('500')
+    return detail as never
+  })
+  const res = await call()
+  expect(res.status).toBe(200)
+  expect((await res.json()).offers).toHaveLength(1)
+})

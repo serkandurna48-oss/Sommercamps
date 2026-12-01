@@ -719,7 +719,7 @@ footer a{text-decoration:none}footer a:hover{color:var(--ink)}
         card.append(el('h3', null, o.location || o.title));
         const meta = el('p', 'slot-meta');
         if (o.price) meta.append(el('b', null, o.price), ' · ');
-        meta.append(o.duration_minutes + ' Min. 1:1 mit Volkan');
+        meta.append(o.duration_minutes + ' Min. ' + (o.kind === 'gruppe' ? 'in der Gruppe' : '1:1 mit Volkan'));
         card.append(meta);
         const list = el('ul', 'slot-list');
         for (const s of o.sessions) {

@@ -22,6 +22,7 @@ it('lists offers with bookable sessions and direct booking links', () => {
   expect(feed.offers).toHaveLength(1)
   const [o] = feed.offers
   expect(o.title).toBe('PT a')
+  expect(o.kind).toBe('einzel')
   expect(o.price).toBe('69 €')
   expect(o.url).toBe(`${origin}/pilot/pt/training/a`)
   // Full sessions are not offered as a direct link.

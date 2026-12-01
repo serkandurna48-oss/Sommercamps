@@ -20,6 +20,7 @@ export interface TrainingFeedSession {
 
 export interface TrainingFeedOffer {
   title: string
+  kind: 'einzel' | 'gruppe'
   description: string | null
   location: string | null
   duration_minutes: number
@@ -48,6 +49,7 @@ export function buildTrainingFeed(
     const first = bookable[0]
     feedOffers.push({
       title: offer.title,
+      kind: offer.kind,
       description: offer.description,
       location: offer.location,
       duration_minutes: offer.duration_minutes,

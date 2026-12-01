@@ -75,3 +75,10 @@ it('without own website the header keeps "Zur Übersicht"', async () => {
   expect(html).toContain('Zur Übersicht')
   expect(html).toContain('href="/pilot/pt"')
 })
+
+it('clubs (parents book) keep "Zur Übersicht" even with an own website', async () => {
+  vi.mocked(getPublicOrganization).mockResolvedValueOnce({ ...org, participant_mode: 'guardian' } as OrganizationPublic)
+  const html = renderToStaticMarkup(await TrainingOfferPage({ params: Promise.resolve({ org: 'pt', offerSlug: 'pt-1' }) }))
+  expect(html).toContain('Zur Übersicht')
+  expect(html).not.toContain('Zur Website</a></nav>')
+})

@@ -1695,46 +1695,67 @@
   font-weight: 600;
 }
 
-/* ── „So einfach geht's" ── */
-.cp-public .how-sec {
-  padding-block: 28px;
+/* ── „So einfach geht's" ── eine flache Leiste, für alle Vereine und Themes gleich (Serkan 01.12.):
+   Überschrift klein links, die drei Schritte daneben; am Handy als kurze Zeilen. */
+.cp-public .how-sec { padding-block: 24px 0; }
+.cp-public .how-panel {
+  display: grid;
+  gap: 16px;
+  padding: 24px;
+  border-radius: 24px;
+  background: var(--surface);
+  border: 1px solid var(--line-2, var(--line));
 }
-@media (min-width: 900px) {
-  .cp-public .how-sec {
-    padding-block: 44px;
-  }
+.cp-public[data-theme='akademie'] .how-panel {
+  background: linear-gradient(160deg, rgba(255,255,255,.06), rgba(255,255,255,.02));
+  border-color: rgba(255,255,255,.1);
 }
 .cp-public .how-sec .d2 {
-  margin-bottom: 28px;
+  margin: 0;
+  font-size: 20px;
+  line-height: 1.2;
+  letter-spacing: -.01em;
 }
 .cp-public .how-steps {
   display: grid;
-  grid-template-columns: 1fr;
-  gap: 20px;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
 }
 @media (min-width: 680px) {
-  .cp-public .how-steps {
-    grid-template-columns: repeat(3, 1fr);
-  }
+  .cp-public .how-steps { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 .cp-public .how-step {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  padding: 20px 0;
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr);
+  column-gap: 12px;
+  row-gap: 2px;
+  align-items: start;
+  padding: 0;
+  min-height: 0;
 }
 .cp-public .how-num {
-  font-size: 40px;
+  grid-row: 1 / span 2;
+  font-size: 24px;
   font-weight: 700;
-  line-height: 1;
-  opacity: 0.5;
-  display: block;
-  flex-shrink: 0;
+  line-height: 1.1;
+  color: var(--brand-strong, var(--ink));
 }
+.cp-public .how-step .d3 { margin: 0; font-size: 17px; line-height: 1.3; }
 .cp-public .how-step p {
+  margin: 0;
   font-size: 14px;
-  line-height: 1.55;
+  line-height: 1.45;
   color: var(--ink-2);
+}
+@media (min-width: 900px) {
+  .cp-public .how-sec { padding-block: 32px 0; }
+  .cp-public .how-panel {
+    grid-template-columns: 200px minmax(0, 1fr);
+    align-items: center;
+    gap: 32px;
+    padding: 24px 32px;
+  }
+  .cp-public .how-steps { gap: 24px; }
 }
 
 /* ── Trainer-Sektion ── */
@@ -2267,7 +2288,6 @@
   padding: 28px;
   gap: 24px;
 }
-/* how-step: no card frame — large digit + title + text only */
 .cp-public[data-theme='akademie'] .faq {
   background: rgba(255,255,255,.06);
   backdrop-filter: blur(12px);
@@ -2285,7 +2305,6 @@
   border-bottom: none;
 }
 
-/* M5: how-step has no card frame — see base rule */
 .cp-public[data-theme='tradition'] .trainer-sec,
 .cp-public[data-theme='kompakt'] .trainer-sec {
   background: var(--surface);
@@ -2311,7 +2330,6 @@
 .cp-public[data-theme='kompakt'] .faq-item:last-child {
   border-bottom: none;
 }
-/* M5: how-num is now a large digit — no border-radius override needed */
 
 /* ══════════════════════════════════════════════
    M3 — Camp-Detail, Formular, Bestätigung
@@ -3884,26 +3902,6 @@
 .cp-public .booking-facts dt { font-size: 0.8rem; letter-spacing: 0.04em; text-transform: uppercase; opacity: 0.6; }
 .cp-public .booking-facts dd { margin: 2px 0 0; font-weight: 600; }
 
-/* "So einfach geht's" vor den Camps, alle Vereine (KSV 28.10., verallgemeinert 10.11.). */
-.cp-public .how-sec-top { padding-block: 40px 8px; }
-.cp-public .how-sec-top .d2 { margin-bottom: 20px; }
-@media (max-width: 599px) {
-  .cp-public .how-sec-top { padding-block: 32px 0; }
-  /* Kompakt auf dem Handy: Zahl links, Text rechts, damit die Camps schnell folgen. */
-  .cp-public .how-sec-top .how-steps { gap: 16px; }
-  .cp-public .how-sec-top .how-step {
-    display: grid;
-    grid-template-columns: 32px minmax(0, 1fr);
-    column-gap: 12px;
-    row-gap: 4px;
-    padding: 0;
-    min-height: 0;
-  }
-  .cp-public .how-sec-top .how-num { grid-row: 1 / span 2; font-size: 28px; }
-  .cp-public .how-sec-top .how-step .d3 { font-size: 17px; margin: 0; }
-  .cp-public .how-sec-top .how-step p { margin: 0; }
-}
-
 /* Über uns mit Bildern (10.11.): Text links, Bilder rechts; mobil untereinander. */
 .cp-public .about-sec { display: grid; gap: 32px; align-items: center; }
 .cp-public .about-media { display: grid; gap: 12px; grid-template-columns: 1fr 1fr; grid-auto-rows: 160px; }
@@ -4454,6 +4452,21 @@
   border-color: transparent transparent transparent rgba(255,255,255,.8);
 }
 .cp-public .extra-video .extra-media { filter: saturate(.35); opacity: .75; }
+/* Mit Foto: Bild füllt das Fenster, ein Verlauf nach unten bindet es an den Textteil. */
+.cp-public .extra-media.has-photo { height: 200px; background: #0b0f0e; }
+@media (min-width: 700px) { .cp-public .extra-media.has-photo { height: 260px; } }
+.cp-public .extra-media.has-photo img { transition: transform .6s cubic-bezier(.16, 1, .3, 1); }
+.cp-public .extra-media.has-photo::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, rgba(11,15,14,.72) 0%, rgba(11,15,14,.12) 45%, transparent 70%);
+  pointer-events: none;
+}
+.cp-public a.extra-tile:hover .extra-media.has-photo img { transform: scale(1.04); }
+.cp-public .extra-video .extra-media.has-photo { filter: saturate(.55); opacity: 1; }
+.cp-public .extra-video .extra-media.has-photo img { opacity: .6; }
+.cp-public .extra-media.has-photo .extra-play { z-index: 1; background: rgba(11,15,14,.45); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
 .cp-public .extra-body { display: flex; flex: 1; flex-direction: column; align-items: flex-start; gap: 8px; padding: 24px; }
 .cp-public .extra-label { font-size: 13px; font-weight: 600; letter-spacing: .22em; text-transform: uppercase; opacity: .65; }
 .cp-public .extra-title { font-size: 24px; font-weight: 600; line-height: 1.2; overflow-wrap: anywhere; }
@@ -4484,7 +4497,9 @@
   .cp-public #s-trainings a.tr-card:hover,
   .cp-public a.tr-card:hover .tr-go,
   .cp-public a.extra-tile:hover,
-  .cp-public a.extra-tile:hover .extra-cta { transform: none; }
+  .cp-public a.extra-tile:hover .extra-cta,
+  .cp-public a.extra-tile:hover .extra-media.has-photo img { transform: none; }
+  .cp-public .extra-media.has-photo img { transition: none; }
 }
 
 /* Team: Gründer als erste, größere Karte; darunter die Karten des Teams. */

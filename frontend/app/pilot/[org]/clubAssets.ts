@@ -47,8 +47,8 @@ export interface ClubAssets {
   /** Extra tiles below the trainings: external merch shop and a "coming soon" video area. */
   extras?: {
     /** Shown only with an absolute https link; `null` keeps the tile hidden until the shop link is known. */
-    merch?: { href: string | null; title: string; text: string; cta: string; imageSrc?: string; imageAlt?: string }
-    video?: { title: string; text: string }
+    merch?: { href: string | null; title: string; text: string; cta: string; imageSrc?: string; imageAlt?: string; imagePosition?: string }
+    video?: { title: string; text: string; imageSrc?: string; imageAlt?: string; imagePosition?: string }
   }
   /** Trainer team shown below the founder/trainer block. */
   team?: {
@@ -118,10 +118,17 @@ const JK_ASSETS: ClubAssets = {
       title: 'Trikots, Hoodies und mehr',
       text: 'Die Kollektion der JK Performance Academy für Training und Alltag.',
       cta: 'Zum Shop',
+      // Players in the academy kit, already shown in the page slideshow.
+      imageSrc: '/jk/slideshow/01.jpg',
+      imageAlt: 'Spieler der JK Performance Academy im Trikot der Akademie',
+      imagePosition: 'center 30%',
     },
     video: {
       title: 'Videobereich',
       text: 'Trainingsvideos und Analysen für unsere Spielerinnen und Spieler.',
+      imageSrc: '/jk/about/04.jpg',
+      imageAlt: 'Spieler bei einer Ballübung im Training',
+      imagePosition: 'center 40%',
     },
   },
   team: {

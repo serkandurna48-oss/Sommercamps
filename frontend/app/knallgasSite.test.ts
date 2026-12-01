@@ -27,6 +27,12 @@ describe('Coach-Website Knallgas unter /knallgas', () => {
   })
 
   const BOOKING = '/pilot/knallgas-coaching'
+
+  it('Impressum und Datenschutz verlinken auf die Anbieterseiten statt auf tote Sprungmarken', () => {
+    expect(html).toContain(`href="${BOOKING}/impressum"`)
+    expect(html).toContain(`href="${BOOKING}/datenschutz"`)
+    expect(html).not.toMatch(/href="#(impressum|datenschutz)"/)
+  })
   const ptOffer = () => html.match(/<article class="offer reveal" aria-labelledby="h-pt">[\s\S]*?<\/article>/)?.[0] ?? ''
 
   it('Personal Training: primärer Link „Termin buchen“ auf die Buchungsseite', () => {

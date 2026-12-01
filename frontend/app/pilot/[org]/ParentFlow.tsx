@@ -82,16 +82,22 @@ export default function ParentFlow({
   const priceStat = `${samePrice ? '' : 'ab '}${minPriceCents % 100 === 0
     ? `${minPriceCents / 100} €`
     : formatPrice(minPriceCents, camps[0]?.currency ?? 'EUR')}`
+  // Provider without any camp but with trainings (e.g. a personal trainer): the page sells
+  // training slots, so camp wording, the empty camp list and the camp CTAs are replaced.
+  const trainingsOnly = camps.length === 0 && pastCamps.length === 0 && trainings.length > 0
+  const how = trainingsOnly ? publicUI.howItWorksTraining : publicUI.howItWorks
+  const ctaPrimary = trainingsOnly ? 'Termin buchen' : 'Jetzt anmelden'
+  const ctaBrowse = trainingsOnly ? 'Termine ansehen' : 'Camps ansehen'
   // "So einfach geht's" steht bei allen Vereinen vor der Camp-Liste (vorher nur bei KSV, Serkan 28.10.).
   const howSection = (
     <div className="pad how-sec">
       <div className="how-panel">
         <div className="how-head">
           <span className="sec-label">In 3 Schritten</span>
-          <h2 className="d2" data-split>{publicUI.howItWorks.heading}</h2>
+          <h2 className="d2" data-split>{how.heading}</h2>
         </div>
         <div className="how-steps">
-          {publicUI.howItWorks.steps.map((step) => (
+          {how.steps.map((step) => (
             <div key={step.num} className="how-step" data-rise>
               <span className="how-num">{step.num}</span>
               <h3 className="d3">{step.title}</h3>
@@ -123,7 +129,7 @@ export default function ParentFlow({
     [camps, pastCamps, selectedSlug],
   )
   const shortCode = orgShortCode(org.name)
-  const contactName = `Camp-Team ${org.name}`
+  const contactName = trainingsOnly ? org.name : `Camp-Team ${org.name}`
 
   const campsByYear = useMemo(() => {
     const years = new Set(camps.map((c) => c.start_date.slice(0, 4)))
@@ -204,7 +210,11 @@ export default function ParentFlow({
   }
 
   function scrollToCamps() {
-    if (camps.length === 1) {
+    if (trainingsOnly) {
+      const target = document.getElementById('s-trainings')
+      target?.focus({ preventScroll: true })
+      target?.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' })
+    } else if (camps.length === 1) {
       openCamp(camps[0])
     } else {
       const target = document.getElementById('s-camps')
@@ -312,7 +322,9 @@ export default function ParentFlow({
   const heroCopyClass = `in-main${heroImg ? ' hero-scrim' : ''}`
 
   const heading = org.intro_heading?.trim() || org.name
-  const introFull = org.intro_text?.trim() || (participantModeOf(org) === 'self'
+  const introFull = org.intro_text?.trim() || (trainingsOnly
+    ? 'Alle Trainingsangebote auf einen Blick — wählen Sie unten Ihren passenden Termin.'
+    : participantModeOf(org) === 'self'
     ? 'Alle Camps auf einen Blick — wählen Sie unten Ihren passenden Termin.'
     : 'Alle Camps auf einen Blick — wählen Sie unten den passenden Termin für Ihr Kind.')
   const heroIntro = truncateIntroForHero(introFull)
@@ -400,7 +412,7 @@ export default function ParentFlow({
                 </span>
                 <span className="nav-name-trad">{org.name}</span>
               </div>
-              {!isKsv && <button className="nav-cta-brand" type="button" onClick={scrollToCamps}>Jetzt anmelden</button>}
+              {!isKsv && <button className="nav-cta-brand" type="button" onClick={scrollToCamps}>{ctaPrimary}</button>}
             </nav>
             {heroImg && (
               <div className="h-trad-shot">
@@ -417,13 +429,13 @@ export default function ParentFlow({
                     <button className="h-btn-brand" type="button" onClick={scrollToCamps}>Camp auswählen</button>
                   ) : clubAssets?.heroCtaEmphasis ? (
                     <>
-                      <button className="h-btn-brand" type="button" onClick={scrollToCamps}>Jetzt anmelden</button>
+                      <button className="h-btn-brand" type="button" onClick={scrollToCamps}>{ctaPrimary}</button>
                       <button className="h-btn-line" type="button" onClick={scrollToCamps}>Termine ansehen</button>
                     </>
                   ) : (
                     <>
-                      <button className="h-btn-line" type="button" onClick={scrollToCamps}>Camps ansehen</button>
-                      <button className="h-btn-brand" type="button" onClick={scrollToCamps}>Jetzt anmelden</button>
+                      <button className="h-btn-line" type="button" onClick={scrollToCamps}>{ctaBrowse}</button>
+                      <button className="h-btn-brand" type="button" onClick={scrollToCamps}>{ctaPrimary}</button>
                     </>
                   )}
                 </div>
@@ -472,7 +484,7 @@ export default function ParentFlow({
                 </span>
                 <span className="nav-name">{org.name}</span>
               </div>
-              {!isKsv && <button className="nav-cta" type="button" onClick={scrollToCamps}>Jetzt anmelden</button>}
+              {!isKsv && <button className="nav-cta" type="button" onClick={scrollToCamps}>{ctaPrimary}</button>}
             </nav>
             <div className="bg">{heroImg && <Image id="shotB" className="hero-image" src={heroImg} alt="" unoptimized fill priority style={heroImageStyle} />}</div>
             {!heroImg && <div className="veil" />}
@@ -483,8 +495,8 @@ export default function ParentFlow({
                 <p className="intro">{heroIntro}</p>
                 <div className="hero-btns">
                   {isKsv ? <button className="h-btn-solid" type="button" onClick={scrollToCamps}>Camp auswählen</button> : <>
-                  <button className="h-btn-glass" type="button" onClick={scrollToCamps}>Camps ansehen</button>
-                  <button className="h-btn-solid" type="button" onClick={scrollToCamps}>Jetzt anmelden</button>
+                  <button className="h-btn-glass" type="button" onClick={scrollToCamps}>{ctaBrowse}</button>
+                  <button className="h-btn-solid" type="button" onClick={scrollToCamps}>{ctaPrimary}</button>
                   </>}
                 </div>
               </div>
@@ -532,7 +544,7 @@ export default function ParentFlow({
                 </span>
                 <span className="nav-name-trad">{org.name}</span>
               </div>
-              {!isKsv && <button className="nav-cta-brand" type="button" onClick={scrollToCamps}>Jetzt anmelden</button>}
+              {!isKsv && <button className="nav-cta-brand" type="button" onClick={scrollToCamps}>{ctaPrimary}</button>}
             </nav>
             {heroImg && (
               <div className="h-trad-shot">
@@ -549,8 +561,8 @@ export default function ParentFlow({
                     <button className="h-btn-brand" type="button" onClick={scrollToCamps}>Camp auswählen</button>
                   ) : (
                     <>
-                      <button className="h-btn-line" type="button" onClick={scrollToCamps}>Camps ansehen</button>
-                      <button className="h-btn-brand" type="button" onClick={scrollToCamps}>Jetzt anmelden</button>
+                      <button className="h-btn-line" type="button" onClick={scrollToCamps}>{ctaBrowse}</button>
+                      <button className="h-btn-brand" type="button" onClick={scrollToCamps}>{ctaPrimary}</button>
                     </>
                   )}
                 </div>
@@ -619,13 +631,13 @@ export default function ParentFlow({
           <circle cx="12" cy="12" r="9" />
           <path d="M12 7v5l3 2" />
         </svg>
-        <span>Die Anmeldung dauert etwa vier Minuten. Sie brauchen kein Benutzerkonto.</span>
+        <span>{trainingsOnly ? 'Die Buchung dauert nur wenige Minuten. Sie brauchen kein Benutzerkonto.' : 'Die Anmeldung dauert etwa vier Minuten. Sie brauchen kein Benutzerkonto.'}</span>
       </div>
 
       {howSection}
 
       {/* ── Camps ── */}
-      <div className="pad sec" id="s-camps" tabIndex={-1}>
+      {!trainingsOnly && <div className="pad sec" id="s-camps" tabIndex={-1}>
         <div className="sec-head">
           <div>
             <span className="sec-label">{camps.length} {camps.length === 1 ? 'Termin' : 'Termine'}</span>
@@ -688,10 +700,10 @@ export default function ParentFlow({
             </ul>
           </div>
         )}
-      </div>
+      </div>}
 
       {trainings.length > 0 && (
-        <div className="pad sec" id="s-trainings">
+        <div className="pad sec" id="s-trainings" tabIndex={-1}>
           <div className="sec-head">
             <div>
               <span className="sec-label">{trainings.length} {trainings.length === 1 ? 'Angebot' : 'Angebote'}</span>
@@ -869,9 +881,9 @@ export default function ParentFlow({
 
       <div className="pad" style={{ paddingBottom: 40 }}>
         <div className="card" style={{ display: 'flex', flexDirection: 'column', gap: 10 }} data-rise>
-          <h2 className="d3">Fragen zum Camp?</h2>
+          <h2 className="d3">{trainingsOnly ? 'Fragen zum Training?' : 'Fragen zum Camp?'}</h2>
           <p style={{ fontSize: 15, lineHeight: 1.55, color: 'var(--ink-2)' }}>
-            Schreiben Sie dem Camp-Team, wenn Sie Fragen zum Camp haben.
+            {trainingsOnly ? `Schreiben Sie ${org.name}, wenn Sie Fragen zum Training haben.` : 'Schreiben Sie dem Camp-Team, wenn Sie Fragen zum Camp haben.'}
           </p>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 2, fontSize: 14 }}>
             <span className="muted">{contactName}</span>
@@ -892,7 +904,7 @@ export default function ParentFlow({
             <span className="sticky-cta-date">{formatCampDateRange(nextCamp.start_date, nextCamp.end_date)}</span>
           )}
           <button className="sticky-cta-btn" type="button" onClick={scrollToCamps}>
-            Jetzt anmelden
+            {ctaPrimary}
           </button>
         </div>
       </div>}

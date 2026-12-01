@@ -141,3 +141,27 @@ it('Datenschutz: PostHog-Abschnitt nur mit konfiguriertem Analyse-Schlüssel', a
   expect(on).not.toContain('\\n')
   vi.unstubAllEnvs()
 })
+
+it('Datenschutz: Selbstbucher-Anbieter nennt keine Kinder- oder Elterndaten', async () => {
+  vi.mocked(fetchOrganization).mockResolvedValueOnce({ ...DEFAULT_ORG, participant_mode: 'self' } as OrganizationPublic)
+  const html = renderToStaticMarkup(await DatenschutzPage({ params }))
+  expect(html).not.toMatch(/Kind|Eltern|Fußballschule|abholen/)
+  expect(html).toContain('Name und Geburtsdatum der teilnehmenden Person')
+  expect(html).toContain('Brevo')
+})
+
+it('Datenschutz: Eltern-Anbieter behält die Kinder- und Elternangaben', async () => {
+  const html = renderToStaticMarkup(await DatenschutzPage({ params }))
+  expect(html).toContain('Name und Geburtsdatum des Kindes')
+  expect(html).toContain('Wer das Kind abholen darf (optional)')
+})
+
+it('Datenschutz: Selbstbucher mit Analyse-Schlüssel nennt keine Camp-Kennungen', async () => {
+  vi.stubEnv('NEXT_PUBLIC_POSTHOG_KEY', 'phc_test')
+  vi.mocked(fetchOrganization).mockResolvedValueOnce({ ...DEFAULT_ORG, participant_mode: 'self' } as OrganizationPublic)
+  const html = renderToStaticMarkup(await DatenschutzPage({ params }))
+  vi.unstubAllEnvs()
+  expect(html).toContain('PostHog Cloud EU')
+  // "CampsPilot" is the product name in the footer, not camp wording.
+  expect(html).not.toMatch(/Camp(?!sPilot)|Kind|Eltern|Fußballschule|abholen/)
+})

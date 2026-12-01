@@ -2,15 +2,19 @@
 import type { CampPublic, OrganizationPublic } from '../../lib/saasApi'
 import { pageMetadata, shortDescription } from '../../lib/seo'
 import { getClubAssets } from './clubAssets'
+import { participantModeOf } from '../../lib/participantMode'
 
 export { getSiteUrl } from '../../lib/seo'
 
 export function clubDescription(org: OrganizationPublic): string {
-  return shortDescription(org.intro_text?.trim() || `Anmeldung zu den Fußballcamps von ${org.name}`)
+  const fallback = participantModeOf(org) === 'self' ? `Training buchen bei ${org.name}` : `Anmeldung zu den Fußballcamps von ${org.name}`
+  return shortDescription(org.intro_text?.trim() || fallback)
 }
 
 export function clubMetadata(org: OrganizationPublic, siteUrl: URL, camp?: CampPublic): Metadata {
-  const title = camp ? `${camp.title} – ${org.name} | Anmeldung` : `Fußballcamps – ${org.name} | Anmeldung`
+  // Self-booking providers (personal trainers) sell training, not football camps.
+  const clubTitle = participantModeOf(org) === 'self' ? `Training – ${org.name} | Buchung` : `Fußballcamps – ${org.name} | Anmeldung`
+  const title = camp ? `${camp.title} – ${org.name} | Anmeldung` : clubTitle
   const description = camp
     ? camp.description?.trim() || `Informationen und Anmeldung zu ${camp.title} von ${org.name}.`
     : clubDescription(org)

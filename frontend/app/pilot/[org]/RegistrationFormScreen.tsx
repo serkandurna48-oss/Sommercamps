@@ -12,6 +12,7 @@ import { getClubAssets } from './clubAssets'
 import { demoLegalHref } from './demoMode'
 import { submitErrorMessage } from './submitError'
 import { parentDetailsOnly, type ParentDetails } from './siblingRegistration'
+import { PARTICIPANT_MINOR_MESSAGE, type ParticipantMode } from '../../lib/participantMode'
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
 const PHONE_RE = /^\+?[\d ]*\d[\d ]*$/
@@ -118,8 +119,22 @@ type FieldKey =
   | 'billingPostalCode'
   | 'billingCity'
 
+/** Today's date in Berlin (YYYY-MM-DD): the backend checks the age on this calendar day. */
+export function berlinToday(now: Date = new Date()): string {
+  return new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Berlin', year: 'numeric', month: '2-digit', day: '2-digit' }).format(now)
+}
+
+/** Full years on `on` (both YYYY-MM-DD). Like backend_saas age_on_date: born on 29.02., a year older on 28.02. in non-leap years. */
+function ageOn(birth: string, on: string): number {
+  const year = Number(on.slice(0, 4))
+  const leap = (year % 4 === 0 && year % 100 !== 0) || year % 400 === 0
+  const birthday = birth.slice(5, 10) === '02-29' && !leap ? '02-28' : birth.slice(5, 10)
+  return year - Number(birth.slice(0, 4)) - (on.slice(5, 10) < birthday ? 1 : 0)
+}
+
 // One source for blur feedback, progress and submit validation.
-export function validateForm(form: FormState, training = false, needsAddress = false): Partial<Record<FieldKey, string>> {
+// `self`: participants book for themselves, so there is no parent name to check, and they must be adults.
+export function validateForm(form: FormState, training = false, needsAddress = false, self = false, today: string = berlinToday()): Partial<Record<FieldKey, string>> {
   const bad: Partial<Record<FieldKey, string>> = {}
   const childFirst = form.childFirstName.trim()
   const childLast = form.childLastName.trim()
@@ -127,9 +142,12 @@ export function validateForm(form: FormState, training = false, needsAddress = f
   else { const problem = nameProblem(childFirst); if (problem) bad.childFirstName = problem }
   if (!childLast) bad.childLastName = 'Bitte tragen Sie den Nachnamen ein.'
   else { const problem = nameProblem(childLast); if (problem) bad.childLastName = problem }
-  if (parseGermanDate(form.childBirthDate) === null) bad.childBirthDate = 'Bitte im Format TT.MM.JJJJ.'
+  const birth = parseGermanDate(form.childBirthDate)
+  if (birth === null) bad.childBirthDate = 'Bitte im Format TT.MM.JJJJ.'
+  else if (self && ageOn(birth, today) < 18) bad.childBirthDate = PARTICIPANT_MINOR_MESSAGE
   const parentName = form.parentName.trim()
-  if (!parentName.includes(' ')) bad.parentName = 'Bitte Vor- und Nachnamen angeben.'
+  if (self) { /* booker = participant, names come from section 1 */ }
+  else if (!parentName.includes(' ')) bad.parentName = 'Bitte Vor- und Nachnamen angeben.'
   else {
     // Sent as first word + rest (see handleSubmit); the server checks both parts.
     const space = parentName.indexOf(' ')
@@ -139,9 +157,11 @@ export function validateForm(form: FormState, training = false, needsAddress = f
   if (!EMAIL_RE.test(form.parentEmail.trim())) bad.parentEmail = 'Diese Adresse ist unvollständig. Beispiel: name@beispiel.de'
   if (!form.parentPhone.trim()) bad.parentPhone = 'Bitte tragen Sie eine Telefonnummer ein.'
   else if (!PHONE_RE.test(form.parentPhone.trim())) bad.parentPhone = 'Bitte verwenden Sie nur Ziffern, Leerzeichen und ein + am Anfang.'
-  if (!form.emergencyPhone.trim()) bad.emergencyPhone = training
-    ? 'Bitte tragen Sie eine Notfallnummer ein, unter der wir Sie erreichen.'
-    : 'Ohne Notfallnummer dürfen wir Ihr Kind am ersten Tag nicht übernehmen.'
+  if (!form.emergencyPhone.trim()) bad.emergencyPhone = self
+    ? 'Bitte tragen Sie eine Notfallnummer ein, unter der im Notfall jemand für Sie erreichbar ist.'
+    : training
+      ? 'Bitte tragen Sie eine Notfallnummer ein, unter der wir Sie erreichen.'
+      : 'Ohne Notfallnummer dürfen wir Ihr Kind am ersten Tag nicht übernehmen.'
   else if (!PHONE_RE.test(form.emergencyPhone.trim())) bad.emergencyPhone = 'Bitte verwenden Sie nur Ziffern, Leerzeichen und ein + am Anfang.'
   if (!form.termsAccepted) bad.agb = 'Bitte akzeptieren Sie die Teilnahmebedingungen.'
   if (!form.privacyAccepted) bad.privacy = 'Bitte stimmen Sie der Datenschutzerklärung zu.'
@@ -168,18 +188,18 @@ function formatBirthDate(value: string): string {
     + digits.slice(2, 4) + (digits.length >= 4 ? '.' : '') + digits.slice(4)
 }
 
-function ageHintForCamp(value: string, camp: CampPublic, orgName: string, training = false): string | null {
+function ageHintForCamp(value: string, camp: CampPublic, orgName: string, training = false, self = false): string | null {
   const birth = parseGermanDate(value)
   if (!birth) return null
   const age = Number(camp.start_date.slice(0, 4)) - Number(birth.slice(0, 4))
     - (camp.start_date.slice(5, 10) < birth.slice(5, 10) ? 1 : 0)
   if (training) {
     return age < camp.age_min || age > camp.age_max
-      ? `Dieses Training ist für Kinder von ${camp.age_min} bis ${camp.age_max} Jahren vorgesehen. Bitte prüfen Sie das Geburtsdatum oder wenden Sie sich an ${endWithName(orgName)}`
+      ? `Dieses Training ist für ${self ? 'Teilnehmende' : 'Kinder'} von ${camp.age_min} bis ${camp.age_max} Jahren vorgesehen. Bitte prüfen Sie das Geburtsdatum oder wenden Sie sich an ${endWithName(orgName)}`
       : null
   }
   return age < camp.age_min || age > camp.age_max
-    ? `Dieses Camp ist für Kinder von ${camp.age_min} bis ${camp.age_max} Jahren vorgesehen. Bitte prüfen Sie das Geburtsdatum oder wenden Sie sich an ${endWithName(orgName)} Sie können die Anmeldung trotzdem absenden.`
+    ? `Dieses Camp ist für ${self ? 'Teilnehmende' : 'Kinder'} von ${camp.age_min} bis ${camp.age_max} Jahren vorgesehen. Bitte prüfen Sie das Geburtsdatum oder wenden Sie sich an ${endWithName(orgName)} Sie können die Anmeldung trotzdem absenden.`
     : null
 }
 
@@ -199,6 +219,7 @@ export default function RegistrationFormScreen({
   onCampChange,
   training,
   demo = false,
+  participantMode = 'guardian',
 }: {
   orgSlug: string
   orgName: string
@@ -217,6 +238,8 @@ export default function RegistrationFormScreen({
   training?: TrainingFormConfig
   /** Public demo: the form answers locally and never calls the API. */
   demo?: boolean
+  /** `self`: participants book for themselves (adults); no parent fields, no "Kind" texts, no siblings. */
+  participantMode?: ParticipantMode
 }) {
   // Hook order (slots 0–8): do not reorder — RegistrationFormScreen.test.tsx
   // mocks React hooks by a shared counter. New hooks go to the end only.
@@ -279,6 +302,8 @@ export default function RegistrationFormScreen({
   }, [dirty])
 
   const assets = getClubAssets(orgSlug)
+  // Derived, no hook (see hook order note above).
+  const self = participantMode === 'self'
 
   // Funnel bookkeeping (see the analytics effects below); refs only, no re-render.
   function markEdited() { funnel.current.edited = true }
@@ -322,8 +347,8 @@ export default function RegistrationFormScreen({
   // (price changed since the page loaded). Derived, no extra hook (see hook order note above).
   const needsAddress = (training ? Boolean(training.billingAddressRequired) : camp.price_cents > 0)
     || Boolean(serverFields.billingStreet || serverFields.billingPostalCode || serverFields.billingCity)
-  const validation = useMemo(() => validateForm(form, Boolean(training), needsAddress), [form, training, needsAddress])
-  const ageHint = (submitAttempted || touched.childBirthDate) ? ageHintForCamp(form.childBirthDate, camp, orgName, Boolean(training)) : null
+  const validation = useMemo(() => validateForm(form, Boolean(training), needsAddress, self), [form, training, needsAddress, self])
+  const ageHint = (submitAttempted || touched.childBirthDate) ? ageHintForCamp(form.childBirthDate, camp, orgName, Boolean(training), self) : null
 
   const extraDone = useMemo(
     () => questions.every((q) => !q.required || (form.extraAnswers[q.key] ?? '').trim() !== ''),
@@ -429,8 +454,9 @@ export default function RegistrationFormScreen({
     if (!birthISO) return // unreachable — already validated above
 
     const spaceIdx = form.parentName.trim().indexOf(' ')
-    const parentFirstName = spaceIdx === -1 ? form.parentName.trim() : form.parentName.trim().slice(0, spaceIdx)
-    const parentLastName = spaceIdx === -1 ? '' : form.parentName.trim().slice(spaceIdx + 1)
+    // Self-booking: the participant is the booker (the backend sets the same names again).
+    const parentFirstName = self ? form.childFirstName.trim() : spaceIdx === -1 ? form.parentName.trim() : form.parentName.trim().slice(0, spaceIdx)
+    const parentLastName = self ? form.childLastName.trim() : spaceIdx === -1 ? '' : form.parentName.trim().slice(spaceIdx + 1)
 
     inFlight.current = true
     setSubmitting(true)
@@ -450,7 +476,7 @@ export default function RegistrationFormScreen({
         emergency_contact_phone: form.emergencyPhone.trim(),
         allergies: form.allergies.trim() || null,
         health_data_consent: form.allergies.trim() ? form.healthDataConsent : false,
-        pickup_authorized: form.pickupAuthorized.trim() || null,
+        pickup_authorized: self ? null : form.pickupAuthorized.trim() || null,
         terms_accepted: form.termsAccepted,
         privacy_accepted: form.privacyAccepted,
         photo_permission: form.photoPermission,
@@ -465,10 +491,10 @@ export default function RegistrationFormScreen({
       })
       if (!outcome.ok) {
         setErrorStatus(outcome.status)
-        setServerError(training ? trainingSubmitErrorMessage(outcome.status, outcome.conflict) : submitErrorMessage(outcome.status, orgName))
+        setServerError(training ? trainingSubmitErrorMessage(outcome.status, outcome.conflict, participantMode) : submitErrorMessage(outcome.status, orgName, participantMode))
         const mapping = {
           child_first_name: 'childFirstName', child_last_name: 'childLastName', child_birth_date: 'childBirthDate',
-          parent_first_name: 'parentName', parent_last_name: 'parentName', parent_email: 'parentEmail',
+          parent_first_name: self ? 'childFirstName' : 'parentName', parent_last_name: self ? 'childLastName' : 'parentName', parent_email: 'parentEmail',
           parent_phone: 'parentPhone', emergency_contact_phone: 'emergencyPhone', terms_accepted: 'agb', privacy_accepted: 'privacy',
           health_data_consent: 'healthDataConsent',
           parent_street: 'billingStreet', parent_postal_code: 'billingPostalCode', parent_city: 'billingCity',
@@ -477,6 +503,10 @@ export default function RegistrationFormScreen({
         for (const [apiField, field] of Object.entries(mapping)) {
           const message = outcome.fieldErrors?.[apiField as keyof typeof mapping]
           if (message) fields[field] = message
+        }
+        // saasApi words the server's age error for parents; self-bookers are addressed directly.
+        if (self && outcome.fieldErrorCodes?.child_birth_date === 'age_out_of_range') {
+          fields.childBirthDate = 'Ihr Alter passt zum Beginn nicht zur angegebenen Altersgruppe. Bitte prüfen Sie das Geburtsdatum.'
         }
         setServerFields(fields)
         captureSaasEvent('camp_registration_failed', orgSlug, camp.slug, {
@@ -496,7 +526,7 @@ export default function RegistrationFormScreen({
       // Set before onSubmitted: the parent may unmount this form before the next effect runs.
       markFinished()
       setSubmitted(true)
-      const childName = form.childFirstName.trim() || 'Ihr Kind'
+      const childName = form.childFirstName.trim() || (self ? 'Sie' : 'Ihr Kind')
       if (training && paymentMethod) onSubmitted(outcome.data, childName, form.parentEmail.trim(), parentDetailsOnly(form), paymentMethod)
       else onSubmitted(outcome.data, childName, form.parentEmail.trim(), parentDetailsOnly(form))
     } catch {
@@ -628,7 +658,7 @@ export default function RegistrationFormScreen({
             <div className="pad form-body">
               <p className="required-hint">Alle mit * markierten Felder sind Pflichtfelder.</p>
 
-              {siblingCamps.length > 1 && onCampChange && (
+              {siblingCamps.length > 1 && onCampChange && !self && (
                 <section className="fsec">
                   <label htmlFor="sibling_camp" className="field s">
                     <span className="t-lab">Camp für das weitere Kind</span>
@@ -658,7 +688,7 @@ export default function RegistrationFormScreen({
 
                 <div className="fsec-head">
                   <span className="fsec-step-lbl">{`SCHRITT 1 VON ${totalSteps}`}</span>
-                  <h2 className="d3">Angaben zum Kind</h2>
+                  <h2 className="d3">{self ? 'Ihre Angaben' : 'Angaben zum Kind'}</h2>
                 </div>
                 <div className="f">
                   <label htmlFor="child_first_name" className={`field${badFields.childFirstName ? ' bad' : ''}`} ref={(el) => { fieldRefs.current.childFirstName = el }}>
@@ -669,7 +699,7 @@ export default function RegistrationFormScreen({
                       name="child_first_name"
                       required
                       aria-required="true"
-                      autoComplete="section-child given-name"
+                      autoComplete={self ? 'given-name' : 'section-child given-name'}
                       value={form.childFirstName}
                       onChange={(e) => set('childFirstName', e.target.value)}
                       onBlur={() => touch('childFirstName')}
@@ -686,7 +716,7 @@ export default function RegistrationFormScreen({
                       name="child_last_name"
                       required
                       aria-required="true"
-                      autoComplete="section-child family-name"
+                      autoComplete={self ? 'family-name' : 'section-child family-name'}
                       value={form.childLastName}
                       onChange={(e) => set('childLastName', e.target.value)}
                       onBlur={() => touch('childLastName')}
@@ -704,7 +734,7 @@ export default function RegistrationFormScreen({
                         name="child_birth_date"
                         required
                         aria-required="true"
-                        autoComplete="section-child bday"
+                        autoComplete={self ? 'bday' : 'section-child bday'}
                         placeholder="TT.MM.JJJJ"
                         inputMode="numeric"
                         pattern="[0-9.]*"
@@ -761,27 +791,29 @@ export default function RegistrationFormScreen({
 
                 <div className="fsec-head">
                   <span className="fsec-step-lbl">{`SCHRITT 2 VON ${totalSteps}`}</span>
-                  <h2 className="d3">Eltern &amp; Notfall</h2>
+                  <h2 className="d3">{self ? 'Kontakt & Notfall' : 'Eltern & Notfall'}</h2>
                 </div>
                 {wasPrefilled && <p className="note quiet">Ihre Angaben aus der letzten Anmeldung – bitte prüfen.</p>}
                 <div className="f">
-                  <label htmlFor="parent_name" className={`field${badFields.parentName ? ' bad' : ''}`} ref={(el) => { fieldRefs.current.parentName = el }}>
-                    <span className="t-lab">Vor- und Nachname *</span>
-                    <input
-                      type="text"
-                      id="parent_name"
-                      name="parent_name"
-                      autoComplete="name"
-                      required
-                      aria-required="true"
-                      value={form.parentName}
-                      onChange={(e) => set('parentName', e.target.value)}
-                      onBlur={() => touch('parentName')}
-                      aria-invalid={!!badFields.parentName}
-                      aria-describedby={badFields.parentName ? 'err-parent-name' : undefined}
-                    />
-                    <span className="err">{badFields.parentName && <span id="err-parent-name">{badFields.parentName}</span>}</span>
-                  </label>
+                  {!self && (
+                    <label htmlFor="parent_name" className={`field${badFields.parentName ? ' bad' : ''}`} ref={(el) => { fieldRefs.current.parentName = el }}>
+                      <span className="t-lab">Vor- und Nachname *</span>
+                      <input
+                        type="text"
+                        id="parent_name"
+                        name="parent_name"
+                        autoComplete="name"
+                        required
+                        aria-required="true"
+                        value={form.parentName}
+                        onChange={(e) => set('parentName', e.target.value)}
+                        onBlur={() => touch('parentName')}
+                        aria-invalid={!!badFields.parentName}
+                        aria-describedby={badFields.parentName ? 'err-parent-name' : undefined}
+                      />
+                      <span className="err">{badFields.parentName && <span id="err-parent-name">{badFields.parentName}</span>}</span>
+                    </label>
+                  )}
                   <label htmlFor="parent_email" className={`field${badFields.parentEmail ? ' bad' : ''}`} ref={(el) => { fieldRefs.current.parentEmail = el }}>
                     <span className="t-lab">E-Mail *</span>
                     <input
@@ -851,7 +883,7 @@ export default function RegistrationFormScreen({
                       onChange={(e) => set('allergies', e.target.value)}
                       aria-describedby="hint-allergies"
                     />
-                    <span className="hint" id="hint-allergies">{orgSlug === 'ksv-baunatal' ? '' : 'Freiwillig. '}Diese Angaben sehen nur die Betreuerinnen und Betreuer Ihres Kindes.</span>
+                    <span className="hint" id="hint-allergies">{orgSlug === 'ksv-baunatal' ? '' : 'Freiwillig. '}{self ? 'Diese Angaben sehen nur die Betreuerinnen und Betreuer vor Ort.' : 'Diese Angaben sehen nur die Betreuerinnen und Betreuer Ihres Kindes.'}</span>
                   </label>
                   {form.allergies.trim() && (
                     <label htmlFor="health_data_consent" className={`consent${badFields.healthDataConsent ? ' bad' : ''}`} ref={(el) => { fieldRefs.current.healthDataConsent = el }}>
@@ -866,22 +898,26 @@ export default function RegistrationFormScreen({
                       />
                       <span className="txt">
                         <b>Gesundheitsangaben – ausdrückliche Einwilligung *</b>
-                        <span>Ich willige ausdrücklich ein, dass {orgName} die von mir freiwillig angegebenen Allergien, Medikamente und medizinischen Hinweise meines Kindes zur sicheren Vorbereitung und Durchführung {training ? 'des Trainings' : 'des Camps'} verarbeitet. {orgSlug === 'ksv-baunatal' && !training && 'Beim KSV werden diese Angaben 30 Tage nach Campende zur manuellen Löschung geprüft. '}Ich kann die Einwilligung jederzeit mit Wirkung für die Zukunft widerrufen; ohne diese Angaben ist die Anmeldung weiterhin möglich.</span>
+                        {self
+                          ? <span>Ich willige ausdrücklich ein, dass {orgName} die von mir freiwillig angegebenen Allergien, Medikamente und medizinischen Hinweise zur sicheren Vorbereitung und Durchführung {training ? 'des Trainings' : 'des Camps'} verarbeitet. {orgSlug === 'ksv-baunatal' && !training && 'Beim KSV werden diese Angaben 30 Tage nach Campende zur manuellen Löschung geprüft. '}Ich kann die Einwilligung jederzeit mit Wirkung für die Zukunft widerrufen; ohne diese Angaben ist die Anmeldung weiterhin möglich.</span>
+                          : <span>Ich willige ausdrücklich ein, dass {orgName} die von mir freiwillig angegebenen Allergien, Medikamente und medizinischen Hinweise meines Kindes zur sicheren Vorbereitung und Durchführung {training ? 'des Trainings' : 'des Camps'} verarbeitet. {orgSlug === 'ksv-baunatal' && !training && 'Beim KSV werden diese Angaben 30 Tage nach Campende zur manuellen Löschung geprüft. '}Ich kann die Einwilligung jederzeit mit Wirkung für die Zukunft widerrufen; ohne diese Angaben ist die Anmeldung weiterhin möglich.</span>}
                         {badFields.healthDataConsent && <span id="err-health-consent" role="alert" style={{ color: 'var(--error)' }}>{badFields.healthDataConsent}</span>}
                       </span>
                     </label>
                   )}
-                  <label htmlFor="pickup_authorized" className="field">
-                    <span className="t-lab">Wer darf Ihr Kind abholen?{orgSlug === 'ksv-baunatal' && <span className="opt-tag"> freiwillig</span>}</span>
-                    <input
-                      type="text"
-                      id="pickup_authorized"
-                      name="pickup_authorized"
-                      placeholder="Namen, getrennt durch Komma"
-                      value={form.pickupAuthorized}
-                      onChange={(e) => set('pickupAuthorized', e.target.value)}
-                    />
-                  </label>
+                  {!self && (
+                    <label htmlFor="pickup_authorized" className="field">
+                      <span className="t-lab">Wer darf Ihr Kind abholen?{orgSlug === 'ksv-baunatal' && <span className="opt-tag"> freiwillig</span>}</span>
+                      <input
+                        type="text"
+                        id="pickup_authorized"
+                        name="pickup_authorized"
+                        placeholder="Namen, getrennt durch Komma"
+                        value={form.pickupAuthorized}
+                        onChange={(e) => set('pickupAuthorized', e.target.value)}
+                      />
+                    </label>
+                  )}
                 </div>
                 {needsAddress && (
                   <fieldset className="f billing-address" aria-describedby="hint-billing-address" style={{ border: 'none', padding: 0, margin: '24px 0 0' }}>
@@ -1018,7 +1054,9 @@ export default function RegistrationFormScreen({
                     />
                     <span className="txt">
                       <b>Teilnahmebedingungen<span className="consent-req"> Pflichtfeld *</span></b>
-                      <span>Ich habe die <a href={demoLegalHref(demo, `/pilot/${orgSlug}/teilnahmebedingungen`)} target="_blank" rel="noopener noreferrer">Teilnahmebedingungen</a> gelesen und melde mein Kind verbindlich an.</span>
+                      {self
+                          ? <span>Ich habe die <a href={demoLegalHref(demo, `/pilot/${orgSlug}/teilnahmebedingungen`)} target="_blank" rel="noopener noreferrer">Teilnahmebedingungen</a> gelesen und melde mich verbindlich an.</span>
+                          : <span>Ich habe die <a href={demoLegalHref(demo, `/pilot/${orgSlug}/teilnahmebedingungen`)} target="_blank" rel="noopener noreferrer">Teilnahmebedingungen</a> gelesen und melde mein Kind verbindlich an.</span>}
                       {badFields.agb && <span id="err-agb" role="alert" style={{ color: 'var(--error)' }}>{badFields.agb}</span>}
                     </span>
                   </label>
@@ -1047,7 +1085,7 @@ export default function RegistrationFormScreen({
                     <span className="txt">
                       <b>Fotos, freiwillig</b>
                       <span>
-                        {`${orgName}, die Trainer von ${orgName} oder von ${orgName} beauftragte Fotografen und Videografen dürfen Fotos und Videos meines Kindes ${training ? 'vom Training' : 'vom Camp'} machen und auf der Website und in den sozialen Netzwerken von ${orgName} zeigen. Ohne diese Einwilligung nimmt Ihr Kind ganz normal teil.`}
+                        {`${orgName}, die Trainer von ${orgName} oder von ${orgName} beauftragte Fotografen und Videografen dürfen Fotos und Videos ${self ? 'von mir' : 'meines Kindes'} ${training ? 'vom Training' : 'vom Camp'} machen und auf der Website und in den sozialen Netzwerken von ${orgName} zeigen. Ohne diese Einwilligung ${self ? 'nehmen Sie' : 'nimmt Ihr Kind'} ganz normal teil.`}
                       </span>
                     </span>
                   </label>
@@ -1057,7 +1095,7 @@ export default function RegistrationFormScreen({
                       <span className="txt">
                         <b>Trainingsdokumentation, freiwillig</b>
                         <span>
-                          {`Ich bin einverstanden, dass ${orgName} Trainingsinhalte und die Entwicklung meines Kindes intern dokumentiert (z. B. Notizen, Ziele, Messwerte). Diese Notizen sind nur für ${orgName} bestimmt.`}
+                          {`Ich bin einverstanden, dass ${orgName} Trainingsinhalte und ${self ? 'meine Entwicklung' : 'die Entwicklung meines Kindes'} intern dokumentiert (z. B. Notizen, Ziele, Messwerte). Diese Notizen sind nur für ${orgName} bestimmt.`}
                         </span>
                       </span>
                     </label>
@@ -1067,7 +1105,7 @@ export default function RegistrationFormScreen({
                       <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
                     </svg>
                     <span>
-                      Informationen zur Verarbeitung und Speicherung der Daten Ihres Kindes finden Sie in der{' '}
+                      {self ? 'Informationen zur Verarbeitung und Speicherung Ihrer Daten finden Sie in der' : 'Informationen zur Verarbeitung und Speicherung der Daten Ihres Kindes finden Sie in der'}{' '}
                       <a href={demoLegalHref(demo, `/pilot/${orgSlug}/datenschutz`)} target="_blank" rel="noopener noreferrer">Datenschutzerklärung</a>.
                     </span>
                   </div>
@@ -1097,7 +1135,7 @@ export default function RegistrationFormScreen({
                 </div>
               )}
               <div className="line">
-                <span style={{ fontSize: 14, color: 'var(--ink-2)' }}>{camp.title}, 1 Kind</span>
+                <span style={{ fontSize: 14, color: 'var(--ink-2)' }}>{camp.title}{self ? ', 1 Person' : ', 1 Kind'}</span>
                 <span className={`sum num${training ? ' sum-long' : ''}`}>{training ? training.priceText : <>{campPriceShort(camp).from && <span className="c-price-from">ab</span>}{campPriceShort(camp).text}</>}</span>
               </div>
               {!training && campPriceDetail(camp) && <p className="dock-price-note dock-price-rule">{campPriceDetail(camp)} – geprüft bei der Anmeldung</p>}

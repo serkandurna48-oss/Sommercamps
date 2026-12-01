@@ -135,3 +135,21 @@ def test_get_organization_by_slug_returns_none_when_missing(monkeypatch):
     monkeypatch.setattr(db, "get_cursor", fake_get_cursor)
 
     assert organizations.get_organization_by_slug("nope") is None
+
+
+@pytest.mark.parametrize("stored,expected", [(None, "guardian"), ("guardian", "guardian"), ("self", "self")])
+def test_resolve_tenant_carries_participant_mode(monkeypatch, stored, expected):
+    row = {"id": uuid4(), "slug": "demo-fc", "name": "Demo FC", "plan_status": "pilot",
+           "site_published": True, "review_status": "approved"}
+    if stored is not None:
+        row["participant_mode"] = stored
+    monkeypatch.setattr(organizations, "get_organization_by_slug", lambda slug: row)
+    assert resolve_tenant("demo-fc").participant_mode == expected
+
+
+def test_resolve_tenant_unknown_participant_mode_falls_back_to_guardian(monkeypatch):
+    """Fail safe: an unexpected value never switches off the parent fields."""
+    row = {"id": uuid4(), "slug": "demo-fc", "name": "Demo FC", "plan_status": "pilot",
+           "site_published": True, "review_status": "approved", "participant_mode": "kaputt"}
+    monkeypatch.setattr(organizations, "get_organization_by_slug", lambda slug: row)
+    assert resolve_tenant("demo-fc").participant_mode == "guardian"

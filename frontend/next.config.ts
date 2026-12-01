@@ -22,6 +22,13 @@ const nextConfig: NextConfig = {
   turbopack: {
     root: findTurbopackRoot(process.cwd()),
   },
+  // Standalone coach site (Knallgas Coaching) as static files in public/knallgas.
+  async rewrites() {
+    return [
+      { source: "/knallgas", destination: "/knallgas/index.html" },
+      { source: "/knallgas/", destination: "/knallgas/index.html" },
+    ];
+  },
   async headers() {
     return [{ source: "/:path*", headers: [...SECURITY_HEADERS] }];
   },

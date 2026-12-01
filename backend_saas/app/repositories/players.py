@@ -16,7 +16,10 @@ from decimal import Decimal, InvalidOperation
 from typing import Any, Optional
 from uuid import UUID
 
+import json
+
 import psycopg2.errors
+import psycopg2.extras
 
 from .. import db
 from .memberships import normalize_match_key
@@ -40,6 +43,19 @@ _MAX_TITLE = 200
 _MAX_METRIC = 60
 _MAX_UNIT = 20
 _MAX_MEASUREMENT_NOTE = 1000
+# Training plans (L2). Keep in sync with the DB checks of
+# 20261201110000_player_training_plans.sql and the frontend editor.
+_MAX_PLAN_NOTES = 4000
+_MAX_PLAN_DAYS = 14
+_MAX_DAY_NAME = 80
+_MAX_DAY_EXERCISES = 30
+_MAX_EXERCISE_NAME = 120
+_MAX_EXERCISE_SHORT = 30  # reps, load, rest
+_MAX_EXERCISE_NOTE = 300
+_MAX_SETS = 20
+_MAX_DAYS_BYTES = 200_000  # = octet_length(days::text) check in the DB
+_DAY_KEYS = frozenset({"name", "exercises"})
+_EXERCISE_KEYS = ("name", "sets", "reps", "load", "rest", "note")
 
 
 class PlayerValidationError(ValueError):
@@ -74,6 +90,10 @@ def _text(field: str, value: Any, *, max_len: int, required: bool) -> Optional[s
         raise PlayerValidationError(field, "must be text")
     if "\x00" in value:
         raise PlayerValidationError(field, "invalid characters")
+    try:
+        value.encode("utf-8")  # lone surrogates (e.g. "\ud800") cannot be stored or sized
+    except UnicodeEncodeError:
+        raise PlayerValidationError(field, "invalid characters") from None
     value = value.strip()
     if not value:
         if required:
@@ -353,11 +373,11 @@ def get_note(organization_id: UUID, player_id: UUID, note_id: UUID) -> Optional[
     return _get("player_notes", organization_id, player_id, note_id)
 
 
-def create_note(organization_id: UUID, player_id: UUID, **fields) -> dict:
+def create_note(organization_id: UUID, player_id: UUID, /, **fields) -> dict:
     return _insert("player_notes", organization_id, player_id, _note_values(fields, creating=True))
 
 
-def update_note(organization_id: UUID, player_id: UUID, note_id: UUID, **fields) -> Optional[dict]:
+def update_note(organization_id: UUID, player_id: UUID, note_id: UUID, /, **fields) -> Optional[dict]:
     return _update("player_notes", organization_id, player_id, note_id, _note_values(fields, creating=False))
 
 
@@ -401,11 +421,11 @@ def get_goal(organization_id: UUID, player_id: UUID, goal_id: UUID) -> Optional[
     return _get("player_goals", organization_id, player_id, goal_id)
 
 
-def create_goal(organization_id: UUID, player_id: UUID, **fields) -> dict:
+def create_goal(organization_id: UUID, player_id: UUID, /, **fields) -> dict:
     return _insert("player_goals", organization_id, player_id, _goal_values(fields, creating=True))
 
 
-def update_goal(organization_id: UUID, player_id: UUID, goal_id: UUID, **fields) -> Optional[dict]:
+def update_goal(organization_id: UUID, player_id: UUID, goal_id: UUID, /, **fields) -> Optional[dict]:
     return _update("player_goals", organization_id, player_id, goal_id, _goal_values(fields, creating=False))
 
 
@@ -447,12 +467,12 @@ def get_measurement(organization_id: UUID, player_id: UUID, measurement_id: UUID
     return _get("player_measurements", organization_id, player_id, measurement_id)
 
 
-def create_measurement(organization_id: UUID, player_id: UUID, **fields) -> dict:
+def create_measurement(organization_id: UUID, player_id: UUID, /, **fields) -> dict:
     return _insert("player_measurements", organization_id, player_id,
                    _measurement_values(fields, creating=True))
 
 
-def update_measurement(organization_id: UUID, player_id: UUID, measurement_id: UUID, **fields) -> Optional[dict]:
+def update_measurement(organization_id: UUID, player_id: UUID, measurement_id: UUID, /, **fields) -> Optional[dict]:
     """Changing `metric` or `unit` re-validates the pair; send both when changing the metric."""
     return _update("player_measurements", organization_id, player_id, measurement_id,
                    _measurement_values(fields, creating=False))
@@ -462,9 +482,115 @@ def delete_measurement(organization_id: UUID, player_id: UUID, measurement_id: U
     return _delete("player_measurements", organization_id, player_id, measurement_id)
 
 
+# ---------- training plans ----------
+
+_PLAN_FIELDS = {"title", "starts_on", "notes", "days"}
+
+
+def _days_text(value: Any, *, max_len: int, required: bool) -> Optional[str]:
+    """_text for values inside `days`: every error is reported as field 'days'."""
+    try:
+        return _text("days", value, max_len=max_len, required=required)
+    except PlayerValidationError as exc:
+        raise PlayerValidationError("days", exc.reason) from None
+
+
+def _plan_exercise(value: Any) -> dict:
+    if not isinstance(value, dict):
+        raise PlayerValidationError("days", "exercise must be an object")
+    if set(value) - set(_EXERCISE_KEYS):
+        raise PlayerValidationError("days", "unknown exercise field")
+    sets = value.get("sets")
+    if sets is not None and (isinstance(sets, bool) or not isinstance(sets, int) or not 1 <= sets <= _MAX_SETS):
+        raise PlayerValidationError("days", f"sets must be 1-{_MAX_SETS} or null")
+    return {
+        "name": _days_text(value.get("name"), max_len=_MAX_EXERCISE_NAME, required=True),
+        "sets": sets,
+        "reps": _days_text(value.get("reps"), max_len=_MAX_EXERCISE_SHORT, required=False),
+        "load": _days_text(value.get("load"), max_len=_MAX_EXERCISE_SHORT, required=False),
+        "rest": _days_text(value.get("rest"), max_len=_MAX_EXERCISE_SHORT, required=False),
+        "note": _days_text(value.get("note"), max_len=_MAX_EXERCISE_NOTE, required=False),
+    }
+
+
+def _plan_days(value: Any) -> list[dict]:
+    """Validates and normalises the plan structure. Errors always name the field
+    'days' and never contain a value. Output: every day has name + exercises, every
+    exercise has all six keys (missing optional ones as None)."""
+    if not isinstance(value, list):
+        raise PlayerValidationError("days", "must be a list")
+    if len(value) > _MAX_PLAN_DAYS:
+        raise PlayerValidationError("days", f"at most {_MAX_PLAN_DAYS} days")
+    days = []
+    for day in value:
+        if not isinstance(day, dict):
+            raise PlayerValidationError("days", "day must be an object")
+        if set(day) - _DAY_KEYS:
+            raise PlayerValidationError("days", "unknown day field")
+        exercises = day.get("exercises", [])
+        if exercises is None:
+            exercises = []
+        if not isinstance(exercises, list):
+            raise PlayerValidationError("days", "exercises must be a list")
+        if len(exercises) > _MAX_DAY_EXERCISES:
+            raise PlayerValidationError("days", f"at most {_MAX_DAY_EXERCISES} exercises per day")
+        days.append({
+            "name": _days_text(day.get("name"), max_len=_MAX_DAY_NAME, required=True),
+            "exercises": [_plan_exercise(e) for e in exercises],
+        })
+    # Same text form as jsonb::text (", " and ": " separators, raw UTF-8), so the
+    # API answers 422 before the DB size check could turn it into a 500.
+    if len(json.dumps(days, ensure_ascii=False, separators=(", ", ": ")).encode("utf-8")) > _MAX_DAYS_BYTES:
+        raise PlayerValidationError("days", "plan too large")
+    return days
+
+
+def _plan_values(fields: dict, *, creating: bool) -> dict:
+    _only(fields, _PLAN_FIELDS)
+    out: dict = {}
+    if creating or "title" in fields:
+        out["title"] = _text("title", fields.get("title"), max_len=_MAX_TITLE, required=True)
+    if "starts_on" in fields:
+        out["starts_on"] = _date("starts_on", fields["starts_on"], required=False)
+    if "notes" in fields:
+        out["notes"] = _text("notes", fields["notes"], max_len=_MAX_PLAN_NOTES, required=False)
+    if creating or "days" in fields:
+        out["days"] = psycopg2.extras.Json(_plan_days(fields.get("days", [])))
+    return out
+
+
+def list_training_plans(organization_id: UUID, player_id: UUID) -> list[dict]:
+    """Newest first (created_at desc)."""
+    with db.get_cursor() as cur:
+        cur.execute(
+            """select * from player_training_plans where organization_id = %s and player_id = %s
+               order by created_at desc, id""",
+            (organization_id, player_id),
+        )
+        return cur.fetchall()
+
+
+def get_training_plan(organization_id: UUID, player_id: UUID, plan_id: UUID) -> Optional[dict]:
+    return _get("player_training_plans", organization_id, player_id, plan_id)
+
+
+def create_training_plan(organization_id: UUID, player_id: UUID, /, **fields) -> dict:
+    # Positional-only: a body key like 'organization_id' lands in **fields (-> 422), never a TypeError.
+    return _insert("player_training_plans", organization_id, player_id, _plan_values(fields, creating=True))
+
+
+def update_training_plan(organization_id: UUID, player_id: UUID, plan_id: UUID, /, **fields) -> Optional[dict]:
+    return _update("player_training_plans", organization_id, player_id, plan_id,
+                   _plan_values(fields, creating=False))
+
+
+def delete_training_plan(organization_id: UUID, player_id: UUID, plan_id: UUID) -> bool:
+    return _delete("player_training_plans", organization_id, player_id, plan_id)
+
+
 def delete_player(organization_id: UUID, player_id: UUID) -> dict:
     """
-    Deletes the whole player record: notes, goals, measurements and the player
+    Deletes the whole player record: notes, goals, measurements, training plans and the player
     row, in one transaction scoped by organization. Refused while an active
     (registered, confirmed or waitlisted) registration references the player.
     Cancelled registrations are unlinked (player_id = null) and anonymized in
@@ -496,7 +622,8 @@ def delete_player(organization_id: UUID, player_id: UUID) -> dict:
         if cur.fetchone() is not None:
             raise PlayerHasActiveRegistrationsError()
         counts = {}
-        for table, key in (("player_notes", "notes"), ("player_goals", "goals"), ("player_measurements", "measurements")):
+        for table, key in (("player_notes", "notes"), ("player_goals", "goals"), ("player_measurements", "measurements"),
+                           ("player_training_plans", "training_plans")):
             cur.execute(f"delete from {table} where player_id = %s and organization_id = %s", (player_id, organization_id))
             counts[key] = cur.rowcount
         cur.execute(

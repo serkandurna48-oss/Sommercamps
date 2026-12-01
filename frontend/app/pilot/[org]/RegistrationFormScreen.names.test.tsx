@@ -63,3 +63,17 @@ describe('parent name rule', () => {
     expect(validateForm(form({ parentName: `Eva ${'a'.repeat(81)}` })).parentName).toBe('Bitte höchstens 80 Zeichen.')
   })
 })
+
+describe('Volljährigkeit im Modus self (validateForm)', () => {
+  const MINOR = 'Selbst buchen können nur Volljährige. Für Minderjährige bucht ein Elternteil.'
+  it('unter 18 am heutigen Tag: Feldfehler; ab dem 18. Geburtstag: keiner', () => {
+    expect(validateForm(form({ childBirthDate: '02.12.2008' }), false, false, true, '2026-12-01').childBirthDate).toBe(MINOR)
+    expect(validateForm(form({ childBirthDate: '01.12.2008' }), false, false, true, '2026-12-01').childBirthDate).toBeUndefined()
+    // Wie backend_saas/app/utils.py age_on_date: am 29.02. Geborene werden in Nicht-Schaltjahren am 28.02. älter.
+    expect(validateForm(form({ childBirthDate: '29.02.2008' }), true, false, true, '2026-02-27').childBirthDate).toBe(MINOR)
+    expect(validateForm(form({ childBirthDate: '29.02.2008' }), true, false, true, '2026-02-28').childBirthDate).toBeUndefined()
+  })
+  it('Modus guardian: kein Altersfehler für Kinder', () => {
+    expect(validateForm(form({ childBirthDate: '01.01.2018' }), false, false, false, '2026-12-01').childBirthDate).toBeUndefined()
+  })
+})

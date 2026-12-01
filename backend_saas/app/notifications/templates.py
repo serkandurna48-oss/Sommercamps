@@ -45,6 +45,13 @@ def _booking_link_block(booking_url: Optional[str]) -> str:
     return f'<p><a href="{escape(booking_url)}">Ihre Anmeldung ansehen</a></p>\n'
 
 
+def _is_self(participant_mode: Optional[str]) -> bool:
+    """L1 Selbstbucher: 'self' = the participant booked themselves (adults), so
+    texts must not mention a child or parents. Anything else keeps the
+    guardian wording (default)."""
+    return participant_mode == "self"
+
+
 def build_registration_mail(
     *,
     status: str,
@@ -260,9 +267,11 @@ def build_reminder_mail(
     care_info: Optional[str],
     parent_email: str,
     booking_url: Optional[str],
+    participant_mode: str = "guardian",
 ) -> MailMessage:
     """Reminder to the parent three days before camp start. No child name in
-    subject or body; the link leads to "Meine Buchung"."""
+    subject or body; the link leads to "Meine Buchung". participant_mode
+    'self': no "Ihr Kind" (the participant booked themselves)."""
     e_org_name = escape(org_name)
     e_org_email = escape(org_email)
     e_camp_title = escape(camp_title)
@@ -280,7 +289,7 @@ def build_reminder_mail(
 <p>{"<br>".join(details)}</p>
 {_booking_link_block(booking_url)}<p>Bei Fragen wenden Sie sich direkt an {e_org_name}:<br>
 E-Mail: {e_org_email}{phone_line}</p>
-<p>Wir freuen uns auf Sie und Ihr Kind.</p>
+<p>{"Wir freuen uns auf Sie." if _is_self(participant_mode) else "Wir freuen uns auf Sie und Ihr Kind."}</p>
 <p>Viele Grüße,<br>{e_org_name}</p>"""
     return MailMessage(
         to_email=parent_email,
@@ -298,22 +307,28 @@ def build_parent_cancelled_mail(
     admin_url: Optional[str],
     to_email: str,
     promoted: bool = False,
+    participant_mode: str = "guardian",
 ) -> MailMessage:
     """To club admins (du-Form) when parents cancelled themselves. refund_text is the
     formatted refunded amount, None for a waitlist removal; promoted = the next waitlist
-    entry got the place. No names, no health data."""
+    entry got the place. No names, no health data. participant_mode 'self': the
+    participant cancelled (no "Eltern"/"Kind")."""
     e_org_name = escape(org_name)
     e_camp = escape(camp_title)
     link = f'<p><a href="{escape(admin_url)}">Anmeldungen im Adminbereich öffnen</a></p>\n' if admin_url else ""
+    is_self = _is_self(participant_mode)
+    who = "Eine teilnehmende Person hat" if is_self else "Eltern haben"
     if refund_text:
-        body = (f"<p>Eltern haben die Anmeldung für <strong>{e_camp}</strong> storniert. "
+        body = (f"<p>{who} die Anmeldung für <strong>{e_camp}</strong> storniert. "
                 f"Die Zahlung von {escape(refund_text)} wurde über Stripe erstattet.</p>\n"
                 "<p>Die Anmeldung ist storniert."
                 + (" Der nächste Eintrag der Warteliste ist automatisch nachgerückt." if promoted else "")
                 + " Du musst nichts weiter tun.</p>")
-        subject = f"Von Eltern storniert – {camp_title}"
+        subject = (f"Selbst storniert – {camp_title}" if is_self
+                   else f"Von Eltern storniert – {camp_title}")
     else:
-        body = (f"<p>Eltern haben ihr Kind für <strong>{e_camp}</strong> von der Warteliste abgemeldet. "
+        what = "sich" if is_self else "ihr Kind"
+        body = (f"<p>{who} {what} für <strong>{e_camp}</strong> von der Warteliste abgemeldet. "
                 "Es war nichts bezahlt, daher gibt es keine Erstattung.</p>")
         subject = f"Von der Warteliste abgemeldet – {camp_title}"
     html = f"""\
@@ -331,8 +346,10 @@ def build_parent_self_cancel_mail(
     camp_title: str,
     refund_text: Optional[str],
     parent_email: str,
+    participant_mode: str = "guardian",
 ) -> MailMessage:
-    """To the parent after their own cancellation (instead of the club-cancel mail)."""
+    """To the parent after their own cancellation (instead of the club-cancel mail).
+    participant_mode 'self': "Sie haben sich ..." instead of "Ihr Kind"."""
     e_org_name = escape(org_name)
     e_camp = escape(camp_title)
     phone_line = f"<br>Telefon: {escape(org_phone)}" if org_phone else ""
@@ -340,7 +357,8 @@ def build_parent_self_cancel_mail(
         body = (f"<p>Sie haben die Anmeldung für <strong>{e_camp}</strong> storniert. "
                 f"{escape(refund_text)} werden auf Ihr Zahlungsmittel erstattet (je nach Bank einige Werktage).</p>")
     else:
-        body = (f"<p>Sie haben Ihr Kind für <strong>{e_camp}</strong> von der Warteliste abgemeldet. "
+        whom = "sich" if _is_self(participant_mode) else "Ihr Kind"
+        body = (f"<p>Sie haben {whom} für <strong>{e_camp}</strong> von der Warteliste abgemeldet. "
                 "Es sind keine Kosten entstanden.</p>")
     html = f"""\
 <p>Guten Tag,</p>
@@ -362,13 +380,15 @@ def build_parent_cancel_incomplete_mail(
     camp_title: str,
     admin_url: Optional[str],
     to_email: str,
+    participant_mode: str = "guardian",
 ) -> MailMessage:
     """To club admins (du-Form): the refund of a parents' self-cancel went through but the
     cancellation itself failed. No names, no health data."""
+    who = "Eine teilnehmende Person wollte" if _is_self(participant_mode) else "Eltern wollten"
     link = f'<p><a href="{escape(admin_url)}">Anmeldungen im Adminbereich öffnen</a></p>\n' if admin_url else ""
     html = f"""\
 <p>Hallo,</p>
-<p>Eltern wollten die Anmeldung für <strong>{escape(camp_title)}</strong> selbst stornieren. Die Zahlung wurde über Stripe erstattet, die Anmeldung konnte aber nicht storniert werden.</p>
+<p>{who} die Anmeldung für <strong>{escape(camp_title)}</strong> selbst stornieren. Die Zahlung wurde über Stripe erstattet, die Anmeldung konnte aber nicht storniert werden.</p>
 <p>Bitte storniere die Anmeldung von Hand. Die Erstattung musst du nicht noch einmal anstoßen.</p>
 {link}<p>Viele Grüße<br>{escape(org_name)} über CampsPilot</p>"""
     return MailMessage(to_email=to_email, subject=f"Storno unvollständig – {camp_title}", html_content=html)

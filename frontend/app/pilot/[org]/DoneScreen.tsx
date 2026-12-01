@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react'
 import type { CampPublic, OrganizationPublic, RegistrationCreated } from '../../lib/saasApi'
 import { createStripeCheckout, getStripePaymentOptions } from '../../lib/saasApi'
+import { participantModeOf } from '../../lib/participantMode'
 import { formatCampDateRange, formatPrice } from '../../lib/parentFlowFormat'
 import { buildCampIcs } from '../../lib/ics'
 import { useParentFlowMotion } from './motion'
@@ -85,7 +86,8 @@ export default function DoneScreen({
   const publicPageUrl = typeof window === 'undefined'
     ? publicPath
     : new URL(publicPath, window.location.origin).href
-  const whatsappHref = `https://wa.me/?text=${encodeURIComponent(`Ich habe mein Kind für ${camp.title} angemeldet: ${publicPageUrl}`)}`
+  const self = participantModeOf(org) === 'self'
+  const whatsappHref = `https://wa.me/?text=${encodeURIComponent(`Ich habe ${self ? 'mich' : 'mein Kind'} für ${camp.title} angemeldet: ${publicPageUrl}`)}`
 
   function downloadCalendar() {
     const calendar = buildCampIcs({
@@ -139,8 +141,8 @@ export default function DoneScreen({
         </h1>
         <p className="done-sub" style={{ color: org.theme === 'tradition' ? bandTextColor : 'var(--on-band-2)' }}>
           {waitlisted
-            ? `${childName} ist auf der Warteliste. ${payTo} meldet sich bei Ihnen — unter ${parentEmail} oder telefonisch —, sobald beim ${camp.title} ein Platz frei wird. Es entstehen noch keine Kosten.`
-            : `${childName} ist angemeldet — der Platz beim ${camp.title} vom ${formatCampDateRange(camp.start_date, camp.end_date)} ist reserviert.`}
+            ? `${self ? 'Sie stehen' : `${childName} ist`} auf der Warteliste. ${payTo} meldet sich bei Ihnen — unter ${parentEmail} oder telefonisch —, sobald beim ${camp.title} ein Platz frei wird. Es entstehen noch keine Kosten.`
+            : `${self ? 'Sie sind' : `${childName} ist`} angemeldet — der Platz beim ${camp.title} vom ${formatCampDateRange(camp.start_date, camp.end_date)} ist reserviert.`}
         </p>
         <p className="done-sub done-email" style={{ color: bandTextColor }}>
           Wir haben eine Bestätigung an {parentEmail} geschickt.
@@ -163,7 +165,7 @@ export default function DoneScreen({
           <p className="done-summary-title">Buchungsdetails</p>
           <dl className="done-summary-rows">
             <div className="done-summary-row">
-              <dt>Kind</dt>
+              <dt>{self ? 'Name' : 'Kind'}</dt>
               <dd>{childName}</dd>
             </div>
             <div className="done-summary-row">
@@ -260,7 +262,7 @@ export default function DoneScreen({
                 </div>
                 <p className="done-ref-note" style={{ marginTop: 8 }}>
                   {iban
-                    ? `Bitte den Verwendungszweck mit angeben — damit ordnet ${payTo} die Zahlung Ihrem Kind zu.`
+                    ? `Bitte den Verwendungszweck mit angeben — damit ordnet ${payTo} die Zahlung ${self ? 'Ihrer Anmeldung' : 'Ihrem Kind'} zu.`
                     : `${payTo} sendet Ihnen die Zahlungsdetails direkt. Bei Fragen: ${org.contact_email}${org.contact_phone ? ` oder ${org.contact_phone}` : ''}.`}
                 </p>
               </div>
@@ -366,7 +368,7 @@ export default function DoneScreen({
             </a>
           </>
         )}
-        {onRegisterSibling && (
+        {onRegisterSibling && !self && (
           <button className="btn primary btn-pill" type="button" onClick={onRegisterSibling}>
             Weiteres Kind anmelden
           </button>

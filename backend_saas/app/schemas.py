@@ -21,6 +21,11 @@ from .name_validation import validate_name_text, validate_people_list
 from .utils import is_camp_over, is_registration_open
 from .payment_reference import payment_reference as build_payment_reference
 
+# L1 Selbstbucher: who books. Mirrors chk_organizations_participant_mode
+# (migration 20261201100000_participant_mode.sql).
+ParticipantMode = Literal["guardian", "self"]
+PARTICIPANT_MODES = ("guardian", "self")
+
 _QUESTION_KEY_RE = _re.compile(r'^[a-z][a-z0-9_]{0,29}$')
 
 # Billing address limits (same bounds as chk_camp_registrations_parent_address).
@@ -103,6 +108,9 @@ class OrganizationPublic(BaseModel):
     # Enabled modules (camps always). Public so the club page can hide the
     # training section; the API gates the module routes server-side anyway.
     modules: list[str] = Field(default_factory=lambda: ["camps"])
+    # L1 Selbstbucher: public so the booking form knows whether to ask for a
+    # parent ('guardian') or address the participant directly ('self').
+    participant_mode: ParticipantMode = "guardian"
 
     @field_validator("modules", mode="before")
     @classmethod

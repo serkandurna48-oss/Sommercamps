@@ -52,6 +52,7 @@ _FETCH_CONTEXT = """
         o.contact_email                   AS org_email,
         o.contact_phone                   AS org_phone,
         o.iban,
+        o.participant_mode,
         c.title                           AS camp_title,
         c.price_cents,
         c.currency
@@ -718,6 +719,7 @@ def send_parent_cancelled_notification(
             org_name=ctx["org_name"], camp_title=ctx["camp_title"],
             refund_text=_money(refund_cents, ctx.get("currency")) if refund_cents > 0 else None,
             admin_url=admin_url, to_email=address, promoted=promoted,
+            participant_mode=ctx.get("participant_mode") or "guardian",
         )
     _send_to_club(registration_token, organization_id, build, "send_parent_cancelled_notification")
 
@@ -726,7 +728,8 @@ def send_parent_cancel_incomplete_notification(registration_token: UUID, organiz
     """Club admins: refund done but cancel failed, please cancel by hand. Never raises."""
     def build(ctx, admin_url, address):
         return build_parent_cancel_incomplete_mail(
-            org_name=ctx["org_name"], camp_title=ctx["camp_title"], admin_url=admin_url, to_email=address)
+            org_name=ctx["org_name"], camp_title=ctx["camp_title"], admin_url=admin_url, to_email=address,
+            participant_mode=ctx.get("participant_mode") or "guardian")
     _send_to_club(registration_token, organization_id, build, "send_parent_cancel_incomplete_notification")
 
 
@@ -745,6 +748,7 @@ def send_parent_self_cancel_confirmation(registration_token: UUID, organization_
             camp_title=ctx["camp_title"],
             refund_text=_money(refund_cents, ctx.get("currency")) if refund_cents > 0 else None,
             parent_email=reg["parent_email"],
+            participant_mode=ctx.get("participant_mode") or "guardian",
         )
         msg.sender_name = f"{ctx['org_name']} über CampsPilot"
         provider = get_provider()

@@ -39,6 +39,8 @@ from ..repositories.registrations import (
 from .payments import online_payment_available
 from ..schemas import RegistrationCreate, RegistrationCreated
 from ..tenancy import TenantContext
+from ..utils import age_on_date
+from ..repositories.training import BERLIN
 
 logger = logging.getLogger(__name__)
 
@@ -47,6 +49,7 @@ TRAINING_PAYMENT_METHODS = ("ueberweisung", "bar", "online")
 _TRAINING_PAST_MSG = "Dieser Trainingstermin liegt in der Vergangenheit und kann nicht mehr gebucht werden."
 _TRAINING_FULL_MSG = "Dieser Trainingstermin ist leider bereits belegt."
 _DUPLICATE_MSG = "Für dieses Kind liegt für dieses Camp bereits eine Anmeldung vor."
+_DUPLICATE_MSG_SELF = "Für diese Person liegt für dieses Camp bereits eine Anmeldung vor."
 BILLING_ADDRESS_REQUIRED_MSG = "Bitte geben Sie Ihre Rechnungsanschrift an."
 
 
@@ -114,6 +117,29 @@ def create_registration(
                 status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
                 detail="Online-Zahlung ist für diesen Verein derzeit nicht verfügbar.",
             )
+
+    if tenant.participant_mode == "self":
+        # Selbstbucher book, contract and consent for themselves: adults only
+        # (18+ on the booking day, Berlin). Minors are booked by a parent in
+        # guardian mode. The response never echoes the birth date.
+        if age_on_date(data.child_birth_date, datetime.now(BERLIN).date()) < 18:
+            logger.info(
+                "Registration rejected: self booking by a minor (organization_slug=%s, camp_slug=%s)",
+                tenant.slug,
+                camp_slug,
+            )
+            raise HTTPException(
+                status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
+                detail={"code": "participant_minor",
+                        "message": "Selbst buchen können nur Volljährige. Für Minderjährige bucht ein Elternteil."},
+            )
+        # Selbstbucher: participant and booking person are the same adult, so the
+        # parent name columns get the participant's name (server-side, whatever
+        # the client sent). Contact data (email, phone, address) stays as sent.
+        data = data.model_copy(update={
+            "parent_first_name": data.child_first_name,
+            "parent_last_name": data.child_last_name,
+        })
 
     try:
         registrations_repo.validate_registration_window(camp)
@@ -192,11 +218,12 @@ def create_registration(
             tenant.slug,
             camp_slug,
         )
+        duplicate_msg = _DUPLICATE_MSG_SELF if tenant.participant_mode == "self" else _DUPLICATE_MSG
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,
             detail=(
-                _training_conflict("registration_duplicate", _DUPLICATE_MSG)
-                if is_training else _DUPLICATE_MSG
+                _training_conflict("registration_duplicate", duplicate_msg)
+                if is_training else duplicate_msg
             ),
         ) from exc
     except CampNotAvailableError as exc:

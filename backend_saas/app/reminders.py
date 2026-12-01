@@ -30,7 +30,8 @@ REMINDER_DAYS_BEFORE = 3
 _DUE = """
     select r.registration_token, r.organization_id, r.parent_email,
            c.title as camp_title, c.start_date, c.end_date, c.location, c.care_info,
-           o.slug as org_slug, o.name as org_name, o.contact_email as org_email, o.contact_phone as org_phone
+           o.slug as org_slug, o.name as org_name, o.contact_email as org_email, o.contact_phone as org_phone,
+           o.participant_mode
     from camp_registrations r
     join camps c on c.id = r.camp_id and c.organization_id = r.organization_id
     join organizations o on o.id = r.organization_id
@@ -73,6 +74,7 @@ def _send_one(row: dict) -> bool:
             camp_title=row["camp_title"], camp_start=row["start_date"], camp_end=row["end_date"],
             location=row.get("location"), care_info=row.get("care_info"),
             parent_email=row["parent_email"], booking_url=_booking_url(row["org_slug"], token),
+            participant_mode=row.get("participant_mode") or "guardian",
         )
         msg.sender_name = f"{row['org_name']} über CampsPilot"
         provider = get_provider()

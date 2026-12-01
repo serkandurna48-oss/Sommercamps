@@ -29,6 +29,7 @@ import { useParentFlowMotion } from './motion'
 import { publicUI } from '../../lib/i18n/de'
 import PublicFooter from './PublicFooter'
 import CampSummary from './CampSummary'
+import { participantModeOf } from '../../lib/participantMode'
 import PublicState from './PublicState'
 import RegistrationUnavailable from './RegistrationUnavailable'
 import RetryButton from './RetryButton'
@@ -235,6 +236,7 @@ export default function ParentFlow({
         hasBankDetails={Boolean(org.iban)}
         camp={selectedCamp}
         questions={org.registration_questions ?? []}
+        participantMode={participantModeOf(org)}
         parentPrefill={parentPrefill}
         onPrefillConsumed={() => setParentPrefill(null)}
         demo={demo}
@@ -265,7 +267,8 @@ export default function ParentFlow({
         childName={done.childName}
         parentEmail={done.parentEmail}
         onBackToOrg={backToOrg}
-        onRegisterSibling={() => {
+        // Self-booking: adults book for themselves, there is no sibling to add.
+        onRegisterSibling={participantModeOf(org) === 'self' ? undefined : () => {
           setParentPrefill(done.parentDetails)
           setDone(null)
           setSiblingMode(true)
@@ -309,7 +312,9 @@ export default function ParentFlow({
   const heroCopyClass = `in-main${heroImg ? ' hero-scrim' : ''}`
 
   const heading = org.intro_heading?.trim() || org.name
-  const introFull = org.intro_text?.trim() || 'Alle Camps auf einen Blick — wählen Sie unten den passenden Termin für Ihr Kind.'
+  const introFull = org.intro_text?.trim() || (participantModeOf(org) === 'self'
+    ? 'Alle Camps auf einen Blick — wählen Sie unten Ihren passenden Termin.'
+    : 'Alle Camps auf einen Blick — wählen Sie unten den passenden Termin für Ihr Kind.')
   const heroIntro = truncateIntroForHero(introFull)
 
   // Gallery: up to 3 club images, never duplicate the hero
@@ -853,7 +858,7 @@ export default function ParentFlow({
           <h2 className="d2" data-split>Häufige Fragen</h2>
         </div>
         <div className="faq">
-          {publicUI.faq.map((item, i) => (
+          {(participantModeOf(org) === 'self' ? publicUI.faqSelf : publicUI.faq).map((item, i) => (
             <details key={i} className="faq-item" data-rise>
               <summary>{item.q}</summary>
               <p>{item.a}</p>
@@ -1019,7 +1024,7 @@ export function CampScreen({
         <div className="line">
           <div className="dock-price">
             <span className="sum num">{campPriceShort(camp).from && <span className="c-price-from">ab</span>}{campPriceShort(camp).text}</span>
-            <span className="muted dock-price-note">{campPriceDetail(camp) ?? 'pro Kind'}</span>
+            <span className="muted dock-price-note">{campPriceDetail(camp) ?? (participantModeOf(org) === 'self' ? 'pro Person' : 'pro Kind')}</span>
           </div>
           {phase === 'open' ? (
             <button
@@ -1089,18 +1094,18 @@ function WaitScreen({
           Alle Plätze sind vergeben
         </h1>
         <p style={{ fontSize: 16, lineHeight: 1.6, color: 'var(--ink-2)', maxWidth: '42ch' }}>
-          Sie können Ihr Kind über das Formular auf die Warteliste setzen.
+          {participantModeOf(org) === 'self' ? 'Sie können sich über das Formular auf die Warteliste setzen.' : 'Sie können Ihr Kind über das Formular auf die Warteliste setzen.'}
         </p>
         <div className="cap">
           <div className="bar full">
             <i style={{ width: '100%' }} />
           </div>
           <span className="t num">
-            {camp.capacity} Plätze belegt, {camp.waitlist_count} {camp.waitlist_count === 1 ? 'Kind' : 'Kinder'} auf der Warteliste
+            {camp.capacity} Plätze belegt, {camp.waitlist_count} {participantModeOf(org) === 'self' ? (camp.waitlist_count === 1 ? 'Person' : 'Personen') : camp.waitlist_count === 1 ? 'Kind' : 'Kinder'} auf der Warteliste
           </span>
         </div>
       </div>
-      <CampSummary camp={camp} orgName={org.name} />
+      <CampSummary camp={camp} orgName={org.name} self={participantModeOf(org) === 'self'} />
       <div className="pad" style={{ paddingBottom: 28 }}>
         <div className="card" style={{ display: 'flex', flexDirection: 'column', gap: 15 }}>
           <h2 className="d3">So läuft die Warteliste</h2>

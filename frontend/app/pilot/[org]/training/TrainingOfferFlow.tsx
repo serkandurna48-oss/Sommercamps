@@ -8,6 +8,7 @@ import {
   findBookableSession, formatSessionDateTime, memberPriceText, sessionAsCamp, sessionAvailability, uniformSessionPriceText,
 } from '../../../lib/trainingFormat'
 import RegistrationFormScreen from '../RegistrationFormScreen'
+import { participantModeOf } from '../../../lib/participantMode'
 import TrainingDoneScreen from './TrainingDoneScreen'
 import { offerCategoryLabel } from '../../../components/saas/training/trainingLogic'
 import './trainingPages.css'
@@ -79,6 +80,7 @@ export default function TrainingOfferFlow({ org, initialOffer }: { org: Organiza
         hasBankDetails={Boolean(org.iban)}
         camp={sessionAsCamp(offer, selected)}
         questions={org.registration_questions ?? []}
+        participantMode={participantModeOf(org)}
         training={{
           dateTimeLabel: formatSessionDateTime(selected.local_date, selected.local_time),
           priceText: memberPriceText(selected.price_member_cents, selected.price_nonmember_cents),

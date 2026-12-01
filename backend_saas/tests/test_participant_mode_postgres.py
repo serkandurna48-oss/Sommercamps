@@ -104,8 +104,9 @@ def test_public_registration_in_self_mode_stores_participant_as_booker(real_db):
     cursor, tenant, _ = real_db
     with cursor() as cur:
         cur.execute("update organizations set participant_mode='self' where id=%s", (tenant.organization_id,))
+        cur.execute("update camps set age_max=99 where organization_id=%s and slug='summer-1'", (tenant.organization_id,))
     payload = _valid_payload(parent_first_name="Anders", parent_last_name="Jemand",
-                             child_first_name="Erwin", child_last_name="Erwachsen")
+                             child_first_name="Erwin", child_last_name="Erwachsen", child_birth_date="1995-03-14")
     with TestClient(app) as client:
         r = client.post(f"/api/v1/organizations/{tenant.slug}/camps/summer-1/registrations", json=payload)
     assert r.status_code == 201, r.text

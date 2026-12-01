@@ -9,7 +9,7 @@ import type { OrganizationPublic } from '../../lib/saasApi'
 // GrainOverlay uses canvas (client-only) — render as null in SSR tests
 vi.mock('./GrainOverlay', () => ({ default: () => null }))
 
-// next/font/google functions can't run in test environment
+// next/font functions can't run in test environment
 vi.mock('./publicFonts', () => ({
   publicFontClassName: () => '',
   fraunces: { variable: '--font-cp-public-display' },

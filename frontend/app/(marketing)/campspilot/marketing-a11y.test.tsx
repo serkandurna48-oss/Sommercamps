@@ -90,7 +90,8 @@ describe('CX17 – Struktur und Ladeverhalten im echten SSR-Markup', () => {
     expect(page.querySelector('.z-list--animated')).toBeNull()
     const layout = readFileSync(resolve(__dirname, 'layout.tsx'), 'utf8')
     expect(layout).toContain("display: 'swap'")
-    expect(layout).toContain('adjustFontFallback: true')
+    // next/font/local takes the fallback family name instead of true.
+    expect(layout).toContain("adjustFontFallback: 'Arial'")
   })
 })
 

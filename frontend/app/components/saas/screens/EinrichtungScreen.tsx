@@ -33,13 +33,18 @@ export default function EinrichtungScreen({
   org,
   camps,
   requestedStep,
+  trainerOfferCount,
 }: {
   orgSlug: string
   org: OrganizationAdmin
   camps: CampAdmin[]
   requestedStep?: number
+  /** Personal trainer: number of training offers. They launch with an offer, not a camp,
+   * so the camp step is skipped and the review checklist asks for an offer. */
+  trainerOfferCount?: number
 }) {
-  const auto = computeWizardStep(org, camps)
+  const computed = computeWizardStep(org, camps)
+  const auto = trainerOfferCount !== undefined && computed === 3 ? 4 : computed
   const [step, setStep] = useState<WizardStep>(isValidStep(requestedStep) ? requestedStep : auto)
   const preview = useAdminPreview()
 
@@ -58,7 +63,7 @@ export default function EinrichtungScreen({
         title={de.einrichtung.title}
       />
       <main className={PAGE_FORM}>
-        <ProgressBar step={step} total={4} />
+        <ProgressBar step={step} total={4} trainer={trainerOfferCount !== undefined} />
         {step === 1 && (
           <Step1Auftritt orgSlug={orgSlug} org={org} onSuccess={goNext} />
         )}
@@ -76,6 +81,7 @@ export default function EinrichtungScreen({
             onBack={goBack}
             goToStep={goToStep}
             submitAction={reviewSubmitAction}
+            trainerOfferCount={trainerOfferCount}
           />
         )}
       </main>
@@ -85,11 +91,11 @@ export default function EinrichtungScreen({
 
 // --- Sub-components ---
 
-function ProgressBar({ step, total }: { step: number; total: number }) {
+function ProgressBar({ step, total, trainer = false }: { step: number; total: number; trainer?: boolean }) {
   const labels = [
     de.einrichtung.step1Title,
     de.einrichtung.step2Title,
-    de.einrichtung.step3Title,
+    trainer ? 'Erstes Angebot' : de.einrichtung.step3Title,
     de.einrichtung.step4Title,
   ]
   return (
@@ -450,6 +456,8 @@ interface ChecklistEntry {
   label: string
   done: boolean
   step: WizardStep
+  /** Fix it on another page instead of a wizard step (trainer: create an offer). */
+  href?: string
 }
 
 function Step4Pruefen({
@@ -459,10 +467,12 @@ function Step4Pruefen({
   onBack,
   goToStep,
   submitAction,
+  trainerOfferCount,
 }: {
   orgSlug: string
   org: OrganizationAdmin
   camps: CampAdmin[]
+  trainerOfferCount?: number
   onBack: () => void
   goToStep: (s: WizardStep) => void
   submitAction: SubmitAction
@@ -476,7 +486,9 @@ function Step4Pruefen({
     { label: de.configPage.field.contactEmail, done: !!org.contact_email?.trim(), step: 2 },
     { label: 'Anschrift', done: !!org.legal_address?.trim(), step: 2 },
     { label: 'Teilnahmebedingungen', done: !!org.terms_text?.trim(), step: 2 },
-    { label: 'Erstes Camp', done: camps.length > 0, step: 3 },
+    trainerOfferCount !== undefined
+      ? { label: 'Erstes Trainingsangebot', done: trainerOfferCount > 0, step: 3, href: `/pilot/${orgSlug}/trainings/new` }
+      : { label: 'Erstes Camp', done: camps.length > 0, step: 3 },
   ]
   const allDone = checklist.every(c => c.done)
 
@@ -503,7 +515,10 @@ function Step4Pruefen({
                 {item.done ? '✓' : '!'}
               </span>
               <span className="cp-body flex-1" style={{ color: 'var(--cp-ink)' }}>{item.label}</span>
-              {!item.done && (
+              {!item.done && item.href && (
+                <ButtonLink href={item.href} variant="secondary">{de.einrichtung.ergaenzen}</ButtonLink>
+              )}
+              {!item.done && !item.href && (
                 <Button
                   type="button"
                   variant="secondary"
@@ -544,7 +559,9 @@ function Step4Pruefen({
             {!org.site_published && <ButtonLink href={`/pilot/${orgSlug}/konfiguration#publication`} variant="primary">
               {de.einrichtung.publishSite}
             </ButtonLink>}
-            {camps.filter(camp => camp.status !== 'published').slice(0, 1).map(camp => (
+            {trainerOfferCount !== undefined ? (
+              <ButtonLink href={`/pilot/${orgSlug}/trainings`} variant="secondary">Angebot veröffentlichen</ButtonLink>
+            ) : camps.filter(camp => camp.status !== 'published').slice(0, 1).map(camp => (
               <ButtonLink key={camp.slug} href={`/pilot/${orgSlug}/camps/${camp.slug}/konfiguration`} variant="secondary">
                 {de.einrichtung.publishCamp}
               </ButtonLink>

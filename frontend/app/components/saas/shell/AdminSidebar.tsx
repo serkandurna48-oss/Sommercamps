@@ -47,12 +47,13 @@ function PendingHint() {
 }
 
 /** Personal trainers (participants book themselves) get trainer wording and no camp entry. */
-function useTrainerNav(): boolean {
-  return participantModeOf(useOrganizationIdentity()) === 'self'
+function useTrainerNav(modules: readonly OrgModule[]): boolean {
+  // Same rule as the dashboard: self-booking provider with the trainings module.
+  return participantModeOf(useOrganizationIdentity()) === 'self' && modules.includes('trainings')
 }
 
 function useActiveHref(orgSlug: string, modules: readonly OrgModule[]) {
-  const trainer = useTrainerNav()
+  const trainer = useTrainerNav(modules)
   const pathname = usePathname() ?? ''
   const preview = useAdminPreview()
   const toPath = (href: string) => (preview ? previewHref(href, preview.empty, preview.basePath).split('?')[0] : href)
@@ -138,7 +139,7 @@ function NavBody({ orgSlug, modules, rail, closedGroups, onToggleGroup, onNaviga
 }) {
   const isActive = useActiveHref(orgSlug, modules)
   const baseId = useId()
-  const groups: NavGroup[] = adminNav(orgSlug, modules, useTrainerNav())
+  const groups: NavGroup[] = adminNav(orgSlug, modules, useTrainerNav(modules))
   return (
     <>
       <nav aria-label="Verwaltung" className="cp-nav-scroll">

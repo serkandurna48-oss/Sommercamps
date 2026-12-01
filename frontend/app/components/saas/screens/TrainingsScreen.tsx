@@ -1,4 +1,5 @@
 import { hasModule } from '../../../lib/orgModules'
+import { participantModeOf } from '../../../lib/participantMode'
 import PageHeader from '../shell/PageHeader'
 import StatusChip, { type StatusTone } from '../data/StatusChip'
 import EmptyState from '../state/EmptyState'
@@ -21,7 +22,9 @@ export default function TrainingsScreen({ orgSlug, org, offers }: OrganizationId
     <>
       <PageHeader
         title="Trainings"
-        subtitle="Einzel- und Gruppentrainings mit festen Terminen. Eltern buchen über einen Link."
+        subtitle={participantModeOf(org) === 'self'
+          ? 'Einzel- und Gruppentrainings mit festen Terminen. Deine Kunden buchen über deine Website oder einen Link.'
+          : 'Einzel- und Gruppentrainings mit festen Terminen. Eltern buchen über einen Link.'}
         action={<ButtonLink href={`/pilot/${orgSlug}/trainings/new`} variant="primary"><IconPlus size={16} />Angebot anlegen</ButtonLink>}
         metrics={[{ label: 'Angebote', value: String(offers.length) }, { label: 'Veröffentlicht', value: String(published) }]}
       />

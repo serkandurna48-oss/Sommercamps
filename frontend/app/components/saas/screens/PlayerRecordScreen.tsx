@@ -1,5 +1,6 @@
 import { berlinDay, paymentStatusLabel, registrationStatusLabel } from '../../../lib/i18n/de'
 import { hasModule } from '../../../lib/orgModules'
+import { participantModeOf } from '../../../lib/participantMode'
 import StatusChip, { PAYMENT_STATUS_TONE, REGISTRATION_STATUS_TONE } from '../data/StatusChip'
 import EmptyState from '../state/EmptyState'
 import PageHeader from '../shell/PageHeader'
@@ -16,6 +17,8 @@ import type { OrganizationIdentityProps } from './types'
 import type { PlayerDetail } from '../../../lib/saasAdminApi'
 
 export const NO_CONSENT_HINT = 'Keine Einwilligung zur Doku vorhanden – bitte bei den Eltern nachfragen'
+/** Personal trainers coach adults who consent themselves. */
+export const NO_CONSENT_HINT_SELF = 'Keine Einwilligung zur Doku vorhanden – bitte beim Athleten nachfragen'
 
 export default function PlayerRecordScreen({ orgSlug, org, record, query, today = berlinDay(new Date()) }: OrganizationIdentityProps & {
   record: PlayerDetail
@@ -29,12 +32,13 @@ export default function PlayerRecordScreen({ orgSlug, org, record, query, today 
   const bookingCount = bookings.filter(booking => booking.status !== 'cancelled').length
   const lastTraining = lastTrainingDate(bookings, today)
   const consent = hasDocumentationConsent(bookings)
+  const trainer = participantModeOf(org) === 'self'
 
   return (
     <NoteComposerProvider initialOpen={prefill.open}>
       <PageHeader
         backHref={`/pilot/${orgSlug}/spieler`}
-        backLabel="Alle Spieler"
+        backLabel={trainer ? 'Alle Athleten' : 'Alle Spieler'}
         title={`${player.first_name} ${player.last_name}`}
         subtitle={<>{`${age} Jahre · geboren ${formatDay(player.birth_date)}`}{hasModule(org, 'members') && player.is_member && <>{' '}<StatusChip tone="ok" label="Mitglied" /></>}</>}
         metrics={[
@@ -49,7 +53,7 @@ export default function PlayerRecordScreen({ orgSlug, org, record, query, today 
         {!consent && (
           <p className="cp-body mb-5 rounded-[var(--cp-r-chip)] border px-4 py-3" role="note" data-consent-hint
             style={{ color: 'var(--cp-pending)', background: 'var(--cp-pending-bg)', borderColor: 'var(--cp-pending-line)' }}>
-            {NO_CONSENT_HINT}
+            {trainer ? NO_CONSENT_HINT_SELF : NO_CONSENT_HINT}
           </p>
         )}
 

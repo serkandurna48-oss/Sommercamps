@@ -1,4 +1,5 @@
 import OrganizationConfigForm from '../config/OrganizationConfigForm'
+import { participantModeOf } from '../../../lib/participantMode'
 import BillingProfileForm from '../billing/BillingProfileForm'
 import PaymentSetupCard from '../billing/PaymentSetupCard'
 import PendingInvoicesNotice from '../billing/PendingInvoicesNotice'
@@ -25,7 +26,7 @@ export default function OrgConfigScreen({ orgSlug, org, billing }: OrganizationI
   return (
     <>
       <PageHeader
-        title="Vereinseinstellungen"
+        title={participantModeOf(org) === 'self' ? 'Einstellungen' : 'Vereinseinstellungen'}
         subtitle={de.configPage.orgHint}
       />
 

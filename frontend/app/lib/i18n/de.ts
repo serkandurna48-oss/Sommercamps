@@ -297,6 +297,8 @@ export const de = {
     step3Title: 'Seite und Angebot veröffentlichen',
     step3Body: 'Veröffentliche deine Seite und mindestens ein Angebot – dann können deine Kunden Termine buchen.',
     step3Action: 'Jetzt veröffentlichen',
+    step3TitleSubmit: 'Zur Freigabe einreichen',
+    step3BodySubmit: 'Reich deine Angaben zur Prüfung ein – wir melden uns meist innerhalb eines Werktags.',
     missingTerms: 'Deine Teilnahmebedingungen fehlen. Kunden müssen sie beim Buchen akzeptieren.',
     noTasks: 'Keine offenen Aufgaben. Deine Buchungsseite ist live.',
   },

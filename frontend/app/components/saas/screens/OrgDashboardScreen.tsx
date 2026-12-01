@@ -5,7 +5,7 @@ import TodayRegistrations from '../data/TodayRegistrations'
 import { todayRegistrations } from '../registrationDates'
 import { ButtonLink } from '../ui/Button'
 import { buildTasks, computeCampStats, pickNextCamp, taskHref, type Task } from '../dashboardLogic'
-import { computeMoneyStats, isOpenPayment } from '../commandCenterLogic'
+import { computeMoneyStats, isActiveRegistration, isOpenPayment } from '../commandCenterLogic'
 import { computeOnboardingSteps, computeTrainerOnboardingSteps, missingRequiredOrgFields } from '../onboardingSteps'
 import { participantModeOf } from '../../../lib/participantMode'
 import PageHeader from '../shell/PageHeader'
@@ -63,14 +63,18 @@ export default function OrgDashboardScreen({ orgSlug, org, camps, registrationsB
 }) {
   const campsWithStats = camps.map((camp, i) => computeCampStats(camp, registrationsByCamp[i] ?? []))
   const nextCamp = pickNextCamp(campsWithStats)
-  const tasks = buildTasks(campsWithStats)
+  const trainerMode = participantModeOf(org) === 'self' && hasModule(org, 'trainings')
+  // Trainers: camp tasks (camp payments, camp waitlist) have no place in their navigation.
+  const tasks = trainerMode ? [] : buildTasks(campsWithStats)
 
   // Personal trainer (participants book themselves, trainings on): trainings replace camps
   // in the launch steps, KPIs and lists; camp-only parts are hidden.
-  const trainer = participantModeOf(org) === 'self' && hasModule(org, 'trainings')
+  const trainer = trainerMode
   const trainerOffers = training?.offers ?? []
+  // Training data failed or not loaded: no launch steps from an empty list, the KPIs show the error.
+  const trainerUnknown = trainer && (!training || training.error)
   const { step3Done } = trainer ? computeTrainerOnboardingSteps(org, trainerOffers) : computeOnboardingSteps(org, camps)
-  const showOnboarding = !step3Done
+  const showOnboarding = !step3Done && !trainerUnknown
   const missingFields = step3Done ? missingRequiredOrgFields(org) : []
   const publishedCamps = camps.filter(c => c.status === 'published')
   const totalRegistrations = registrationsByCamp.reduce((sum, r) => sum + r.length, 0)
@@ -107,7 +111,7 @@ export default function OrgDashboardScreen({ orgSlug, org, camps, registrationsB
   // Trainer KPIs: occupancy of the next 7 days and training bookings (created today / last 7 days).
   const weekBooked = nextWeekSessions.reduce((sum, { session }) => sum + session.booked_count, 0)
   const weekCapacity = nextWeekSessions.reduce((sum, { session }) => sum + session.capacity, 0)
-  const trainingBookings = trainingPayments.flatMap(g => g.registrations)
+  const trainingBookings = trainingPayments.flatMap(g => g.registrations).filter(isActiveRegistration)
   const bookingsToday = trainingBookings.filter(r => { const t = new Date(r.created_at); return !Number.isNaN(t.getTime()) && berlinDay(t) === berlinDay(now) }).length
   const bookingsWeek = trainingBookings.filter(r => { const t = Date.parse(r.created_at); return !Number.isNaN(t) && t >= weekStart && t <= now.getTime() }).length
   const nextSession = upcoming[0]
@@ -157,7 +161,7 @@ export default function OrgDashboardScreen({ orgSlug, org, camps, registrationsB
               <KpiTile
                 label="Buchungen heute"
                 value={trainingPaymentsError ? '–' : String(bookingsToday)}
-                detail={`${bookingsWeek} in den letzten 7 Tagen`}
+                detail={trainingPaymentsError ? 'Buchungen nicht geladen' : `${bookingsWeek} in den letzten 7 Tagen`}
                 href={`/pilot/${orgSlug}/trainings`}
               />
               <KpiTile

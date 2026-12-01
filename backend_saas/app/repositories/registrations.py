@@ -1231,7 +1231,7 @@ _DELETE_BLOCKER = f"""
 _DELETE_REGISTRATION = "delete from camp_registrations where id = %s and organization_id = %s"
 
 # The child's player record goes with its last registration, but only when it
-# holds no documentation (notes, goals, measurements). Locked first so a
+# holds no documentation (notes, goals, measurements, training plans). Locked first so a
 # concurrent booking of the same child cannot slip in between check and delete.
 _DELETE_ORPHAN_PLAYER = """
     delete from players p
@@ -1241,6 +1241,7 @@ _DELETE_ORPHAN_PLAYER = """
       and not exists (select 1 from player_notes n where n.player_id = p.id and n.organization_id = p.organization_id)
       and not exists (select 1 from player_goals g where g.player_id = p.id and g.organization_id = p.organization_id)
       and not exists (select 1 from player_measurements m where m.player_id = p.id and m.organization_id = p.organization_id)
+      and not exists (select 1 from player_training_plans t where t.player_id = p.id and t.organization_id = p.organization_id)
 """
 
 

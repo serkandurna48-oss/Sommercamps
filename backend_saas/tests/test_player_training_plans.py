@@ -380,3 +380,20 @@ def test_repository_rejects_unknown_fields_and_validates_dates(ctx):
     assert plan["starts_on"] == date(2027, 1, 1)
     with pytest.raises(players.PlayerNotFoundError):
         players.create_training_plan(c["org"], uuid4(), title="x")
+
+
+# ---------- registration delete: player with a training plan is kept ----------
+
+def test_registration_delete_keeps_player_that_has_a_training_plan(real_db):
+    from app.repositories import registrations as registrations_repo
+    from .test_admin_registration_delete import _book
+
+    cursor, tenant, camp = real_db
+    reg = _book(tenant, camp)
+    with cursor() as cur:
+        cur.execute("select player_id from camp_registrations where registration_token = %s", (reg["registration_token"],))
+        player_id = cur.fetchone()["player_id"]
+    players.create_training_plan(tenant.organization_id, player_id, title="Plan")
+    result = registrations_repo.delete_registration_and_promote_next(tenant, camp.id, reg["registration_token"])
+    assert (result["player_removed"], result["player_kept"]) == (False, True)
+    assert len(players.list_training_plans(tenant.organization_id, player_id)) == 1

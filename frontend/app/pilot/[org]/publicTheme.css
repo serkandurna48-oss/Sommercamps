@@ -4164,6 +4164,10 @@
 }
 .cp-public .camp-gallery-item { position: relative; border-radius: 20px; overflow: hidden; background: var(--surface-2, var(--surface)); }
 .cp-public .camp-gallery-item-1 { grid-column: 1 / -1; grid-row: span 2; }
+/* Handy: bleibt nach dem großen Bild ein einzelnes Bild übrig, läuft es über die volle Breite (kein Loch). */
+@media (max-width: 899px) {
+  .cp-public .camp-gallery-item:last-child:nth-child(even) { grid-column: 1 / -1; }
+}
 @media (min-width: 900px) {
   .cp-public .camp-gallery-grid { grid-template-columns: 1.5fr 1fr 1fr; grid-auto-rows: 210px; gap: 14px; }
   .cp-public .camp-gallery-item-1 { grid-column: 1; grid-row: span 2; }
@@ -4276,29 +4280,211 @@
   .cp-public[data-theme] .camps .camp .c-name { min-height: 0; }
 }
 
-/* Trainingsangebote auf der Vereinsseite: linksbündig, ab Tablet zweispaltig, Hinweis ohne Termine. */
+/* Trainingsangebote auf der Vereinsseite (01.12.): Karten wie die Camp-Karten – Kopf oben, Preis und
+   Knopf unten angeheftet, je Reihe gleich hoch, ganze Karte ist der Link. */
 .cp-public #s-trainings .tr-list { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+.cp-public #s-trainings .tr-list > li { display: flex; min-width: 0; }
 @media (min-width: 700px) {
-  .cp-public #s-trainings .tr-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .cp-public #s-trainings .tr-list { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+  .cp-public #s-trainings .tr-list[data-cols='1'] { grid-template-columns: minmax(0, 560px); }
+}
+@media (min-width: 1100px) {
+  /* Drei Spalten nur im Akademie-Theme; die anderen Themes bleiben wie bisher zweispaltig. */
+  .cp-public[data-theme='akademie'] #s-trainings .tr-list { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .cp-public[data-theme='akademie'] #s-trainings .tr-list[data-cols='2'] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .cp-public[data-theme='akademie'] #s-trainings .tr-list[data-cols='1'] { grid-template-columns: minmax(0, 560px); }
 }
 .cp-public #s-trainings .tr-card {
-  align-items: flex-start;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: space-between;
+  gap: 24px;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  padding: 24px;
   text-align: left;
-  gap: 4px;
-  padding: 18px 20px;
-  border-radius: 18px;
+  border-radius: 24px;
   background: var(--surface);
   border: 1px solid var(--line-2, var(--line));
+  transition: transform .25s ease, border-color .25s ease, box-shadow .25s ease;
 }
-.cp-public #s-trainings .tr-price { font-size: 14px; font-weight: 500; color: var(--ink-2); }
+.cp-public[data-theme='akademie'] #s-trainings .tr-card,
+.cp-public[data-theme='akademie'] .extras-grid .extra-tile {
+  background: linear-gradient(160deg, rgba(255,255,255,.08), rgba(255,255,255,.03));
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  border-color: rgba(255,255,255,.12);
+  box-shadow: inset 0 1px 1px rgba(255,255,255,.18);
+}
+.cp-public #s-trainings a.tr-card:hover,
+.cp-public a.extra-tile:hover {
+  transform: translateY(-4px);
+  border-color: var(--brand-strong, var(--brand));
+  box-shadow: 0 20px 44px -24px var(--brand-strong, var(--brand));
+}
+.cp-public[data-theme='akademie'] #s-trainings a.tr-card:hover,
+.cp-public[data-theme='akademie'] a.extra-tile:hover {
+  box-shadow: inset 0 1px 1px rgba(255,255,255,.18), 0 20px 44px -24px var(--brand-strong, var(--brand));
+}
+.cp-public #s-trainings a.tr-card:focus-visible,
+.cp-public a.extra-tile:focus-visible { outline: 2px solid var(--brand-strong, var(--ink)); outline-offset: 3px; }
+.cp-public #s-trainings .tr-head { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; min-width: 0; }
+.cp-public #s-trainings .tr-head .d3 { overflow-wrap: anywhere; }
+.cp-public #s-trainings .tr-tags { display: flex; flex-wrap: wrap; gap: 8px; }
+.cp-public #s-trainings .tr-tags:empty { display: none; }
+.cp-public #s-trainings .tr-badge,
+.cp-public #s-trainings .tr-meta { margin: 0; }
+.cp-public #s-trainings .tr-meta { font-size: 15px; }
+.cp-public #s-trainings .tr-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 16px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line-2, var(--line));
+}
+.cp-public[data-theme='akademie'] #s-trainings .tr-foot { border-top-color: rgba(255,255,255,.1); }
+.cp-public #s-trainings .tr-price { flex: 1 1 8ch; min-width: 0; margin: 0; font-size: 20px; font-weight: 600; line-height: 1.25; color: var(--ink); }
+.cp-public #s-trainings .tr-price.long { flex-basis: 100%; font-size: 14px; font-weight: 500; color: var(--ink-2); }
+.cp-public .tr-go {
+  flex: 0 0 auto;
+  margin-left: auto;
+  padding: 10px 18px;
+  border-radius: 9999px;
+  background: var(--brand-strong, var(--brand));
+  color: var(--on-primary, var(--brand-on, #fff));
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+  transition: transform .25s ease;
+}
+.cp-public a.tr-card:hover .tr-go { transform: scale(1.03); }
+/* Akademie: gleiche Knopffarbe wie die Camp-Karten (.c-go). */
+.cp-public[data-theme='akademie'] .tr-go,
+.cp-public[data-theme='akademie'] .extra-cta { background: var(--brand); }
 .cp-public .tr-soon {
-  margin-top: 8px;
-  padding: 4px 10px;
+  padding: 4px 8px;
   border-radius: 9999px;
   border: 1px solid var(--line-2, var(--line));
   font-size: 12px;
   font-weight: 600;
+  line-height: 1;
   color: var(--brand-strong);
+}
+
+/* Raster nach Anzahl (01.12.): bei 4 Camps zwei Spalten statt 3 + 1, eine einzelne Karte bleibt schmal. */
+@media (min-width: 700px) {
+  .cp-public[data-theme='akademie'] .camps[data-cols='1'] { grid-template-columns: minmax(0, 560px); }
+}
+@media (min-width: 1100px) {
+  .cp-public[data-theme='akademie'] .camps[data-cols='2'] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+/* Camp-Karten der Akademie: gleicher Schein beim Überfahren wie Trainings und Kacheln. */
+.cp-public[data-theme='akademie'] .camps .camp { transition: transform .25s ease, border-color .25s ease, box-shadow .25s ease; }
+.cp-public[data-theme='akademie'] .camps .camp:not(.past):hover,
+.cp-public[data-theme='akademie'] .camps .camp:not(.past):focus-visible {
+  border-color: var(--brand-strong, var(--brand));
+  box-shadow: inset 0 1px 1px rgba(255,255,255,.18), 0 20px 44px -24px var(--brand-strong, var(--brand));
+}
+
+/* Kacheln „Shop und Videos“: Bildfläche oben, Text, Knopf über die volle Breite. */
+.cp-public .extras-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; margin: 0; padding: 0; list-style: none; }
+.cp-public .extras-grid > li { display: flex; min-width: 0; }
+@media (min-width: 700px) {
+  .cp-public .extras-grid[data-cols='2'] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .cp-public .extras-grid[data-cols='1'] { grid-template-columns: minmax(0, 640px); }
+}
+.cp-public .extras-grid .extra-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  width: 100%;
+  min-width: 0;
+  overflow: hidden;
+  border-radius: 28px;
+  background: var(--surface);
+  border: 1px solid var(--line-2, var(--line));
+  color: inherit;
+  text-decoration: none;
+  transition: transform .25s ease, border-color .25s ease, box-shadow .25s ease;
+}
+.cp-public .extra-media {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  width: 100%;
+  height: 180px;
+  overflow: hidden;
+  background:
+    radial-gradient(120% 140% at 0% 0%, color-mix(in srgb, var(--brand-strong, #1f7a4a) 60%, transparent), transparent 62%),
+    linear-gradient(135deg, color-mix(in srgb, var(--brand-strong, #1f7a4a) 30%, #0b0f0e), #0b0f0e);
+}
+@media (min-width: 700px) { .cp-public .extra-media { height: 220px; } }
+.cp-public .extra-mark {
+  padding: 0 24px 16px;
+  font-size: clamp(3.5rem, 11vw, 6rem);
+  font-weight: 700;
+  line-height: .9;
+  letter-spacing: -.03em;
+  text-transform: uppercase;
+  color: rgba(255,255,255,.16);
+}
+.cp-public .extra-play {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 72px;
+  height: 72px;
+  margin: -36px 0 0 -36px;
+  border-radius: 9999px;
+  background: rgba(255,255,255,.1);
+  border: 1px solid rgba(255,255,255,.22);
+}
+.cp-public .extra-play::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 54%;
+  transform: translate(-50%, -50%);
+  border-style: solid;
+  border-width: 11px 0 11px 18px;
+  border-color: transparent transparent transparent rgba(255,255,255,.8);
+}
+.cp-public .extra-video .extra-media { filter: saturate(.35); opacity: .75; }
+.cp-public .extra-body { display: flex; flex: 1; flex-direction: column; align-items: flex-start; gap: 8px; padding: 24px; }
+.cp-public .extra-label { font-size: 13px; font-weight: 600; letter-spacing: .22em; text-transform: uppercase; opacity: .65; }
+.cp-public .extra-title { font-size: 24px; font-weight: 600; line-height: 1.2; overflow-wrap: anywhere; }
+.cp-public .extra-text { max-width: 42ch; font-size: 16px; line-height: 1.55; color: var(--ink-2); }
+.cp-public .extra-cta,
+.cp-public .extra-soon {
+  align-self: stretch;
+  margin-top: auto;
+  padding: 12px 22px;
+  border-radius: 9999px;
+  font-size: 15px;
+  font-weight: 600;
+  text-align: center;
+}
+.cp-public .extra-body > .extra-text { margin-bottom: 16px; }
+.cp-public .extra-cta { background: var(--brand-strong, var(--brand)); color: var(--on-primary, var(--brand-on, #fff)); transition: transform .25s ease; }
+.cp-public a.extra-tile:hover .extra-cta { transform: scale(1.02); }
+.cp-public .extra-soon { border: 1px solid var(--line-2, var(--line)); color: var(--ink-2); }
+.cp-public[data-theme='akademie'] .extra-soon { border-color: rgba(255,255,255,.16); background: rgba(255,255,255,.04); }
+.cp-public .sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+
+@media (prefers-reduced-motion: reduce) {
+  .cp-public #s-trainings .tr-card,
+  .cp-public .tr-go,
+  .cp-public .extras-grid .extra-tile,
+  .cp-public .extra-cta,
+  .cp-public[data-theme='akademie'] .camps .camp { transition: none; }
+  .cp-public #s-trainings a.tr-card:hover,
+  .cp-public a.tr-card:hover .tr-go,
+  .cp-public a.extra-tile:hover,
+  .cp-public a.extra-tile:hover .extra-cta { transform: none; }
 }
 
 /* Team: Gründer als erste, größere Karte; darunter die Karten des Teams. */

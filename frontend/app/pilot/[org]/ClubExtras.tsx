@@ -1,0 +1,69 @@
+import Image from 'next/image'
+import type { ClubAssets } from './clubAssets'
+
+/** Only absolute https links leave the page; anything else hides the tile instead of a dead link. */
+export function safeExternalHref(href: string | null | undefined): string | null {
+  if (!href) return null
+  try {
+    const url = new URL(href)
+    return url.protocol === 'https:' ? url.toString() : null
+  } catch {
+    return null
+  }
+}
+
+/**
+ * Club extras below the trainings: a merch tile linking to the club's external shop and a
+ * "coming soon" tile for the video area. Renders nothing when no tile is visible.
+ */
+export default function ClubExtras({ orgName, extras }: { orgName: string; extras?: ClubAssets['extras'] }) {
+  const merchHref = safeExternalHref(extras?.merch?.href)
+  const merch = merchHref ? extras?.merch : undefined
+  const video = extras?.video
+  if (!merch && !video) return null
+  const heading = merch && video ? 'Shop und Videos' : merch ? 'Shop' : 'Videos'
+  return (
+    <section className="pad sec extras-sec" id="s-extras" aria-labelledby="extras-heading" data-section>
+      <div className="sec-head">
+        <div>
+          <span className="sec-label">Mehr von {orgName}</span>
+          <h2 className="d2" id="extras-heading">{heading}</h2>
+        </div>
+      </div>
+      <ul className="extras-grid" data-cols={merch && video ? 2 : 1}>
+        {merch && merchHref !== null && (
+          <li>
+            <a className="extra-tile extra-merch" href={merchHref} target="_blank" rel="noopener noreferrer">
+              <span className="extra-media" aria-hidden={merch.imageSrc ? undefined : true}>
+                {merch.imageSrc
+                  ? <Image src={merch.imageSrc} alt={merch.imageAlt ?? ''} unoptimized fill sizes="(min-width: 700px) 50vw, 100vw" style={{ objectFit: 'cover' }} />
+                  : <span className="extra-mark">Merch</span>}
+              </span>
+              <span className="extra-body">
+                <span className="extra-label">Merch</span>
+                <span className="extra-title">{merch.title}</span>
+                <span className="extra-text">{merch.text}</span>
+                <span className="extra-cta">{merch.cta} <span aria-hidden="true">↗</span><span className="sr-only"> (öffnet in neuem Tab)</span></span>
+              </span>
+            </a>
+          </li>
+        )}
+        {video && (
+          <li>
+            <div className="extra-tile extra-video">
+              <span className="extra-media" aria-hidden="true">
+                <span className="extra-play" />
+              </span>
+              <span className="extra-body">
+                <span className="extra-label">Video</span>
+                <span className="extra-title">{video.title}</span>
+                <span className="extra-text">{video.text}</span>
+                <span className="extra-soon">Bald verfügbar</span>
+              </span>
+            </div>
+          </li>
+        )}
+      </ul>
+    </section>
+  )
+}

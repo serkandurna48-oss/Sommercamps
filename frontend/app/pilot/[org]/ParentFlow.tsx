@@ -7,6 +7,8 @@ import { type CSSProperties, useEffect, useMemo, useRef, useState } from 'react'
 import type { CampPublic, OrganizationPublic, RegistrationCreated, TrainingOfferListItem } from '../../lib/saasApi'
 import { offerCategoryLabel, offerKindLabel } from '../../components/saas/training/trainingLogic'
 import { fromPriceText } from '../../lib/trainingFormat'
+import { balancedCols } from './cardGrid'
+import ClubExtras from './ClubExtras'
 import { campHasMemberPrice, campPhase, campPriceDetail, campPriceShort, formatCampDateRange, formatPrice, formatRegistrationStart, orgShortCode, endWithName } from '../../lib/parentFlowFormat'
 import { truncateIntroForHero } from './campUtils'
 import {
@@ -631,7 +633,7 @@ export default function ParentFlow({
             onFilterChange={handleFilterChange}
           />
         )}
-        <div className="camps">
+        <div className="camps" data-cols={filteredCamps.length > 0 ? balancedCols(filteredCamps.length) : undefined}>
           {camps.length === 0 ? (
             <div className="no-future-camps">
               <PublicState inline org={org} title="Aktuell keine Camps"
@@ -689,7 +691,7 @@ export default function ParentFlow({
               <h2 className="d2">Trainings</h2>
             </div>
           </div>
-          <ul className="tr-list" style={{ marginTop: 0 }}>
+          <ul className="tr-list" data-cols={balancedCols(trainings.length)} style={{ marginTop: 0 }}>
             {trainings.map((offer) => {
               // from_price_* is only set while the offer has upcoming sessions.
               const hasDates = offer.from_price_member_cents != null || offer.from_price_nonmember_cents != null
@@ -697,11 +699,18 @@ export default function ParentFlow({
               return (
                 <li key={offer.slug}>
                   <Link className="tr-card" href={`/pilot/${org.slug}/training/${offer.slug}`}>
-                    <span className="d3">{offer.title}</span>
-                    {offerCategoryLabel(offer.category) && <span className="tr-badge" data-testid="offer-category">{offerCategoryLabel(offer.category)}</span>}
-                    <span className="tr-meta">{offerKindLabel[offer.kind] ?? offer.kind} · {offer.duration_minutes} Minuten</span>
-                    {fromPrice && <span className="tr-price">{fromPrice}</span>}
-                    {!hasDates && <span className="tr-soon">Termine folgen</span>}
+                    <span className="tr-head">
+                      <span className="d3">{offer.title}</span>
+                      <span className="tr-tags">
+                        {offerCategoryLabel(offer.category) && <span className="tr-badge" data-testid="offer-category">{offerCategoryLabel(offer.category)}</span>}
+                        {!hasDates && <span className="tr-soon">Termine folgen</span>}
+                      </span>
+                      <span className="tr-meta">{offerKindLabel[offer.kind] ?? offer.kind} · {offer.duration_minutes} Minuten</span>
+                    </span>
+                    <span className="tr-foot">
+                      {fromPrice && <span className={`tr-price${fromPrice.length > 12 ? ' long' : ''}`}>{fromPrice}</span>}
+                      <span className="tr-go">{hasDates ? 'Termin buchen' : 'Ansehen'}</span>
+                    </span>
                   </Link>
                 </li>
               )
@@ -709,6 +718,8 @@ export default function ParentFlow({
           </ul>
         </div>
       )}
+
+      <ClubExtras orgName={org.name} extras={clubAssets?.extras} />
 
       {sponsorPlacement === 'afterTrainings' && sponsorSection}
 

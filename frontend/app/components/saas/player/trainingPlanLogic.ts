@@ -98,7 +98,8 @@ function optional(value: string): string | null {
   return text === '' ? null : text
 }
 
-const tooLong = (max: number) => `Höchstens ${max.toLocaleString('de-DE')} Zeichen.`
+// German thousands separator without Intl (admin date/number formatting lives in lib/i18n).
+const tooLong = (max: number) => `Höchstens ${String(max).replace(/\B(?=(\d{3})+$)/g, '.')} Zeichen.`
 
 function blankExercise(exercise: ExerciseDraft): boolean {
   return [exercise.name, exercise.sets, exercise.reps, exercise.load, exercise.rest, exercise.note].every(value => value.trim() === '')

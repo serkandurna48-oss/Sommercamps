@@ -34,9 +34,9 @@ export default function ClubExtras({ orgName, extras }: { orgName: string; extra
         {merch && merchHref !== null && (
           <li>
             <a className="extra-tile extra-merch" href={merchHref} target="_blank" rel="noopener noreferrer">
-              <span className="extra-media" aria-hidden={merch.imageSrc ? undefined : true}>
+              <span className={`extra-media${merch.imageSrc ? ' has-photo' : ''}`} aria-hidden={merch.imageSrc ? undefined : true}>
                 {merch.imageSrc
-                  ? <Image src={merch.imageSrc} alt={merch.imageAlt ?? ''} unoptimized fill sizes="(min-width: 700px) 50vw, 100vw" style={{ objectFit: 'cover' }} />
+                  ? <Image src={merch.imageSrc} alt={merch.imageAlt ?? ''} unoptimized fill sizes="(min-width: 700px) 50vw, 100vw" style={{ objectFit: 'cover', objectPosition: merch.imagePosition ?? 'center' }} />
                   : <span className="extra-mark">Merch</span>}
               </span>
               <span className="extra-body">
@@ -51,8 +51,9 @@ export default function ClubExtras({ orgName, extras }: { orgName: string; extra
         {video && (
           <li>
             <div className="extra-tile extra-video">
-              <span className="extra-media" aria-hidden="true">
-                <span className="extra-play" />
+              <span className={`extra-media${video.imageSrc ? ' has-photo' : ''}`} aria-hidden={video.imageSrc ? undefined : true}>
+                {video.imageSrc && <Image src={video.imageSrc} alt={video.imageAlt ?? ''} unoptimized fill sizes="(min-width: 700px) 50vw, 100vw" style={{ objectFit: 'cover', objectPosition: video.imagePosition ?? 'center' }} />}
+                <span className="extra-play" aria-hidden="true" />
               </span>
               <span className="extra-body">
                 <span className="extra-label">Video</span>

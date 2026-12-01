@@ -83,19 +83,21 @@ export default function ParentFlow({
     : formatPrice(minPriceCents, camps[0]?.currency ?? 'EUR')}`
   // "So einfach geht's" steht bei allen Vereinen vor der Camp-Liste (vorher nur bei KSV, Serkan 28.10.).
   const howSection = (
-    <div className={`pad how-sec${isKsv ? ' how-sec-top' : ''}`}>
-      <div>
-        <span className="sec-label">In 3 Schritten</span>
-        <h2 className="d2" data-split>{publicUI.howItWorks.heading}</h2>
-      </div>
-      <div className="how-steps">
-        {publicUI.howItWorks.steps.map((step) => (
-          <div key={step.num} className="how-step" data-rise>
-            <span className="how-num">{step.num}</span>
-            <h3 className="d3">{step.title}</h3>
-            <p>{step.body}</p>
-          </div>
-        ))}
+    <div className="pad how-sec">
+      <div className="how-panel">
+        <div className="how-head">
+          <span className="sec-label">In 3 Schritten</span>
+          <h2 className="d2" data-split>{publicUI.howItWorks.heading}</h2>
+        </div>
+        <div className="how-steps">
+          {publicUI.howItWorks.steps.map((step) => (
+            <div key={step.num} className="how-step" data-rise>
+              <span className="how-num">{step.num}</span>
+              <h3 className="d3">{step.title}</h3>
+              <p>{step.body}</p>
+            </div>
+          ))}
+        </div>
       </div>
     </div>
   )

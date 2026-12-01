@@ -66,11 +66,17 @@ it('"So einfach geht\'s" steht bei KSV und bei allen anderen Vereinen vor der Ca
   }
 })
 
-it('Nur bei KSV bleibt die kompakte Variante (how-sec-top)', () => {
+it('Die drei Schritte sind für alle Vereine dieselbe Leiste, ohne Vereinsvariante', () => {
   const k = renderToStaticMarkup(<ParentFlow org={ksv} camps={[camp]} />)
   const o = renderToStaticMarkup(<ParentFlow org={org} camps={[camp]} />)
-  expect(k).toContain('how-sec how-sec-top')
-  expect(o).not.toContain('how-sec-top')
+  for (const html of [k, o]) {
+    expect(html).toContain('class="pad how-sec"')
+    expect(html).toContain('class="how-panel"')
+    expect(html).not.toContain('how-sec-top')
+  }
+  const css = readFileSync(new URL('./publicTheme.css', import.meta.url), 'utf8')
+  expect(css).not.toContain('how-sec-top')
+  expect(css).not.toMatch(/\[data-org=[^\]]+\][^{]*\.how-/)
 })
 
 it('KSV-Campdetail: Kopf ohne Großbuchstaben-Zeile und ohne einzelne Tageszahl, Termin unter dem Titel', () => {

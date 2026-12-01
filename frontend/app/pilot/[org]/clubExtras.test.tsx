@@ -48,3 +48,23 @@ it('ist nur für JK hinterlegt', () => {
   expect(getClubAssets('ksv-baunatal')?.extras).toBeUndefined()
   expect(getClubAssets('unbekannt')?.extras).toBeUndefined()
 })
+
+it('zeigt hinterlegte Fotos im Fenster der Kacheln, sonst die Platzhalterfläche', () => {
+  const withPhotos = html({
+    video: { ...video, imageSrc: '/test/video.jpg', imageAlt: 'Training' },
+    merch: { ...merch('https://shop.example.org/jk'), imageSrc: '/test/merch.jpg', imageAlt: 'Trikots' },
+  })
+  expect(withPhotos.match(/class="extra-media has-photo"/g)).toHaveLength(2)
+  expect(withPhotos).toContain('alt="Trikots"')
+  expect(withPhotos).toContain('alt="Training"')
+  expect(withPhotos).not.toContain('extra-mark')
+  const without = html({ video, merch: merch('https://shop.example.org/jk') })
+  expect(without).not.toContain('has-photo')
+  expect(without).toContain('extra-mark')
+})
+
+it('hat für JK Fotos zu Merch und Video hinterlegt', () => {
+  const extras = getClubAssets('jk-performance-academy')?.extras
+  expect(extras?.merch?.imageSrc).toBe('/jk/slideshow/01.jpg')
+  expect(extras?.video?.imageSrc).toBe('/jk/about/04.jpg')
+})

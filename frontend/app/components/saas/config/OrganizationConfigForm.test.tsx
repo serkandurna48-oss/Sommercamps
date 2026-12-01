@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { act } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
-import { afterEach, beforeEach, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { OrganizationAdmin } from '../../../lib/saasAdminApi'
 import OrganizationConfigForm from './OrganizationConfigForm'
 import { updateOrganizationConfigAction, type ConfigActionState } from '../actions/configActions'
@@ -221,4 +221,28 @@ it('keeps brand values after a failed save and refreshes them when saved props a
   await act(() => root.render(<OrganizationConfigForm orgSlug="review" org={updated} />))
   expect(container.querySelector('.brand-preview-akademie')!.textContent).toContain('Gespeicherter Verein')
   expect(container.querySelector<HTMLInputElement>('#primary_color')!.value).toBe('#123456')
+})
+
+describe('Wer bucht?', () => {
+  const radios = () => [...container.querySelectorAll<HTMLInputElement>('input[type="radio"][name="participant_mode"]')]
+
+  it('zeigt beide Optionen in einer beschrifteten Gruppe, ohne Feld: Eltern buchen', async () => {
+    await render()
+    const group = container.querySelector('fieldset[data-participant-mode]')!
+    expect(group.querySelector('legend')?.textContent).toBe('Wer bucht?')
+    expect(radios().map(radio => radio.value)).toEqual(['guardian', 'self'])
+    for (const radio of radios()) expect(container.querySelector(`label[for="${radio.id}"]`)).not.toBeNull()
+    expect(group.textContent).toContain('Eltern buchen für ihr Kind')
+    expect(group.textContent).toContain('Teilnehmer buchen selbst (Erwachsene)')
+    expect(radios().find(radio => radio.checked)?.value).toBe('guardian')
+  })
+
+  it('zeigt den gespeicherten Modus und sendet den gewählten Wert beim Speichern', async () => {
+    await act(() => root.render(<OrganizationConfigForm orgSlug="review" org={{ ...org, participant_mode: 'self' }} />))
+    expect(radios().find(radio => radio.checked)?.value).toBe('self')
+    await act(async () => radios()[0].click())
+    await save()
+    const data = vi.mocked(updateOrganizationConfigAction).mock.calls[0][2] as FormData
+    expect(data.get('participant_mode')).toBe('guardian')
+  })
 })

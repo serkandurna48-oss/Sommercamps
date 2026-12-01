@@ -195,3 +195,16 @@ it('zeigt die Camp-Limit-Meldung auch beim Anlegen', async () => {
   const state = await createCampAction('demo', { error: null }, makeFormData(CAMP_FIELDS))
   expect(state.error).toBe(message)
 })
+
+it.each(['guardian', 'self'] as const)('sendet „Wer bucht?“ (%s) mit dem PATCH der Organisation', async mode => {
+  const state = await updateOrganizationConfigAction('demo', { error: null, saved: false }, makeFormData({ ...BASE_FIELDS, participant_mode: mode }))
+  expect(state.saved).toBe(true)
+  expect(vi.mocked(updateOrganizationAdmin).mock.calls[0][2].participant_mode).toBe(mode)
+})
+
+it.each([undefined, '', 'kinder'])('lässt „Wer bucht?“ weg, wenn der Wert fehlt oder unbekannt ist (%s)', async mode => {
+  const fd = makeFormData(BASE_FIELDS)
+  if (mode !== undefined) fd.set('participant_mode', mode)
+  await updateOrganizationConfigAction('demo', { error: null, saved: false }, fd)
+  expect(vi.mocked(updateOrganizationAdmin).mock.calls[0][2]).not.toHaveProperty('participant_mode')
+})

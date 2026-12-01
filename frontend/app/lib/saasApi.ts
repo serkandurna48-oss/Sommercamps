@@ -53,6 +53,8 @@ export interface OrganizationPublic {
   registration_questions?: RegistrationQuestion[]
   /** Freigeschaltete Module (camps immer); fehlt das Feld: nur camps. Siehe lib/orgModules.ts. */
   modules?: string[]
+  /** Wer bucht: Eltern für ihr Kind (guardian) oder Teilnehmende selbst (self). Fehlt das Feld: guardian. */
+  participant_mode?: 'guardian' | 'self'
 }
 
 export interface CampPublic {

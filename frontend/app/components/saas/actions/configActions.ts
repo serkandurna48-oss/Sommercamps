@@ -53,6 +53,9 @@ export async function updateOrganizationConfigAction(
   const parsed = questionsRaw === undefined ? undefined : readRegistrationQuestions(questionsRaw)
   if (parsed?.error) return { error: parsed.error, saved: false }
   const registrationQuestions = parsed?.questions
+  // Only the two known values; anything else leaves the stored mode untouched.
+  const modeRaw = str(formData, 'participant_mode')
+  const participantMode = modeRaw === 'guardian' || modeRaw === 'self' ? modeRaw : undefined
 
   try {
     await updateOrganizationAdmin(orgSlug, token, {
@@ -72,6 +75,7 @@ export async function updateOrganizationConfigAction(
       trainer_text: optionalStr(formData, 'trainer_text'),
       terms_text: optionalStr(formData, 'terms_text'),
       ...(registrationQuestions != null && { registration_questions: registrationQuestions }),
+      ...(participantMode && { participant_mode: participantMode }),
     })
   } catch {
     return { error: 'Konnte nicht gespeichert werden – Angaben prüfen und erneut versuchen.', saved: false }

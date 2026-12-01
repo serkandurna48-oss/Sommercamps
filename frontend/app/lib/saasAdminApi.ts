@@ -89,6 +89,8 @@ export interface OrganizationAdmin {
   approved_at?: string | null
   /** Freigeschaltete Module (camps immer); fehlt das Feld: nur camps. Siehe lib/orgModules.ts. */
   modules?: string[]
+  /** Wer bucht: Eltern (guardian, Standard) oder Teilnehmende selbst (self). */
+  participant_mode?: 'guardian' | 'self'
 }
 
 export interface RegistrationAdmin {
@@ -297,6 +299,8 @@ export interface OrganizationConfigUpdate {
   site_published?: boolean
   // KV1: Verein-konfigurierbare Zusatzfragen bei der Anmeldung (max. 5).
   registration_questions?: RegistrationQuestion[]
+  /** Wer bucht: Eltern (guardian) oder Teilnehmende selbst (self). */
+  participant_mode?: 'guardian' | 'self'
 }
 
 /** Internal contract notes may only be changed by platform owners. */

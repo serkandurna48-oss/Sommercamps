@@ -322,7 +322,9 @@ export default function ParentFlow({
   const heroCopyClass = `in-main${heroImg ? ' hero-scrim' : ''}`
 
   const heading = org.intro_heading?.trim() || org.name
-  const introFull = org.intro_text?.trim() || (participantModeOf(org) === 'self'
+  const introFull = org.intro_text?.trim() || (trainingsOnly
+    ? 'Alle Trainingsangebote auf einen Blick — wählen Sie unten Ihren passenden Termin.'
+    : participantModeOf(org) === 'self'
     ? 'Alle Camps auf einen Blick — wählen Sie unten Ihren passenden Termin.'
     : 'Alle Camps auf einen Blick — wählen Sie unten den passenden Termin für Ihr Kind.')
   const heroIntro = truncateIntroForHero(introFull)
@@ -629,7 +631,7 @@ export default function ParentFlow({
           <circle cx="12" cy="12" r="9" />
           <path d="M12 7v5l3 2" />
         </svg>
-        <span>Die Anmeldung dauert etwa vier Minuten. Sie brauchen kein Benutzerkonto.</span>
+        <span>{trainingsOnly ? 'Die Buchung dauert nur wenige Minuten. Sie brauchen kein Benutzerkonto.' : 'Die Anmeldung dauert etwa vier Minuten. Sie brauchen kein Benutzerkonto.'}</span>
       </div>
 
       {howSection}

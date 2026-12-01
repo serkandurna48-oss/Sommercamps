@@ -37,8 +37,11 @@ it.each(['tradition', 'akademie', 'kompakt'] as const)('%s: provider with traini
   expect(html).not.toContain('Platz sichern')
   expect(html).not.toContain('Camp-Team')
   expect(html).not.toContain('Fragen zum Camp')
-  expect(html).toContain('Termin buchen')
+  expect(html).toMatch(/class="sticky-cta-btn"[^>]*>Termin buchen</)
+  expect(html).toMatch(/(nav-cta|nav-cta-brand)"[^>]*>Termin buchen</)
   expect(html).toContain('Angebot wählen')
+  expect(html).toMatch(/id="s-trainings" tabindex="-1"/i)
+  expect(html).not.toContain('Die Anmeldung dauert')
 })
 
 it('provider with camps keeps the camp page unchanged', () => {
@@ -46,6 +49,19 @@ it('provider with camps keeps the camp page unchanged', () => {
   expect(html).toContain('id="s-camps"')
   expect(html).toContain('Camp-Team')
   expect(html).toContain('Platz wählen')
+})
+
+it('provider with only past camps and trainings keeps the camp archive', () => {
+  const past = { ...camp, slug: 'old', start_date: '2020-07-01', end_date: '2020-07-05' } as CampPublic
+  const html = renderToStaticMarkup(<ParentFlow org={org} camps={[]} pastCamps={[past]} trainings={[offer] as never} />)
+  expect(html).toContain('id="s-camps"')
+  expect(html).toContain('Vergangene Camps')
+})
+
+it('trainings-only page without intro text does not mention camps in the hero', () => {
+  const html = renderToStaticMarkup(<ParentFlow org={{ ...org, intro_text: null } as OrganizationPublic} camps={[]} trainings={[offer] as never} />)
+  expect(html).toContain('Alle Trainingsangebote auf einen Blick')
+  expect(html).not.toContain('Alle Camps auf einen Blick')
 })
 
 it('provider without camps and without trainings still shows the empty camp state', () => {

@@ -4,6 +4,7 @@ import { readRegistrationQuestions } from '../config/registrationQuestions'
 import { revalidatePath } from 'next/cache'
 import { getValidAccessToken } from '../../../lib/supabaseServer'
 import { CAMP_STATUSES } from '../../../lib/i18n/de'
+import { isValidWebsiteUrl } from '../../../lib/websiteUrl'
 import { parseZonedDateTime } from '../../../lib/dateTimeInput'
 import { createCampAdmin, PlanCampLimitError, SlugConflictError, updateCampAdmin, updateOrganizationAdmin, type CampAdmin, type CampConfigUpdate } from '../../../lib/saasAdminApi'
 
@@ -56,6 +57,11 @@ export async function updateOrganizationConfigAction(
   // Only the two known values; anything else leaves the stored mode untouched.
   const modeRaw = str(formData, 'participant_mode')
   const participantMode = modeRaw === 'guardian' || modeRaw === 'self' ? modeRaw : undefined
+  // Eigene Website: only sent when the form has the field (empty -> null clears it).
+  const websiteUrl = formData.has('website_url') ? optionalStr(formData, 'website_url') : undefined
+  if (websiteUrl && !isValidWebsiteUrl(websiteUrl)) {
+    return { error: 'Eigene Website: bitte die vollständige Adresse mit https:// eintragen.', saved: false }
+  }
 
   try {
     await updateOrganizationAdmin(orgSlug, token, {
@@ -76,6 +82,7 @@ export async function updateOrganizationConfigAction(
       terms_text: optionalStr(formData, 'terms_text'),
       ...(registrationQuestions != null && { registration_questions: registrationQuestions }),
       ...(participantMode && { participant_mode: participantMode }),
+      ...(websiteUrl !== undefined && { website_url: websiteUrl }),
     })
   } catch {
     return { error: 'Konnte nicht gespeichert werden – Angaben prüfen und erneut versuchen.', saved: false }

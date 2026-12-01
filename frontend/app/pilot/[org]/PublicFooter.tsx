@@ -2,9 +2,11 @@ import Image from 'next/image'
 import type { OrganizationPublic } from '../../lib/saasApi'
 import { orgShortCode } from '../../lib/parentFlowFormat'
 import { demoLegalHref } from './demoMode'
+import { safeWebsiteUrl } from '../../lib/websiteUrl'
 
 export default function PublicFooter({ org, demo = false }: { org: OrganizationPublic; demo?: boolean }) {
   const short = orgShortCode(org.name)
+  const website = safeWebsiteUrl(org.website_url)
   return (
     <footer className="foot">
       <div className="foot-top">
@@ -25,6 +27,11 @@ export default function PublicFooter({ org, demo = false }: { org: OrganizationP
           <a href={`mailto:${org.contact_email}`} className="foot-email">
             {org.contact_email}
           </a>
+          {website && (
+            <a href={website} className="foot-email" target="_blank" rel="noopener noreferrer">
+              Zur Website<span className="sr-only"> (öffnet in neuem Tab)</span>
+            </a>
+          )}
         </div>
         <nav className="foot-links" aria-label="Rechtliche Hinweise">
           <a href={demoLegalHref(demo, `/pilot/${org.slug}/impressum`)}>Impressum</a>

@@ -111,6 +111,9 @@ class OrganizationPublic(BaseModel):
     # L1 Selbstbucher: public so the booking form knows whether to ask for a
     # parent ('guardian') or address the participant directly ('self').
     participant_mode: ParticipantMode = "guardian"
+    # Eigene Website des Anbieters: public, the club page links to it.
+    # NULL = no link (unchanged page).
+    website_url: Optional[str] = None
 
     @field_validator("modules", mode="before")
     @classmethod

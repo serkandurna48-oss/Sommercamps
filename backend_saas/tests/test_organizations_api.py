@@ -128,6 +128,8 @@ def test_get_organization_response_includes_only_declared_public_fields(monkeypa
         "modules",
         # L1 Selbstbucher: who books (form needs it without admin login)
         "participant_mode",
+        # Eigene Website: link from the public page to the provider's own site
+        "website_url",
     }
 
 
@@ -213,3 +215,18 @@ def test_get_organization_returns_self_participant_mode(monkeypatch):
     with TestClient(app) as client:
         response = client.get("/api/v1/organizations/demo-fc")
     assert response.json()["participant_mode"] == "self"
+
+
+def test_get_organization_website_url_defaults_to_none(monkeypatch):
+    monkeypatch.setattr(organizations, "get_organization_by_slug", lambda slug: _org_row(slug, "active"))
+    with TestClient(app) as client:
+        response = client.get("/api/v1/organizations/demo-fc")
+    assert response.json()["website_url"] is None
+
+
+def test_get_organization_returns_website_url(monkeypatch):
+    monkeypatch.setattr(organizations, "get_organization_by_slug",
+                        lambda slug: _org_row(slug, "active", website_url="https://coach.example.com"))
+    with TestClient(app) as client:
+        response = client.get("/api/v1/organizations/demo-fc")
+    assert response.json()["website_url"] == "https://coach.example.com"

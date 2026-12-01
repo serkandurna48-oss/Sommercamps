@@ -11,6 +11,7 @@ require_platform_owner or require_org_access dependency.
 from __future__ import annotations
 
 import re
+import unicodedata
 from datetime import date, datetime
 from typing import Literal, Optional
 from uuid import UUID
@@ -49,6 +50,29 @@ def _check_image_url(value: Optional[str]) -> Optional[str]:
         "image URL must be an https:// URL or an absolute path like /clubs/example/logo.png "
         "(not //, not containing ..)"
     )
+
+# Eigene Website: mirrors chk_organizations_website_url
+# (migration 20261201120000_organization_website_url.sql).
+_WEBSITE_URL_RE = re.compile(r"^https://\S+$")
+MAX_WEBSITE_URL_LENGTH = 500
+
+
+def _check_website_url(value):
+    """Empty/blank → None (clears the link). Otherwise https:// only, no
+    whitespace, at most 500 characters — same rule as the DB constraint."""
+    if value is None:
+        return None
+    if not isinstance(value, str):
+        raise ValueError("website_url must be a string")
+    value = value.strip()
+    if not value:
+        return None
+    # Control characters (NUL, U+2028 …) would pass \S but break the DB write or the link.
+    if any(ch.isspace() or unicodedata.category(ch).startswith("C") for ch in value):
+        raise ValueError("website_url must be a full https:// address without spaces (max 500 characters)")
+    if len(value) > MAX_WEBSITE_URL_LENGTH or not _WEBSITE_URL_RE.fullmatch(value):
+        raise ValueError("website_url must be a full https:// address without spaces (max 500 characters)")
+    return value
 
 PlanStatus = Literal["pilot", "active", "suspended", "cancelled"]
 CampStatus = Literal["draft", "published", "closed", "archived"]
@@ -113,6 +137,13 @@ class OrganizationCreate(BaseModel):
     # L1 Selbstbucher: 'guardian' = Eltern buchen für ihr Kind (Default),
     # 'self' = Teilnehmende buchen selbst (Erwachsene).
     participant_mode: ParticipantMode = "guardian"
+    # Eigene Website des Anbieters (optional, nur https://). None = kein Link.
+    website_url: Optional[str] = None
+
+    @field_validator("website_url", mode="before")
+    @classmethod
+    def _website_url_format(cls, value):
+        return _check_website_url(value)
 
     @field_validator("slug")
     @classmethod
@@ -190,6 +221,13 @@ class OrganizationUpdate(BaseModel):
     registration_questions: Optional[list[RegistrationQuestion]] = None
     # L1 Selbstbucher. Explizites null ist ungültig (Spalte NOT NULL), siehe Validator.
     participant_mode: Optional[ParticipantMode] = None
+    # Eigene Website: leer oder null löscht den Link (Spalte ist nullable).
+    website_url: Optional[str] = None
+
+    @field_validator("website_url", mode="before")
+    @classmethod
+    def _website_url_format(cls, value):
+        return _check_website_url(value)
 
     @field_validator("participant_mode", mode="before")
     @classmethod
@@ -451,6 +489,8 @@ class OrganizationOrgAdminOut(BaseModel):
     registration_questions: list[RegistrationQuestion] = Field(default_factory=list)
     # L1 Selbstbucher: wer bucht (über OrganizationUpdate vom org_admin setzbar).
     participant_mode: ParticipantMode = "guardian"
+    # Eigene Website (über OrganizationUpdate setzbar); None = kein Link.
+    website_url: Optional[str] = None
     # S1 Prüfstatus-Felder — nur lesend für org_admin; review_status ist
     # nicht über OrganizationUpdate setzbar (extra="forbid" verhindert das).
     review_status: str = "approved"

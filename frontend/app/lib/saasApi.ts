@@ -56,6 +56,8 @@ export interface OrganizationPublic {
   modules?: string[]
   /** Wer bucht: Eltern für ihr Kind (guardian) oder Teilnehmende selbst (self). Fehlt das Feld: guardian. */
   participant_mode?: 'guardian' | 'self'
+  /** Eigene Website des Anbieters (nur https://). null/fehlt = kein Link auf der Seite. */
+  website_url?: string | null
 }
 
 export interface CampPublic {

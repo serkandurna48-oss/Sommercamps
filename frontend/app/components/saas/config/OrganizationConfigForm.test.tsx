@@ -256,3 +256,32 @@ describe('Wer bucht?', () => {
     expect(data.get('participant_mode')).toBe('guardian')
   })
 })
+
+describe('Eigene Website', () => {
+  const input = () => container.querySelector<HTMLInputElement>('input[name="website_url"]')!
+
+  it('zeigt das optionale Feld mit Hinweis und dem gespeicherten Wert', async () => {
+    await act(() => root.render(<OrganizationConfigForm orgSlug="review" org={{ ...org, website_url: 'https://coach.example.com' }} />))
+    expect(input().value).toBe('https://coach.example.com')
+    expect(container.querySelector(`label[for="${input().id}"]`)?.textContent).toContain('Eigene Website (optional)')
+    expect(container.textContent).toContain('Vollständige Adresse mit https://')
+  })
+
+  it('ist ohne gespeicherte Website leer und sendet den eingetragenen Wert', async () => {
+    await render()
+    expect(input().value).toBe('')
+    await changeField('input[name="website_url"]', 'https://coach.example.com')
+    await save()
+    const data = vi.mocked(updateOrganizationConfigAction).mock.calls[0][2] as FormData
+    expect(data.get('website_url')).toBe('https://coach.example.com')
+  })
+
+  it('zeigt einen Feldfehler und speichert nicht bei einer Adresse ohne https://', async () => {
+    await render()
+    await changeField('input[name="website_url"]', 'coach.example.com')
+    await save()
+    expect(updateOrganizationConfigAction).not.toHaveBeenCalled()
+    expect(input().getAttribute('aria-invalid')).toBe('true')
+    expect(container.textContent).toContain('Bitte die vollständige Adresse mit https:// eintragen.')
+  })
+})

@@ -39,7 +39,8 @@ AS $f$ SELECT nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $
 SEED = """
 UPDATE organizations SET intro_heading = 'Training mit Plan', iban = 'DE89370400440532013000',
   registration_questions = '[{"id": "verein", "label": "Verein?", "type": "text"}]'::jsonb,
-  logo_url = 'https://asowsktznpiioaxerlta.supabase.co/storage/v1/object/public/logo.png'
+  logo_url = 'https://asowsktznpiioaxerlta.supabase.co/storage/v1/object/public/logo.png',
+  website_url = 'https://coach.example.com'
 WHERE slug = 'jk-academy-demo';
 INSERT INTO organization_billing_profiles (organization_id, legal_name, street, postal_code, city, tax_status,
   tax_number, invoice_number_prefix, invoice_email)
@@ -178,6 +179,8 @@ def test_export_applies_twice_and_carries_no_personal_data(dbs, tmp_path):
                    " where slug = 'jk-prod'") == [("verein", "DE89370400440532013000", "Training mit Plan")]
     assert _target("select legal_name, invoice_number_prefix from organization_billing_profiles") == [
         ("JK Demo GmbH", "JK")]
+    assert _target("select website_url from organizations where slug = 'jk-prod'") == [
+        ("https://coach.example.com",)]
 
 
 def test_default_mode_never_overwrites_target_changes(dbs, tmp_path):

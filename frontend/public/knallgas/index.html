@@ -77,6 +77,8 @@ p{margin:0 0 16px;max-width:64ch}
 .bib dl{display:grid;grid-template-columns:auto 1fr;gap:3px 10px;margin:0;border-top:1px dashed #b5aa9e;padding-top:10px;font-size:14px}
 .bib dt{color:#6b6259;font-weight:600}.bib dd{margin:0;font-weight:700;text-align:right;font-variant-numeric:tabular-nums}
 @media(max-width:700px){.bib{position:relative;top:auto;right:auto;transform:rotate(3deg);margin:0 0 22px auto;width:184px;padding:12px 14px 10px}.bib .no{font-size:60px}.bib .cls{font-size:10px}.bib dl{font-size:12.5px}.stage .inner{padding-top:96px}.stage .photo img{object-position:70% 18%}.stage::before{background:linear-gradient(0deg,var(--bg) 8%,rgba(11,10,9,.78) 50%,rgba(11,10,9,.35) 100%)}}
+/* 701–1100 px: Karte kleiner und unten rechts, damit Volkans Gesicht frei bleibt */
+@media(min-width:701px) and (max-width:1100px){.bib{top:auto;bottom:30%;right:max(3vw,14px);width:184px;padding:12px 14px 10px}.bib .no{font-size:60px}.bib .cls{font-size:10px}.bib dl{font-size:12.5px}}
 @media(prefers-reduced-motion:no-preference){.bib{animation:swing 1.2s var(--ease) both .2s}@keyframes swing{from{opacity:0;transform:translateY(-30px) rotate(-8deg)}}}
 
 /* Waage */
@@ -265,6 +267,7 @@ footer a{text-decoration:none}footer a:hover{color:var(--ink)}
     <a href="#ueber-mich">Über mich</a>
     <a href="#coaching">Coaching</a>
     <a href="#ablauf">Ablauf</a>
+    <a href="/pilot/knallgas-coaching">Termine</a>
     <a class="btn" href="#bewerbung">Bewerben</a>
   </nav>
 </header>
@@ -391,6 +394,7 @@ footer a{text-decoration:none}footer a:hover{color:var(--ink)}
           <li><svg viewBox="0 0 24 24" fill="none" stroke="#d49a5f" stroke-width="2.6" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5"/></svg><div><b>Ohne Abo</b><span>Einzelne Einheiten, so oft du willst.</span></div></li>
         </ul>
         <div class="foot">
+          <a class="btn" href="/pilot/knallgas-coaching">Termin buchen</a>
           <a class="ghost" id="pt-wa" href="#" target="_blank" rel="noopener">Termin per WhatsApp anfragen</a>
           <small>Ort und freie Termine nach Absprache.</small>
         </div>

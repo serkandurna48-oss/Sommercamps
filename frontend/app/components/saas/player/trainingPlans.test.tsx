@@ -260,6 +260,17 @@ describe('Trainingsplan-Editor (interaktiv)', () => {
     expect(section().textContent).not.toContain('Erst den offenen Plan speichern oder abbrechen.')
   })
 
+  it('verschwindet der bearbeitete Plan (z. B. in anderem Tab gelöscht), ist der Bereich nicht dauerhaft gesperrt', async () => {
+    await act(() => root.render(screen()))
+    await click(button(section().querySelector('[data-plan-id="tp2"]')!, 'Bearbeiten'))
+    expect((button(section(), 'Plan anlegen') as HTMLButtonElement).disabled).toBe(true)
+    await act(() => root.render(screen(record({ training_plans: PLANS.filter((p) => p.id !== 'tp2') }))))
+    expect(editor()).toBeNull()
+    expect((button(section(), 'Plan anlegen') as HTMLButtonElement).disabled).toBe(false)
+    expect((button(section().querySelector('[data-plan-id="tp1"]')!, 'Bearbeiten') as HTMLButtonElement).disabled).toBe(false)
+    expect(section().textContent).not.toContain('Erst den offenen Plan speichern oder abbrechen.')
+  })
+
   it('Abbrechen bei geändertem Entwurf fragt inline nach: Weiter bearbeiten behält, Verwerfen schließt', async () => {
     const confirm = vi.spyOn(window, 'confirm').mockReturnValue(true)
     await act(() => root.render(screen()))

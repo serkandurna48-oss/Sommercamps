@@ -398,7 +398,8 @@ export default function TrainingPlansSection({ orgSlug, playerId, plans }: {
   const close = () => { focusHeading.current = true; setEditing(null) }
   const done = () => { close(); setNotice({ kind: 'ok', text: 'Trainingsplan gespeichert.' }) }
   const cancel = close
-  const locked = editing !== null
+  // A plan that vanished while being edited (deleted elsewhere, list reloaded) must not lock the section.
+  const locked = editing === 'new' || (editing !== null && plans.some((p) => p.id === editing))
 
   return (
     <section className="flex min-w-0 flex-col gap-3" aria-labelledby="training-plans-heading">

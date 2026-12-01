@@ -31,6 +31,8 @@ import psycopg2.extensions
 from psycopg2 import sql
 from psycopg2.extras import Json, RealDictCursor
 
+# Requires migrations 20261201100000 (participant_mode) and 20261201110000 (player_training_plans)
+# on the source database: migrate first, then export.
 PROD_REFS = ("wkmckfbzhmihyfwiekct",)  # CampsPilot Production: never a source, never touched
 STAGING_MARKERS = ("asowsktznpiioaxerlta", "campspilot-staging", "-git-", "localhost", "127.0.0.1")
 

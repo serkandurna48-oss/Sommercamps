@@ -16,12 +16,15 @@ function plural(count: number, one: string, many: string): string {
 
 /** Spielerliste mit Suche im Browser. Der Suchbegriff bleibt im Komponentenzustand
  * (nicht in der URL, kein Request); Namen sind Kinderdaten. */
-export default function PlayerList({ orgSlug, players, showMembership = true }: {
+export default function PlayerList({ orgSlug, players, showMembership = true, noun = 'Spieler' }: {
   orgSlug: string
   players: PlayerSummary[]
   /** Members module on: show the "Mitglied" chip. */
   showMembership?: boolean
+  /** Plural noun: "Athleten" for personal trainers, "Spieler" for clubs. */
+  noun?: 'Spieler' | 'Athleten'
 }) {
+  const dative = noun === 'Athleten' ? 'Athleten' : 'Spielern'
   const id = useId()
   const [q, setQ] = useState('')
   const filtered = q.trim() !== ''
@@ -38,11 +41,13 @@ export default function PlayerList({ orgSlug, players, showMembership = true }: 
         {filtered && <Button type="button" onClick={() => setQ('')}>Zurücksetzen</Button>}
       </div>
       <p className="cp-chip mb-2" role="status" style={{ color: 'var(--cp-muted)' }}>
-        {filtered ? `${shown.length} von ${players.length} Spielern` : plural(players.length, 'Spieler', 'Spieler')}
+        {filtered ? `${shown.length} von ${players.length} ${dative}` : plural(players.length, noun === 'Athleten' ? 'Athlet' : 'Spieler', noun)}
       </p>
       {shown.length === 0 ? (
-        <EmptyState title={filtered ? 'Keine Spieler gefunden.' : 'Noch keine Spieler.'}
-          body={filtered ? 'Pass die Suche an.' : 'Spieler erscheinen automatisch, sobald jemand ein Training oder Camp bucht.'} />
+        <EmptyState title={filtered ? `Keine ${noun} gefunden.` : `Noch keine ${noun}.`}
+          body={filtered ? 'Pass die Suche an.' : noun === 'Athleten'
+            ? 'Athleten erscheinen automatisch, sobald jemand ein Training bucht.'
+            : 'Spieler erscheinen automatisch, sobald jemand ein Training oder Camp bucht.'} />
       ) : (
         <ul className="cp-card cp-card-list cp-table">
           <li className="cp-table-head cp-player-cols" aria-hidden="true">

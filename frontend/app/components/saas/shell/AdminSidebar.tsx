@@ -15,6 +15,8 @@ import { activeTabHref, adminNav, adminNavFooter, adminNavItems, type NavGroup, 
 import { logoutAction } from './logoutAction'
 import { useSidebarPrefs } from './sidebarState'
 import { useIsPlatformOwner } from './ViewerContext'
+import { useOrganizationIdentity } from './OrganizationContext'
+import { participantModeOf } from '../../../lib/participantMode'
 import { ALL_MODULES, type OrgModule } from '../../../lib/orgModules'
 
 const ICONS: Record<NavIconName, ComponentType<IconProps>> = {
@@ -44,11 +46,18 @@ function PendingHint() {
   return <span aria-hidden="true" className="cp-tab-hint cp-nav-hint" data-pending={pending} />
 }
 
+/** Personal trainers (participants book themselves) get trainer wording and no camp entry. */
+function useTrainerNav(modules: readonly OrgModule[]): boolean {
+  // Same rule as the dashboard: self-booking provider with the trainings module.
+  return participantModeOf(useOrganizationIdentity()) === 'self' && modules.includes('trainings')
+}
+
 function useActiveHref(orgSlug: string, modules: readonly OrgModule[]) {
+  const trainer = useTrainerNav(modules)
   const pathname = usePathname() ?? ''
   const preview = useAdminPreview()
   const toPath = (href: string) => (preview ? previewHref(href, preview.empty, preview.basePath).split('?')[0] : href)
-  const active = activeTabHref(pathname, adminNavItems(orgSlug, modules).map(item => toPath(item.href)))
+  const active = activeTabHref(pathname, adminNavItems(orgSlug, modules, trainer).map(item => toPath(item.href)))
   return (href: string) => active !== undefined && toPath(href) === active
 }
 
@@ -130,7 +139,7 @@ function NavBody({ orgSlug, modules, rail, closedGroups, onToggleGroup, onNaviga
 }) {
   const isActive = useActiveHref(orgSlug, modules)
   const baseId = useId()
-  const groups: NavGroup[] = adminNav(orgSlug, modules)
+  const groups: NavGroup[] = adminNav(orgSlug, modules, useTrainerNav(modules))
   return (
     <>
       <nav aria-label="Verwaltung" className="cp-nav-scroll">

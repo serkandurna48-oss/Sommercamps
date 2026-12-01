@@ -285,6 +285,23 @@ export const de = {
     publicationNext: 'Weiter zur Camp-Übersicht',
     publicationHint: 'Auf der Elternseite erscheinen nur veröffentlichte Camps. Prüf dein Camp in der Übersicht, bevor du den Link teilst.',
   },
+  /** Einrichtung für Personaltrainer (Teilnehmer buchen selbst): Angebote statt Camps. */
+  onboardingTrainer: {
+    cardTitle: 'In 3 Schritten zur Buchungsseite',
+    step1Title: 'Deine Angaben vervollständigen',
+    step1Body: 'Trag Kontakt-E-Mail, Anschrift und deine Teilnahmebedingungen ein. Deine Kunden akzeptieren sie bei jeder Buchung.',
+    step1Action: 'Angaben ergänzen',
+    step2Title: 'Erstes Trainingsangebot anlegen',
+    step2Body: 'Leg dein erstes Angebot mit Ort, Dauer, Preis und Terminen an.',
+    step2Action: 'Angebot anlegen',
+    step3Title: 'Seite und Angebot veröffentlichen',
+    step3Body: 'Veröffentliche deine Seite und mindestens ein Angebot – dann können deine Kunden Termine buchen.',
+    step3Action: 'Jetzt veröffentlichen',
+    step3TitleSubmit: 'Zur Freigabe einreichen',
+    step3BodySubmit: 'Reich deine Angaben zur Prüfung ein – wir melden uns meist innerhalb eines Werktags.',
+    missingTerms: 'Deine Teilnahmebedingungen fehlen. Kunden müssen sie beim Buchen akzeptieren.',
+    noTasks: 'Keine offenen Aufgaben. Deine Buchungsseite ist live.',
+  },
   hilfe: {
     title: 'Hilfe',
     contents: 'Auf dieser Seite',

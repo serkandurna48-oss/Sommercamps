@@ -412,3 +412,27 @@ def test_session_registrations_include_player_id(ctx):
     assert "documentation_consent" in row
     d = c["client"].get(f"{_base(c)}/{row['player_id']}", headers=c["headers"]).json()
     assert d["bookings"][0]["registration_id"] == row["id"]
+
+
+def test_body_keys_named_like_parameters_are_422_not_500(ctx):
+    """A body key such as 'organization_id' or 'goal_id' must be an unknown field (422),
+    never a TypeError (500) from colliding with the repository's own parameters."""
+    c = ctx
+    pid = _pid(c)
+    cl, b, h = c["client"], _base(c), c["headers"]
+    nid = _note(c, pid).json()["id"]
+    gid = cl.post(f"{b}/{pid}/goals", headers=h, json={"title": "Ziel", "area": "technik"}).json()["id"]
+    mid = cl.post(f"{b}/{pid}/measurements", headers=h,
+                  json={"measured_on": "2027-01-01", "metric": "sprint_10m", "value": 2}).json()["id"]
+    cases = [
+        ("post", f"{b}/{pid}/notes", {"note_date": "2027-01-10", "body": "x"}),
+        ("post", f"{b}/{pid}/goals", {"title": "t", "area": "technik"}),
+        ("post", f"{b}/{pid}/measurements", {"measured_on": "2027-01-01", "metric": "sprint_10m", "value": 2}),
+        ("patch", f"{b}/{pid}/notes/{nid}", {}), ("patch", f"{b}/{pid}/goals/{gid}", {}),
+        ("patch", f"{b}/{pid}/measurements/{mid}", {}),
+    ]
+    for method, url, base in cases:
+        for key in ("organization_id", "player_id", "note_id", "goal_id", "measurement_id", "func"):
+            r = getattr(cl, method)(url, headers=h, json={**base, key: str(uuid4())})
+            assert r.status_code == 422, (method, url, key, r.status_code)
+            assert r.json()["detail"]["field"] == key

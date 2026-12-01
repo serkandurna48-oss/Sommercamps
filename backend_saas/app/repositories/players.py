@@ -369,11 +369,11 @@ def get_note(organization_id: UUID, player_id: UUID, note_id: UUID) -> Optional[
     return _get("player_notes", organization_id, player_id, note_id)
 
 
-def create_note(organization_id: UUID, player_id: UUID, **fields) -> dict:
+def create_note(organization_id: UUID, player_id: UUID, /, **fields) -> dict:
     return _insert("player_notes", organization_id, player_id, _note_values(fields, creating=True))
 
 
-def update_note(organization_id: UUID, player_id: UUID, note_id: UUID, **fields) -> Optional[dict]:
+def update_note(organization_id: UUID, player_id: UUID, note_id: UUID, /, **fields) -> Optional[dict]:
     return _update("player_notes", organization_id, player_id, note_id, _note_values(fields, creating=False))
 
 
@@ -417,11 +417,11 @@ def get_goal(organization_id: UUID, player_id: UUID, goal_id: UUID) -> Optional[
     return _get("player_goals", organization_id, player_id, goal_id)
 
 
-def create_goal(organization_id: UUID, player_id: UUID, **fields) -> dict:
+def create_goal(organization_id: UUID, player_id: UUID, /, **fields) -> dict:
     return _insert("player_goals", organization_id, player_id, _goal_values(fields, creating=True))
 
 
-def update_goal(organization_id: UUID, player_id: UUID, goal_id: UUID, **fields) -> Optional[dict]:
+def update_goal(organization_id: UUID, player_id: UUID, goal_id: UUID, /, **fields) -> Optional[dict]:
     return _update("player_goals", organization_id, player_id, goal_id, _goal_values(fields, creating=False))
 
 
@@ -463,12 +463,12 @@ def get_measurement(organization_id: UUID, player_id: UUID, measurement_id: UUID
     return _get("player_measurements", organization_id, player_id, measurement_id)
 
 
-def create_measurement(organization_id: UUID, player_id: UUID, **fields) -> dict:
+def create_measurement(organization_id: UUID, player_id: UUID, /, **fields) -> dict:
     return _insert("player_measurements", organization_id, player_id,
                    _measurement_values(fields, creating=True))
 
 
-def update_measurement(organization_id: UUID, player_id: UUID, measurement_id: UUID, **fields) -> Optional[dict]:
+def update_measurement(organization_id: UUID, player_id: UUID, measurement_id: UUID, /, **fields) -> Optional[dict]:
     """Changing `metric` or `unit` re-validates the pair; send both when changing the metric."""
     return _update("player_measurements", organization_id, player_id, measurement_id,
                    _measurement_values(fields, creating=False))

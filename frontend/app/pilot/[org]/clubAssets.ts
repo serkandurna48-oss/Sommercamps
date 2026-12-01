@@ -44,6 +44,12 @@ export interface ClubAssets {
     heading: string
     images: readonly { src: string; alt: string }[]
   }
+  /** Extra tiles below the trainings: external merch shop and a "coming soon" video area. */
+  extras?: {
+    /** Shown only with an absolute https link; `null` keeps the tile hidden until the shop link is known. */
+    merch?: { href: string | null; title: string; text: string; cta: string; imageSrc?: string; imageAlt?: string }
+    video?: { title: string; text: string }
+  }
   /** Trainer team shown below the founder/trainer block. */
   team?: {
     label: string
@@ -104,6 +110,19 @@ const JK_ASSETS: ClubAssets = {
       { src: '/jk/camps/03.jpg', alt: 'Spieler beim Torschuss, ein Trainer schaut zu' },
       { src: '/jk/camps/02.jpg', alt: 'Spieler jongliert den Ball im Camp' },
     ],
+  },
+  extras: {
+    // Shop link still open (Serkan, 01.12.2026): set `href` to the https address to show the tile.
+    merch: {
+      href: null,
+      title: 'Trikots, Hoodies und mehr',
+      text: 'Die Kollektion der JK Performance Academy für Training und Alltag.',
+      cta: 'Zum Shop',
+    },
+    video: {
+      title: 'Videobereich',
+      text: 'Trainingsvideos und Analysen für unsere Spielerinnen und Spieler.',
+    },
   },
   team: {
     label: 'Trainerteam',

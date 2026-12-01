@@ -148,6 +148,17 @@ p{margin:0 0 16px;max-width:64ch}
 /* Angebote */
 .offers{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:18px;margin-top:34px}
 @media(max-width:900px){.offers{grid-template-columns:minmax(0,1fr)}}
+.slots{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:18px;margin-top:34px}
+.slot-card{border-radius:8px;padding:clamp(22px,2.6vw,32px);border:1px solid var(--line);background:var(--bg2);display:flex;flex-direction:column;gap:14px}
+.slot-card h3{font-size:clamp(26px,2.6vw,34px)}
+.slot-meta{color:var(--mute);font-size:15px;margin:0}
+.slot-meta b{color:var(--ink);font-family:var(--disp);font-size:22px;letter-spacing:.01em}
+.slot-list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.slot-list a{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:48px;padding:0 16px;border:1px solid #3a332d;border-radius:4px;color:var(--ink);text-decoration:none;font-weight:600;transition:border-color .2s,background .2s}
+.slot-list a:hover{border-color:var(--red2);background:rgba(227,18,43,.08)}
+.slot-list a span{color:var(--mute);font-weight:500;font-size:14px;white-space:nowrap}
+.slot-more{color:#d6ccc1;font-size:15px}
+.slots-note{color:var(--mute);margin:0}
 .offer{border-radius:8px;padding:clamp(26px,3.4vw,44px);border:1px solid var(--line);background:var(--bg2);display:flex;flex-direction:column}
 .offer.main{background:radial-gradient(120% 80% at 100% 0%,rgba(227,18,43,.32),rgba(227,18,43,0) 60%),#160f0e;border-color:#4a1d22}
 .offer .kind{display:inline-flex;align-self:flex-start;align-items:center;gap:8px;padding:6px 12px;border-radius:999px;background:rgba(245,239,232,.08);font:700 13px/1 var(--body);letter-spacing:.04em;margin-bottom:18px}
@@ -267,7 +278,7 @@ footer a{text-decoration:none}footer a:hover{color:var(--ink)}
     <a href="#ueber-mich">Über mich</a>
     <a href="#coaching">Coaching</a>
     <a href="#ablauf">Ablauf</a>
-    <a href="/pilot/knallgas-coaching">Termine</a>
+    <a href="#termine">Termine</a>
     <a class="btn" href="#bewerbung">Bewerben</a>
   </nav>
 </header>
@@ -394,12 +405,23 @@ footer a{text-decoration:none}footer a:hover{color:var(--ink)}
           <li><svg viewBox="0 0 24 24" fill="none" stroke="#d49a5f" stroke-width="2.6" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5"/></svg><div><b>Ohne Abo</b><span>Einzelne Einheiten, so oft du willst.</span></div></li>
         </ul>
         <div class="foot">
-          <a class="btn" href="/pilot/knallgas-coaching">Termin buchen</a>
+          <a class="btn" href="#termine">Termin buchen</a>
           <a class="ghost" id="pt-wa" href="#" target="_blank" rel="noopener">Termin per WhatsApp anfragen</a>
-          <small>Ort und freie Termine nach Absprache.</small>
+          <small>Freie Termine und Studios siehst du direkt darunter.</small>
         </div>
       </article>
     </div>
+  </div>
+</section>
+
+<section class="band" id="termine" aria-labelledby="h-termine">
+  <div class="wrap">
+    <h2 id="h-termine">Freie Termine.</h2>
+    <p class="lede">Personal Training vor Ort. Termin antippen, Daten eintragen, fertig. Die Bestätigung kommt per E-Mail.</p>
+    <div class="slots" id="slots" aria-live="polite" data-feed="/pilot/knallgas-coaching/termine" data-fallback="/pilot/knallgas-coaching/training">
+      <p class="slots-note">Termine werden geladen …</p>
+    </div>
+    <noscript><p class="slots-note"><a href="/pilot/knallgas-coaching/training">Alle freien Termine ansehen</a></p></noscript>
   </div>
 </section>
 
@@ -673,6 +695,44 @@ footer a{text-decoration:none}footer a:hover{color:var(--ink)}
     catch { ev.currentTarget.textContent = 'Bitte markieren und kopieren' }
   });
 
+}
+</script>
+<script>
+// Freie Termine live aus CampsPilot; jeder Termin führt direkt ins Buchungsformular.
+{
+  const box = document.getElementById('slots');
+  const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
+  const fallback = msg => {
+    box.replaceChildren();
+    const p = el('p', 'slots-note', msg + ' ');
+    const a = el('a', null, 'Alle Termine ansehen'); a.href = box.dataset.fallback;
+    p.append(a); box.append(p);
+  };
+  fetch(box.dataset.feed, { headers: { accept: 'application/json' } })
+    .then(r => { if (!r.ok) throw new Error(String(r.status)); return r.json(); })
+    .then(feed => {
+      const offers = Array.isArray(feed.offers) ? feed.offers : [];
+      if (!offers.length) { fallback('Gerade sind alle Termine vergeben. Schreib mir per WhatsApp, wir finden einen.'); return; }
+      box.replaceChildren();
+      for (const o of offers) {
+        const card = el('article', 'slot-card');
+        card.append(el('h3', null, o.location || o.title));
+        const meta = el('p', 'slot-meta');
+        if (o.price) meta.append(el('b', null, o.price), ' · ');
+        meta.append(o.duration_minutes + ' Min. ' + (o.kind === 'gruppe' ? 'in der Gruppe' : '1:1 mit Volkan'));
+        card.append(meta);
+        const list = el('ul', 'slot-list');
+        for (const s of o.sessions) {
+          const li = el('li'); const a = el('a', null, s.label);
+          a.href = s.url; a.append(el('span', null, s.spots));
+          li.append(a); list.append(li);
+        }
+        card.append(list);
+        if (o.more_sessions > 0) { const m = el('a', 'slot-more', '+ ' + o.more_sessions + ' weitere Termine'); m.href = o.url; card.append(m); }
+        box.append(card);
+      }
+    })
+    .catch(() => fallback('Die Termine konnten gerade nicht geladen werden.'));
 }
 </script>
 </body>

@@ -35,9 +35,21 @@ describe('Coach-Website Knallgas unter /knallgas', () => {
   })
   const ptOffer = () => html.match(/<article class="offer reveal" aria-labelledby="h-pt">[\s\S]*?<\/article>/)?.[0] ?? ''
 
-  it('Personal Training: primärer Link „Termin buchen“ auf die Buchungsseite', () => {
+  it('Personal Training: „Termin buchen“ springt zu den Terminen auf derselben Seite', () => {
     const offer = ptOffer()
-    expect(offer).toContain(`<a class="btn" href="${BOOKING}">Termin buchen</a>`)
+    expect(offer).toContain('<a class="btn" href="#termine">Termin buchen</a>')
+  })
+  it('Termine kommen live aus CampsPilot und verlinken direkt ins Buchungsformular', () => {
+    const section = html.match(/<section class="band" id="termine"[\s\S]*?<\/section>/)?.[0] ?? ''
+    expect(section).toContain(`data-feed="${BOOKING}/termine"`)
+    expect(section).toContain(`href="${BOOKING}/training"`)
+    expect(html).toContain('fetch(box.dataset.feed')
+    // Feed data is inserted as text, never as HTML.
+    const script = html.slice(html.indexOf('Freie Termine live aus CampsPilot'))
+    expect(script).not.toMatch(/innerHTML/)
+  })
+  it('kein Link mehr auf die allgemeine Startseite des Anbieters', () => {
+    expect(html).not.toContain(`href="${BOOKING}"`)
   })
   it('Personal Training: WhatsApp bleibt als ruhiger zweiter Link darunter', () => {
     const offer = ptOffer()
@@ -48,9 +60,9 @@ describe('Coach-Website Knallgas unter /knallgas', () => {
     // Das Skript setzt den WhatsApp-Link weiterhin.
     expect(html).toContain("document.getElementById('pt-wa').href")
   })
-  it('Kopf-Navigation hat einen Eintrag „Termine“ auf die Buchungsseite', () => {
+  it('Kopf-Navigation hat einen Eintrag „Termine“ auf den Terminbereich der Seite', () => {
     const nav = html.match(/<nav aria-label="Hauptmenü">[\s\S]*?<\/nav>/)?.[0] ?? ''
-    expect(nav).toContain(`<a href="${BOOKING}">Termine</a>`)
+    expect(nav).toContain('<a href="#termine">Termine</a>')
   })
   it('Startkarte hat zwischen 701 und 1100 px eine eigene, kleinere Position (Gesicht bleibt frei)', () => {
     const rule = html.match(/@media\(min-width:701px\) and \(max-width:1100px\)\{([^\n]*)\}/)?.[1] ?? ''

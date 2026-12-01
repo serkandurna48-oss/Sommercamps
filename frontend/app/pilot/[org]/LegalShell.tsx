@@ -7,6 +7,8 @@ import { readableTextOn } from '../../lib/readableTextOn'
 import type { OrganizationPublic } from '../../lib/saasApi'
 import { orgShortCode } from '../../lib/parentFlowFormat'
 import { withDefaultDesign } from './defaultDesign'
+import { safeWebsiteUrl } from '../../lib/websiteUrl'
+import { participantModeOf } from '../../lib/participantMode'
 import GrainOverlay from './GrainOverlay'
 import { publicFontClassName } from './publicFonts'
 import PublicFooter from './PublicFooter'
@@ -23,6 +25,9 @@ export default function LegalShell({ org: storedOrg, children }: { org: Organiza
   const ground = THEME_SURFACE[org.theme] ?? THEME_SURFACE.tradition
   const brand = computeBrandSafe(org.primary_color, ground)
   const short = orgShortCode(org.name)
+  // Self-booking providers (personal trainers) with their own website: that website is the
+  // front door, so the header leads back there. Clubs keep the way back to their CampsPilot page.
+  const website = participantModeOf(org) === 'self' ? safeWebsiteUrl(org.website_url) : null
 
   return (
     <div
@@ -58,9 +63,13 @@ export default function LegalShell({ org: storedOrg, children }: { org: Organiza
             </span>
             <span className="nav-name-trad">{org.name}</span>
           </div>
-          <Link href={`/pilot/${org.slug}`} className="legal-back-pill">
-            Zur Übersicht
-          </Link>
+          {website ? (
+            <a href={website} className="legal-back-pill">Zur Website</a>
+          ) : (
+            <Link href={`/pilot/${org.slug}`} className="legal-back-pill">
+              Zur Übersicht
+            </Link>
+          )}
         </nav>
         {children}
         <PublicFooter org={org} />

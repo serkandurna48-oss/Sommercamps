@@ -31,8 +31,9 @@ import psycopg2.extensions
 from psycopg2 import sql
 from psycopg2.extras import Json, RealDictCursor
 
-# Requires migrations 20261201100000 (participant_mode) and 20261201110000 (player_training_plans)
-# on the source database: migrate first, then export.
+# Requires migrations 20261201100000 (participant_mode), 20261201110000 (player_training_plans)
+# and 20261201120000 (organization_website_url) on the source AND the target database:
+# migrate first, then export.
 PROD_REFS = ("wkmckfbzhmihyfwiekct",)  # CampsPilot Production: never a source, never touched
 STAGING_MARKERS = ("asowsktznpiioaxerlta", "campspilot-staging", "-git-", "localhost", "127.0.0.1")
 
@@ -40,7 +41,7 @@ ORG_COLUMNS = (
     "name", "legal_name", "contact_email", "contact_phone", "logo_url", "primary_color", "theme",
     "iban", "contact_person_name", "intro_heading", "intro_text", "hero_image_url", "billing_notes",
     "legal_address", "trainer_image_url", "trainer_text", "terms_text", "registration_questions", "modules",
-    "participant_mode",
+    "participant_mode", "website_url",
 )
 ORG_SKIPPED = (
     "id", "slug", "plan_status", "created_at", "updated_at", "site_published", "online_payment_enabled",

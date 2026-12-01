@@ -585,3 +585,131 @@ def test_admin_get_organization_returns_participant_mode(monkeypatch):
     with TestClient(app) as client:
         response = client.get("/admin/organizations/demo-fc", headers=_auth_headers())
     assert response.json()["participant_mode"] == "self"
+
+
+# ---------- Eigene Website: website_url ----------
+
+def test_create_organization_website_url_defaults_to_none(monkeypatch):
+    captured = {}
+
+    def _create(data):
+        captured["website_url"] = data.website_url
+        return _org_row(data.slug, website_url=data.website_url)
+
+    monkeypatch.setattr(organizations, "create_organization", _create)
+    with TestClient(app) as client:
+        response = client.post("/admin/organizations", json=VALID_PAYLOAD, headers=_auth_headers())
+    assert response.status_code == 201
+    assert captured["website_url"] is None
+    assert response.json()["website_url"] is None
+
+
+def test_create_organization_accepts_https_website_url(monkeypatch):
+    captured = {}
+
+    def _create(data):
+        captured["website_url"] = data.website_url
+        return _org_row(data.slug, website_url=data.website_url)
+
+    monkeypatch.setattr(organizations, "create_organization", _create)
+    with TestClient(app) as client:
+        response = client.post("/admin/organizations",
+                               json={**VALID_PAYLOAD, "website_url": "  https://coach.example.com/start  "},
+                               headers=_auth_headers())
+    assert response.status_code == 201
+    assert captured["website_url"] == "https://coach.example.com/start"
+    assert response.json()["website_url"] == "https://coach.example.com/start"
+
+
+@pytest.mark.parametrize("value", ["https://campspilot.vercel.app/knallgas", "https://coach.example.com"])
+def test_patch_organization_sets_website_url(monkeypatch, value):
+    captured = {}
+
+    def _update(slug, data):
+        captured["fields"] = data.model_dump(exclude_unset=True)
+        return _org_row(slug, website_url=data.website_url)
+
+    monkeypatch.setattr(organizations, "update_organization", _update)
+    with TestClient(app) as client:
+        response = client.patch("/admin/organizations/demo-fc", json={"website_url": value},
+                                headers=_auth_headers())
+    assert response.status_code == 200
+    assert captured["fields"] == {"website_url": value}
+    assert response.json()["website_url"] == value
+
+
+@pytest.mark.parametrize("empty", ["", "   ", None])
+def test_patch_organization_empty_website_url_clears_it(monkeypatch, empty):
+    captured = {}
+
+    def _update(slug, data):
+        captured["fields"] = data.model_dump(exclude_unset=True)
+        return _org_row(slug, website_url=None)
+
+    monkeypatch.setattr(organizations, "update_organization", _update)
+    with TestClient(app) as client:
+        response = client.patch("/admin/organizations/demo-fc", json={"website_url": empty},
+                                headers=_auth_headers())
+    assert response.status_code == 200
+    assert captured["fields"] == {"website_url": None}
+    assert response.json()["website_url"] is None
+
+
+@pytest.mark.parametrize("bad", [
+    "http://coach.example.com",
+    "javascript:alert(1)",
+    "//coach.example.com",
+    "/knallgas",
+    "coach.example.com",
+    "https://",
+    "https://coach example.com",
+    "https://coach.example.com/\nx",
+    "https://example.com/" + "a" * 481,
+    1,
+])
+def test_patch_organization_invalid_website_url_returns_422(monkeypatch, bad):
+    called = []
+    monkeypatch.setattr(organizations, "update_organization", lambda slug, data: called.append(1))
+    with TestClient(app) as client:
+        response = client.patch("/admin/organizations/demo-fc", json={"website_url": bad},
+                                headers=_auth_headers())
+    assert response.status_code == 422
+    assert called == []
+
+
+def test_patch_organization_website_url_max_length_500_is_ok(monkeypatch):
+    value = "https://example.com/" + "a" * 480
+    assert len(value) == 500
+    monkeypatch.setattr(organizations, "update_organization",
+                        lambda slug, data: _org_row(slug, website_url=data.website_url))
+    with TestClient(app) as client:
+        response = client.patch("/admin/organizations/demo-fc", json={"website_url": value},
+                                headers=_auth_headers())
+    assert response.status_code == 200
+
+
+def test_org_admin_can_patch_website_url(monkeypatch):
+    row = _org_row("demo-fc")
+    monkeypatch.setattr(organizations, "get_organization_by_slug", lambda slug: row)
+    monkeypatch.setattr(organizations, "update_organization",
+                        lambda slug, data: {**row, "website_url": data.website_url})
+    headers = org_admin_headers(organization_id=str(row["id"]))
+    with TestClient(app) as client:
+        response = client.patch("/admin/organizations/demo-fc",
+                                json={"website_url": "https://coach.example.com"}, headers=headers)
+    assert response.status_code == 200
+    assert response.json()["website_url"] == "https://coach.example.com"
+
+
+def test_admin_get_and_list_organizations_return_website_url(monkeypatch):
+    row = _org_row("demo-fc", website_url="https://coach.example.com")
+    monkeypatch.setattr(organizations, "get_organization_by_slug", lambda slug: row)
+    monkeypatch.setattr(organizations, "list_organizations", lambda: [{**row, "camp_count": 0}])
+    monkeypatch.setattr(organizations, "list_organizations_filtered",
+                        lambda review_status=None: [{**row, "camp_count": 0}])
+    with TestClient(app) as client:
+        single = client.get("/admin/organizations/demo-fc", headers=_auth_headers())
+        listing = client.get("/admin/organizations", headers=_auth_headers())
+    assert single.json()["website_url"] == "https://coach.example.com"
+    assert listing.status_code == 200
+    assert listing.json()[0]["website_url"] == "https://coach.example.com"

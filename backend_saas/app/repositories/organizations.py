@@ -30,7 +30,7 @@ _ORGANIZATION_FIELDS = """
     id, slug, name, legal_name, legal_address, contact_email, contact_phone, contact_person_name,
     logo_url, primary_color, plan_status, theme, iban,
     intro_heading, intro_text, hero_image_url, trainer_image_url, trainer_text, terms_text, billing_notes, site_published,
-    registration_questions, participant_mode,
+    registration_questions, participant_mode, website_url,
     review_status, avv_accepted_at, avv_version, submitted_at, approved_at, approved_by, review_note,
     modules
 """
@@ -61,8 +61,8 @@ _INSERT_ORGANIZATION = f"""
         slug, name, legal_name, legal_address, contact_email, contact_phone, contact_person_name,
         logo_url, primary_color, plan_status, iban,
         intro_heading, intro_text, hero_image_url, trainer_image_url, trainer_text, terms_text, billing_notes, site_published,
-        registration_questions, participant_mode
-    ) values (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
+        registration_questions, participant_mode, website_url
+    ) values (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
     returning {_ORGANIZATION_FIELDS}
 """
 
@@ -147,6 +147,7 @@ def create_organization(data: OrganizationCreate) -> dict:
                     data.site_published,
                     psycopg2.extras.Json([q.model_dump() for q in data.registration_questions]),
                     data.participant_mode,
+                    data.website_url,
                 ),
             )
         except psycopg2.errors.UniqueViolation as exc:

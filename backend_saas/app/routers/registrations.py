@@ -39,6 +39,8 @@ from ..repositories.registrations import (
 from .payments import online_payment_available
 from ..schemas import RegistrationCreate, RegistrationCreated
 from ..tenancy import TenantContext
+from ..utils import age_on_date
+from ..repositories.training import BERLIN
 
 logger = logging.getLogger(__name__)
 
@@ -117,6 +119,20 @@ def create_registration(
             )
 
     if tenant.participant_mode == "self":
+        # Selbstbucher book, contract and consent for themselves: adults only
+        # (18+ on the booking day, Berlin). Minors are booked by a parent in
+        # guardian mode. The response never echoes the birth date.
+        if age_on_date(data.child_birth_date, datetime.now(BERLIN).date()) < 18:
+            logger.info(
+                "Registration rejected: self booking by a minor (organization_slug=%s, camp_slug=%s)",
+                tenant.slug,
+                camp_slug,
+            )
+            raise HTTPException(
+                status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
+                detail={"code": "participant_minor",
+                        "message": "Selbst buchen können nur Volljährige. Für Minderjährige bucht ein Elternteil."},
+            )
         # Selbstbucher: participant and booking person are the same adult, so the
         # parent name columns get the participant's name (server-side, whatever
         # the client sent). Contact data (email, phone, address) stays as sent.

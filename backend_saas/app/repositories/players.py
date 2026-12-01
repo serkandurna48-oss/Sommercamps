@@ -90,6 +90,10 @@ def _text(field: str, value: Any, *, max_len: int, required: bool) -> Optional[s
         raise PlayerValidationError(field, "must be text")
     if "\x00" in value:
         raise PlayerValidationError(field, "invalid characters")
+    try:
+        value.encode("utf-8")  # lone surrogates (e.g. "\ud800") cannot be stored or sized
+    except UnicodeEncodeError:
+        raise PlayerValidationError(field, "invalid characters") from None
     value = value.strip()
     if not value:
         if required:

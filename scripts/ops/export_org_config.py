@@ -38,6 +38,7 @@ ORG_COLUMNS = (
     "name", "legal_name", "contact_email", "contact_phone", "logo_url", "primary_color", "theme",
     "iban", "contact_person_name", "intro_heading", "intro_text", "hero_image_url", "billing_notes",
     "legal_address", "trainer_image_url", "trainer_text", "terms_text", "registration_questions", "modules",
+    "participant_mode",
 )
 ORG_SKIPPED = (
     "id", "slug", "plan_status", "created_at", "updated_at", "site_published", "online_payment_enabled",
@@ -66,7 +67,7 @@ CASTS = {"registration_questions": "jsonb", "modules": "text[]", "includes": "te
 
 # Counted on the source for the header (aggregate only), never exported.
 NOT_EXPORTED = (
-    "camp_registrations", "players", "player_notes", "player_goals", "player_measurements",
+    "camp_registrations", "players", "player_notes", "player_goals", "player_measurements", "player_training_plans",
     "organization_memberships", "organization_members", "invoices", "registration_refund_events",
     "organization_fee_rules", "audit_log",
 )

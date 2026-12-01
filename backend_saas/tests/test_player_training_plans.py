@@ -397,3 +397,22 @@ def test_registration_delete_keeps_player_that_has_a_training_plan(real_db):
     result = registrations_repo.delete_registration_and_promote_next(tenant, camp.id, reg["registration_token"])
     assert (result["player_removed"], result["player_kept"]) == (False, True)
     assert len(players.list_training_plans(tenant.organization_id, player_id)) == 1
+
+
+# ---------- review W2: lone surrogates are 422, never 500 ----------
+
+@pytest.mark.parametrize("path,raw,field", [
+    ("plan", '{"title": "ok \\ud800", "days": []}', "title"),
+    ("plan", '{"title": "ok", "notes": "x \\udfff"}', "notes"),
+    ("plan", '{"title": "ok", "days": [{"name": "Tag \\ud800", "exercises": []}]}', "days"),
+    ("plan", '{"title": "ok", "days": [{"name": "A", "exercises": [{"name": "Bank \\ud83d"}]}]}', "days"),
+    ("goal", '{"title": "Ziel \\ud800", "area": "athletik"}', "title"),
+    ("note", '{"note_date": "2027-01-04", "body": "Text \\ud800"}', "body"),
+])
+def test_lone_surrogates_are_422_with_field_only(ctx, path, raw, field):
+    c = ctx
+    pid = _pid(c)
+    url = _plans(c, pid) if path == "plan" else f"{_base(c)}/{pid}/{path}s"
+    r = c["client"].post(url, headers={**c["headers"], "content-type": "application/json"}, content=raw.encode("ascii"))
+    assert r.status_code == 422, r.text
+    assert r.json()["detail"] == {"code": "validation_error", "field": field, "reason": "invalid characters"}

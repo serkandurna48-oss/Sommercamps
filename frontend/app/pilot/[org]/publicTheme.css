@@ -2288,7 +2288,6 @@
   padding: 28px;
   gap: 24px;
 }
-/* how-step: no card frame — large digit + title + text only */
 .cp-public[data-theme='akademie'] .faq {
   background: rgba(255,255,255,.06);
   backdrop-filter: blur(12px);
@@ -2306,7 +2305,6 @@
   border-bottom: none;
 }
 
-/* M5: how-step has no card frame — see base rule */
 .cp-public[data-theme='tradition'] .trainer-sec,
 .cp-public[data-theme='kompakt'] .trainer-sec {
   background: var(--surface);
@@ -2332,7 +2330,6 @@
 .cp-public[data-theme='kompakt'] .faq-item:last-child {
   border-bottom: none;
 }
-/* M5: how-num is now a large digit — no border-radius override needed */
 
 /* ══════════════════════════════════════════════
    M3 — Camp-Detail, Formular, Bestätigung
@@ -4456,8 +4453,8 @@
 }
 .cp-public .extra-video .extra-media { filter: saturate(.35); opacity: .75; }
 /* Mit Foto: Bild füllt das Fenster, ein Verlauf nach unten bindet es an den Textteil. */
-@media (min-width: 700px) { .cp-public .extra-media.has-photo { height: 260px; } }
 .cp-public .extra-media.has-photo { height: 200px; background: #0b0f0e; }
+@media (min-width: 700px) { .cp-public .extra-media.has-photo { height: 260px; } }
 .cp-public .extra-media.has-photo img { transition: transform .6s cubic-bezier(.16, 1, .3, 1); }
 .cp-public .extra-media.has-photo::after {
   content: '';

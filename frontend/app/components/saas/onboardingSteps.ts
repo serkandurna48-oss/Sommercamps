@@ -22,6 +22,17 @@ export function computeOnboardingSteps(org: OrganizationAdmin, camps: CampAdmin[
 }
 
 /**
+ * Personal trainers (participants book themselves) launch with training offers, not camps:
+ * step 2 = an offer exists, step 3 = page served + at least one published offer.
+ */
+export function computeTrainerOnboardingSteps(org: OrganizationAdmin, offers: { status: string }[]): OnboardingSteps {
+  const step1Done = !!org.contact_email?.trim() && !!org.legal_address?.trim() && !!org.terms_text?.trim()
+  const step2Done = offers.length > 0
+  const step3Done = isPubliclyServed(org) && offers.some(o => o.status === 'published')
+  return { step1Done, step2Done, step3Done }
+}
+
+/**
  * Returns the first wizard step (1–4) that is not yet complete:
  *   1 Auftritt    – primary_color not set
  *   2 Rechtliches – contact_email / legal_address / terms_text missing

@@ -6,7 +6,8 @@ import { todayRegistrations } from '../registrationDates'
 import { ButtonLink } from '../ui/Button'
 import { buildTasks, computeCampStats, pickNextCamp, taskHref, type Task } from '../dashboardLogic'
 import { computeMoneyStats, isOpenPayment } from '../commandCenterLogic'
-import { computeOnboardingSteps, missingRequiredOrgFields } from '../onboardingSteps'
+import { computeOnboardingSteps, computeTrainerOnboardingSteps, missingRequiredOrgFields } from '../onboardingSteps'
+import { participantModeOf } from '../../../lib/participantMode'
 import PageHeader from '../shell/PageHeader'
 import DashboardCampsCard from '../data/DashboardCampsCard'
 import OnboardingCard from '../state/OnboardingCard'
@@ -14,7 +15,7 @@ import LaunchSuccessCard from '../state/LaunchSuccessCard'
 import CopyParentLinkButton from '../state/CopyParentLinkButton'
 import { IconCalendar, IconPlus } from '../icons'
 import { formatSessionWhen } from '../training/trainingLogic'
-import { de, formatDateRange, formatEuro } from '../../../lib/i18n/de'
+import { berlinDay, de, formatDateRange, formatEuro } from '../../../lib/i18n/de'
 import type { OrganizationScreenProps } from './types'
 import type { TrainingOverview } from '../trainingAdminData'
 import type { TrainingPaymentGroup } from '../training/trainingPayments'
@@ -64,7 +65,11 @@ export default function OrgDashboardScreen({ orgSlug, org, camps, registrationsB
   const nextCamp = pickNextCamp(campsWithStats)
   const tasks = buildTasks(campsWithStats)
 
-  const { step3Done } = computeOnboardingSteps(org, camps)
+  // Personal trainer (participants book themselves, trainings on): trainings replace camps
+  // in the launch steps, KPIs and lists; camp-only parts are hidden.
+  const trainer = participantModeOf(org) === 'self' && hasModule(org, 'trainings')
+  const trainerOffers = training?.offers ?? []
+  const { step3Done } = trainer ? computeTrainerOnboardingSteps(org, trainerOffers) : computeOnboardingSteps(org, camps)
   const showOnboarding = !step3Done
   const missingFields = step3Done ? missingRequiredOrgFields(org) : []
   const publishedCamps = camps.filter(c => c.status === 'published')
@@ -99,19 +104,29 @@ export default function OrgDashboardScreen({ orgSlug, org, camps, registrationsB
   const offers = training?.offers ?? []
   const sessionTarget = offers.length === 1 ? `/pilot/${orgSlug}/trainings/${offers[0].id}#termin-anlegen` : `/pilot/${orgSlug}/trainings`
 
+  // Trainer KPIs: occupancy of the next 7 days and training bookings (created today / last 7 days).
+  const weekBooked = nextWeekSessions.reduce((sum, { session }) => sum + session.booked_count, 0)
+  const weekCapacity = nextWeekSessions.reduce((sum, { session }) => sum + session.capacity, 0)
+  const trainingBookings = trainingPayments.flatMap(g => g.registrations)
+  const bookingsToday = trainingBookings.filter(r => { const t = new Date(r.created_at); return !Number.isNaN(t.getTime()) && berlinDay(t) === berlinDay(now) }).length
+  const bookingsWeek = trainingBookings.filter(r => { const t = Date.parse(r.created_at); return !Number.isNaN(t) && t >= weekStart && t <= now.getTime() }).length
+  const nextSession = upcoming[0]
+
   const firstTask = tasks[0]
 
   return (
     <>
       <PageHeader
         title="Übersicht"
-        subtitle={nextCamp
+        subtitle={trainer
+          ? (nextSession ? <>Nächster Termin: <span style={{ color: 'var(--cp-ink-2)' }}>{nextSession.offer.title}</span> · {formatSessionWhen(nextSession.session.local_date, nextSession.session.local_time)}</> : 'Noch keine Termine geplant.')
+          : nextCamp
           ? <>{de.dashboard.nextCamp}: <span style={{ color: 'var(--cp-ink-2)' }}>{nextCamp.camp.title}</span> · {formatDateRange(nextCamp.camp.start_date, nextCamp.camp.end_date)}</>
           : de.dashboard.noUpcomingCampHint}
         action={showOnboarding ? undefined : (
           <>
             {trainingsOn && <ButtonLink href={sessionTarget} variant="secondary"><IconPlus size={16} />Termin anlegen</ButtonLink>}
-            <CopyParentLinkButton orgSlug={orgSlug} label="Link teilen" />
+            {!trainer && <CopyParentLinkButton orgSlug={orgSlug} label="Link teilen" />}
           </>
         )}
       />
@@ -119,11 +134,41 @@ export default function OrgDashboardScreen({ orgSlug, org, camps, registrationsB
       <main className={ADMIN_PAGE}>
         {showOnboarding && (
           <section className="mb-6">
-            <OnboardingCard orgSlug={orgSlug} org={org} camps={camps} />
+            <OnboardingCard orgSlug={orgSlug} org={org} camps={camps} trainerOffers={trainer ? trainerOffers : undefined} />
           </section>
         )}
 
         <section aria-label="Kennzahlen" className="cp-kpi-grid mb-6">
+          {trainer ? (
+            <>
+              <KpiTile
+                label="Auslastung 7 Tage"
+                value={training?.error ? '–' : weekCapacity > 0 ? `${weekBooked}/${weekCapacity}` : '–'}
+                bar={weekCapacity > 0 ? weekBooked / weekCapacity : undefined}
+                detail={training?.error ? 'Termine nicht geladen' : nextWeekSessions.length === 1 ? 'Plätze in 1 Termin' : `Plätze in ${nextWeekSessions.length} Terminen`}
+                href={`/pilot/${orgSlug}/trainings`}
+              />
+              <KpiTile
+                label="Offene Zahlungen"
+                value={formatEuro(openCents)}
+                detail={trainingPaymentsError ? 'Trainings nicht geladen' : openCount === 1 ? '1 Buchung' : `${openCount} Buchungen`}
+                href={`/pilot/${orgSlug}/zahlungen`}
+              />
+              <KpiTile
+                label="Buchungen heute"
+                value={trainingPaymentsError ? '–' : String(bookingsToday)}
+                detail={`${bookingsWeek} in den letzten 7 Tagen`}
+                href={`/pilot/${orgSlug}/trainings`}
+              />
+              <KpiTile
+                label="Termine 7 Tage"
+                value={training?.error ? '–' : String(nextWeekSessions.length)}
+                detail={training?.error ? 'Termine nicht geladen'
+                  : nextSession ? `nächster: ${formatSessionWhen(nextSession.session.local_date, nextSession.session.local_time)}` : 'keine Termine geplant'}
+                href={`/pilot/${orgSlug}/trainings`}
+              />
+            </>
+          ) : (<>
           <KpiTile
             label="Belegte Plätze"
             value={capacity > 0 ? `${occupied}/${capacity}` : '–'}
@@ -152,6 +197,7 @@ export default function OrgDashboardScreen({ orgSlug, org, camps, registrationsB
               href={`/pilot/${orgSlug}/trainings`}
             />
           )}
+          </>)}
         </section>
 
         <div className="cp-dash-grid mb-6">
@@ -163,7 +209,7 @@ export default function OrgDashboardScreen({ orgSlug, org, camps, registrationsB
             {missingFields.length > 0 && (
               <div className="cp-dash-row" style={{ background: 'var(--cp-pending-bg)' }}>
                 <div className="min-w-0 flex-1">
-                  <p className="cp-label" style={{ color: 'var(--cp-ink)' }}>{de.onboarding.missingFieldsHint(missingFields)}</p>
+                  <p className="cp-label" style={{ color: 'var(--cp-ink)' }}>{trainer && missingFields.length === 1 && missingFields[0] === 'Teilnahmebedingungen' ? de.onboardingTrainer.missingTerms : de.onboarding.missingFieldsHint(missingFields)}</p>
                 </div>
                 <ButtonLink href={`/pilot/${orgSlug}/konfiguration`} variant="secondary">{de.onboarding.missingFieldsAction}</ButtonLink>
               </div>
@@ -183,10 +229,10 @@ export default function OrgDashboardScreen({ orgSlug, org, camps, registrationsB
                   </li>
                 ))}
               </ul>
-            ) : showLaunchSuccess ? (
+            ) : showLaunchSuccess && !trainer ? (
               <div className="cp-dash-pad"><LaunchSuccessCard orgSlug={orgSlug} /></div>
             ) : missingFields.length === 0 ? (
-              <p className="cp-body cp-dash-pad" style={{ color: 'var(--cp-muted)' }}>Keine offenen Aufgaben. Deine Anmeldeseite ist live.</p>
+              <p className="cp-body cp-dash-pad" style={{ color: 'var(--cp-muted)' }}>{trainer ? de.onboardingTrainer.noTasks : 'Keine offenen Aufgaben. Deine Anmeldeseite ist live.'}</p>
             ) : null}
             {tasks.length > 5 && (
               <p className="cp-hint cp-dash-pad">+ {tasks.length - 5} weitere unter „Aufgaben“</p>
@@ -224,15 +270,15 @@ export default function OrgDashboardScreen({ orgSlug, org, camps, registrationsB
               )}
             </section>
           )}
-          {!showOnboarding && <TodayRegistrations entries={today} orgSlug={orgSlug} className="" />}
+          {!showOnboarding && !trainer && <TodayRegistrations entries={today} orgSlug={orgSlug} className="" />}
           </div>
         </div>
 
-        <DashboardCampsCard camps={campsWithStats} orgSlug={orgSlug} action={
+        {!trainer && <DashboardCampsCard camps={campsWithStats} orgSlug={orgSlug} action={
           campCreateBlockedMessage(org)
             ? <CampCreateBlocked message={campCreateBlockedMessage(org)!} label="+ Camp anlegen" />
             : <ButtonLink href={`/pilot/${orgSlug}/camps/new`} variant="secondary">+ Camp anlegen</ButtonLink>
-        } />
+        } />}
       </main>
     </>
   )

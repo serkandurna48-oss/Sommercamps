@@ -1,20 +1,25 @@
 import type { ReactNode } from 'react'
 import { ButtonLink } from '../ui/Button'
-import { computeOnboardingSteps } from '../onboardingSteps'
+import { computeOnboardingSteps, computeTrainerOnboardingSteps } from '../onboardingSteps'
 import { de } from '../../../lib/i18n/de'
 import type { OrganizationAdmin, CampAdmin } from '../../../lib/saasAdminApi'
 import ReviewPending from './ReviewPending'
 
-export default function OnboardingCard({ orgSlug, org, camps }: {
+export default function OnboardingCard({ orgSlug, org, camps, trainerOffers }: {
   orgSlug: string
   org: OrganizationAdmin
   camps: CampAdmin[]
+  /** Personal trainer: the launch is about training offers; camps are ignored. */
+  trainerOffers?: { status: string }[]
 }) {
-  const { step1Done, step2Done } = computeOnboardingSteps(org, camps)
+  const trainer = trainerOffers !== undefined
+  const { step1Done, step2Done } = trainer ? computeTrainerOnboardingSteps(org, trainerOffers) : computeOnboardingSteps(org, camps)
   const activeStep = !step1Done ? 1 : !step2Done ? 2 : 3
+  const text = trainer ? { ...de.onboarding, ...de.onboardingTrainer } : de.onboarding
 
-  const wizardHref1 = `/pilot/${orgSlug}/einrichtung?schritt=1`
-  const wizardHref3 = `/pilot/${orgSlug}/einrichtung?schritt=3`
+  // Trainers: details, offers and publication live in settings and trainings, not in the camp wizard.
+  const wizardHref1 = trainer ? `/pilot/${orgSlug}/konfiguration` : `/pilot/${orgSlug}/einrichtung?schritt=1`
+  const wizardHref3 = trainer ? `/pilot/${orgSlug}/trainings/new` : `/pilot/${orgSlug}/einrichtung?schritt=3`
   const wizardHref4 = `/pilot/${orgSlug}/einrichtung?schritt=4`
 
   const reviewStatus = org.review_status ?? 'approved'
@@ -22,6 +27,7 @@ export default function OnboardingCard({ orgSlug, org, camps }: {
   const reviewNote = needsReview && org.review_note ? org.review_note : null
   const nextPublicationHref = !org.site_published
     ? `/pilot/${orgSlug}/konfiguration#publication`
+    : trainer ? `/pilot/${orgSlug}/trainings`
     : `/pilot/${orgSlug}/camps/${camps.find(camp => camp.status !== 'published')?.slug ?? camps[0]?.slug}/konfiguration`
 
   if (reviewStatus === 'submitted') {
@@ -35,19 +41,19 @@ export default function OnboardingCard({ orgSlug, org, camps }: {
 
   return (
     <div className="cp-card" style={{ borderColor: 'var(--cp-line)', background: 'var(--cp-surface)' }}>
-      <h3 className="cp-heading">{de.onboarding.cardTitle}</h3>
+      <h3 className="cp-heading">{text.cardTitle}</h3>
       <ol className="mt-5 flex flex-col gap-5">
-        <Step number={1} done={step1Done} active={activeStep === 1} title={de.onboarding.step1Title} body={de.onboarding.step1Body}>
+        <Step number={1} done={step1Done} active={activeStep === 1} title={text.step1Title} body={text.step1Body}>
           {activeStep === 1 && (
             <ButtonLink href={wizardHref1} variant="primary">
-              {de.onboarding.step1Action}
+              {text.step1Action}
             </ButtonLink>
           )}
         </Step>
-        <Step number={2} done={step2Done} active={activeStep === 2} title={de.onboarding.step2Title} body={de.onboarding.step2Body}>
+        <Step number={2} done={step2Done} active={activeStep === 2} title={text.step2Title} body={text.step2Body}>
           {activeStep === 2 && (
             <ButtonLink href={wizardHref3} variant="primary">
-              {de.onboarding.step2Action}
+              {text.step2Action}
             </ButtonLink>
           )}
         </Step>
@@ -55,18 +61,18 @@ export default function OnboardingCard({ orgSlug, org, camps }: {
           number={3}
           done={false}
           active={activeStep === 3}
-          title={needsReview ? de.onboarding.step3TitleSubmit : de.onboarding.step3Title}
-          body={needsReview ? de.onboarding.step3BodySubmit : de.onboarding.step3Body}
+          title={needsReview ? text.step3TitleSubmit : text.step3Title}
+          body={needsReview ? text.step3BodySubmit : text.step3Body}
         >
           {activeStep === 3 && reviewNote && (
             <p className="cp-body mb-3" style={{ color: 'var(--cp-ink-2)' }}>
-              <span style={{ color: 'var(--cp-error)', fontWeight: 600 }}>{de.onboarding.reviewRejectedPrefix}</span>
+              <span style={{ color: 'var(--cp-error)', fontWeight: 600 }}>{text.reviewRejectedPrefix}</span>
               {' '}{reviewNote}
             </p>
           )}
           {activeStep === 3 && (
             <ButtonLink href={needsReview ? wizardHref4 : nextPublicationHref} variant="primary">
-              {needsReview ? de.onboarding.step3ActionSubmit : de.onboarding.step3Action}
+              {needsReview ? text.step3ActionSubmit : text.step3Action}
             </ButtonLink>
           )}
         </Step>

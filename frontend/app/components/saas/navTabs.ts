@@ -27,26 +27,32 @@ export interface NavGroup {
 /** Seitenleiste des Verwaltungsbereichs (Launch-UX-Brief): Übersicht,
  * Angebote, Teilnehmer, Zahlungen, Aufgaben. Einstellungen/Hilfe stehen
  * unten in {@link adminNavFooter}. */
-export function adminNav(orgSlug: string, modules: readonly OrgModule[] = ALL_MODULES): NavGroup[] {
+export function adminNav(orgSlug: string, modules: readonly OrgModule[] = ALL_MODULES, trainer = false): NavGroup[] {
   const base = `/pilot/${orgSlug}`
   const on = (module: OrgModule) => modules.includes(module)
+  // Personal trainers (participants book themselves) sell trainings, not camps:
+  // no camp entry, and their participants are customers and athletes.
+  // Their bookings live with each training offer; the camp registration list and camp waitlist stay hidden.
+  const t = trainer ? { group: 'Kunden', players: 'Athleten' } : { group: 'Teilnehmer', players: 'Spieler' }
   const groups: NavGroup[] = [
     { items: [{ label: 'Übersicht', href: `${base}/dashboard`, icon: 'board' }] },
     {
       id: 'angebote',
       label: 'Angebote',
       items: [
-        { label: 'Camps', href: `${base}/camps`, icon: 'tent' },
+        ...(trainer ? [] : [{ label: 'Camps', href: `${base}/camps`, icon: 'tent' } as TabItem]),
         ...(on('trainings') ? [{ label: 'Trainings', href: `${base}/trainings`, icon: 'whistle' } as TabItem] : []),
       ],
     },
     {
       id: 'teilnehmer',
-      label: 'Teilnehmer',
+      label: t.group,
       items: [
-        { label: 'Anmeldungen', href: `${base}/anmeldungen`, icon: 'inbox' },
-        { label: de.command.waitlist, href: `${base}/warteliste`, icon: 'hourglass' },
-        ...(on('players') ? [{ label: 'Spieler', href: `${base}/spieler`, icon: 'jersey' } as TabItem] : []),
+        ...(trainer ? [] : [
+          { label: 'Anmeldungen', href: `${base}/anmeldungen`, icon: 'inbox' } as TabItem,
+          { label: de.command.waitlist, href: `${base}/warteliste`, icon: 'hourglass' } as TabItem,
+        ]),
+        ...(on('players') ? [{ label: t.players, href: `${base}/spieler`, icon: 'jersey' } as TabItem] : []),
         ...(on('members') ? [{ label: 'Mitglieder', href: `${base}/mitglieder`, icon: 'people' } as TabItem] : []),
       ],
     },
@@ -68,8 +74,8 @@ export function adminNavFooter(orgSlug: string): TabItem[] {
 }
 
 /** Alle Ziele der Seitenleiste in Reihenfolge (für Aktiv-Markierung und Tests). */
-export function adminNavItems(orgSlug: string, modules: readonly OrgModule[] = ALL_MODULES): TabItem[] {
-  return [...adminNav(orgSlug, modules).flatMap(group => group.items), ...adminNavFooter(orgSlug)]
+export function adminNavItems(orgSlug: string, modules: readonly OrgModule[] = ALL_MODULES, trainer = false): TabItem[] {
+  return [...adminNav(orgSlug, modules, trainer).flatMap(group => group.items), ...adminNavFooter(orgSlug)]
 }
 
 /** Camp-Ebene: kompakte Reiterzeile im Seitenkopf jeder Camp-Seite. */

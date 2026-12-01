@@ -100,3 +100,35 @@ it('blendet den Trainingsbereich aus, wenn das Trainings-Modul nicht freigeschal
   expect(html).not.toContain('/training/torwart')
   expect(html).toContain('Sommercamp')
 })
+
+it('zeigt je Trainingskarte Preis und Knopf im Fuß, ohne Termine „Ansehen“', async () => {
+  vi.mocked(fetchTrainingOffers).mockResolvedValue([offer, groupOffer])
+  const html = await render()
+  expect(html.match(/class="tr-foot"/g)).toHaveLength(2)
+  expect(html.match(/>Termin buchen</g)).toHaveLength(1)
+  expect(html.match(/class="tr-go">Ansehen</g)).toHaveLength(1)
+  expect(html.match(/>Termine folgen</g)).toHaveLength(1)
+  expect(html).toContain('class="tr-price">ab 30 €<')
+})
+
+it('setzt lange Preistexte kleiner und richtet das Raster nach der Anzahl', async () => {
+  vi.mocked(fetchTrainingOffers).mockResolvedValue([
+    { ...offer, from_price_nonmember_cents: 3500 }, groupOffer, { ...offer, slug: 'c' }, { ...offer, slug: 'd' },
+  ])
+  const html = await render()
+  expect(html).toContain('class="tr-price long">ab 30 € für Mitglieder')
+  expect(html).toMatch(/class="tr-list" data-cols="2"/)
+  expect(html).toMatch(/class="camps" data-cols="1"/)
+})
+
+it('zeigt ohne hinterlegte Vereinsdaten keinen Shop- und Videobereich', async () => {
+  vi.mocked(fetchTrainingOffers).mockResolvedValue([offer])
+  expect(await render()).not.toContain('id="s-extras"')
+})
+
+it('lässt die leere Camp-Ansicht ohne Spaltenvorgabe', async () => {
+  vi.mocked(fetchCamps).mockResolvedValue([])
+  const html = await render()
+  expect(html).toContain('Aktuell keine Camps')
+  expect(html).toContain('<div class="camps">')
+})

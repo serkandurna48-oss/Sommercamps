@@ -44,6 +44,12 @@ export interface ClubAssets {
     heading: string
     images: readonly { src: string; alt: string }[]
   }
+  /** Extra tiles below the trainings: external merch shop and a "coming soon" video area. */
+  extras?: {
+    /** Shown only with an absolute https link; `null` keeps the tile hidden until the shop link is known. */
+    merch?: { href: string | null; title: string; text: string; cta: string; imageSrc?: string; imageAlt?: string; imagePosition?: string }
+    video?: { title: string; text: string; imageSrc?: string; imageAlt?: string; imagePosition?: string }
+  }
   /** Trainer team shown below the founder/trainer block. */
   team?: {
     label: string
@@ -104,6 +110,26 @@ const JK_ASSETS: ClubAssets = {
       { src: '/jk/camps/03.jpg', alt: 'Spieler beim Torschuss, ein Trainer schaut zu' },
       { src: '/jk/camps/02.jpg', alt: 'Spieler jongliert den Ball im Camp' },
     ],
+  },
+  extras: {
+    // External shop at Grinta, link from Serkan (01.12.2026).
+    merch: {
+      href: 'https://app.grinta.eu/jkperformanceacademy/kid/official',
+      title: 'Trikots, Hoodies und mehr',
+      text: 'Die Kollektion der JK Performance Academy für Training und Alltag.',
+      cta: 'Zum Shop',
+      // Players in the academy kit, already shown in the page slideshow.
+      imageSrc: '/jk/slideshow/01.jpg',
+      imageAlt: 'Spieler der JK Performance Academy im Trikot der Akademie',
+      imagePosition: 'center 30%',
+    },
+    video: {
+      title: 'Videobereich',
+      text: 'Trainingsvideos und Analysen für unsere Spielerinnen und Spieler.',
+      imageSrc: '/jk/about/04.jpg',
+      imageAlt: 'Spieler bei einer Ballübung im Training',
+      imagePosition: 'center 40%',
+    },
   },
   team: {
     label: 'Trainerteam',

@@ -11,12 +11,15 @@ export default function TransferDetails({
   iban,
   amountText,
   paymentReference,
+  participantMode = 'guardian',
 }: {
   payTo: string
   iban: string
   /** null: kein Betrag bekannt, Zeile entfällt. */
   amountText: string | null
   paymentReference: string
+  /** self: Teilnehmende buchen selbst, kein „Kind“ im Text. */
+  participantMode?: 'guardian' | 'self'
 }) {
   const [copiedField, setCopiedField] = useState<'ref' | 'iban' | 'betrag' | null>(null)
 
@@ -93,7 +96,9 @@ export default function TransferDetails({
           </button>
         </div>
         <p className="done-ref-note" style={{ marginTop: 8 }}>
-          Bitte den Verwendungszweck mit angeben — damit ordnet {payTo} die Zahlung Ihrem Kind zu.
+          {participantMode === 'self'
+            ? `Bitte den Verwendungszweck mit angeben — damit ordnet ${payTo} die Zahlung Ihrer Buchung zu.`
+            : <>Bitte den Verwendungszweck mit angeben — damit ordnet {payTo} die Zahlung Ihrem Kind zu.</>}
         </p>
       </div>
     </div>

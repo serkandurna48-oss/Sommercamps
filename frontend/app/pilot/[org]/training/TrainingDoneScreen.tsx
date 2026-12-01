@@ -6,6 +6,7 @@ import type { OrganizationPublic, RegistrationCreated, TrainingOfferPublic, Trai
 import { bookingPriceText, formatSessionDateTime } from '../../../lib/trainingFormat'
 import { redirectToTrainingCheckout } from '../../../lib/trainingCheckout'
 import TransferDetails from '../TransferDetails'
+import { participantModeOf } from '../../../lib/participantMode'
 
 /**
  * Bestätigung einer Trainingsbuchung. Der Preis kommt ausschließlich aus
@@ -51,6 +52,7 @@ export default function TrainingDoneScreen({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [canPayOnline])
   const payTo = org.legal_name ?? org.name
+  const mode = participantModeOf(org)
   const when = formatSessionDateTime(session.local_date, session.local_time)
   const price = bookingPriceText(result)
   const bandTextColor = org.theme === 'tradition' ? 'var(--brand-on)' : 'var(--on-band)'
@@ -67,7 +69,7 @@ export default function TrainingDoneScreen({
           Buchung eingegangen
         </h1>
         <p className="done-sub" style={{ color: org.theme === 'tradition' ? bandTextColor : 'var(--on-band-2)' }}>
-          {childName} ist gebucht – {offer.title} am {when}.
+          {mode === 'self' ? <>Sie sind gebucht – {offer.title} am {when}.</> : <>{childName} ist gebucht – {offer.title} am {when}.</>}
         </p>
         <p className="done-sub done-email" style={{ color: bandTextColor }}>
           Wir haben eine Bestätigung an {parentEmail} geschickt.
@@ -83,7 +85,7 @@ export default function TrainingDoneScreen({
         <div className="done-summary">
           <p className="done-summary-title">Buchungsdetails</p>
           <dl className="done-summary-rows">
-            <div className="done-summary-row"><dt>Kind</dt><dd>{childName}</dd></div>
+            <div className="done-summary-row"><dt>{mode === 'self' ? 'Name' : 'Kind'}</dt><dd>{childName}</dd></div>
             <div className="done-summary-row"><dt>Training</dt><dd>{offer.title}</dd></div>
             <div className="done-summary-row"><dt>Termin</dt><dd>{when}</dd></div>
             {offer.location && <div className="done-summary-row"><dt>Ort</dt><dd>{offer.location}</dd></div>}
@@ -91,7 +93,7 @@ export default function TrainingDoneScreen({
           </dl>
 
           {paymentMethod === 'ueberweisung' && org.iban && (
-            <TransferDetails payTo={payTo} iban={org.iban} amountText={price} paymentReference={result.payment_reference} />
+            <TransferDetails payTo={payTo} iban={org.iban} amountText={price} paymentReference={result.payment_reference} participantMode={mode} />
           )}
           {paymentMethod === 'ueberweisung' && !org.iban && (
             <div className="note quiet">

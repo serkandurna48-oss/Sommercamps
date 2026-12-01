@@ -47,6 +47,7 @@ TRAINING_PAYMENT_METHODS = ("ueberweisung", "bar", "online")
 _TRAINING_PAST_MSG = "Dieser Trainingstermin liegt in der Vergangenheit und kann nicht mehr gebucht werden."
 _TRAINING_FULL_MSG = "Dieser Trainingstermin ist leider bereits belegt."
 _DUPLICATE_MSG = "Für dieses Kind liegt für dieses Camp bereits eine Anmeldung vor."
+_DUPLICATE_MSG_SELF = "Für diese Person liegt für dieses Camp bereits eine Anmeldung vor."
 BILLING_ADDRESS_REQUIRED_MSG = "Bitte geben Sie Ihre Rechnungsanschrift an."
 
 
@@ -201,11 +202,12 @@ def create_registration(
             tenant.slug,
             camp_slug,
         )
+        duplicate_msg = _DUPLICATE_MSG_SELF if tenant.participant_mode == "self" else _DUPLICATE_MSG
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,
             detail=(
-                _training_conflict("registration_duplicate", _DUPLICATE_MSG)
-                if is_training else _DUPLICATE_MSG
+                _training_conflict("registration_duplicate", duplicate_msg)
+                if is_training else duplicate_msg
             ),
         ) from exc
     except CampNotAvailableError as exc:

@@ -655,3 +655,21 @@ def test_self_mode_does_not_accept_participant_mode_from_client(monkeypatch):
     with TestClient(app) as client:
         assert _post(client, _valid_payload(participant_mode="self")).status_code == 422
     assert seen == []
+
+
+@pytest.mark.parametrize("mode,expected", [
+    ("guardian", "Für dieses Kind liegt für dieses Camp bereits eine Anmeldung vor."),
+    ("self", "Für diese Person liegt für dieses Camp bereits eine Anmeldung vor."),
+])
+def test_duplicate_message_follows_participant_mode(monkeypatch, mode, expected):
+    from app.repositories.registrations import DuplicateRegistrationError
+
+    _patch_org_mode(monkeypatch, mode)
+    monkeypatch.setattr(registrations_repo, "get_registration_target", lambda tenant, slug: _target())
+
+    def dup(tenant, camp, data):
+        raise DuplicateRegistrationError("summer-1")
+    monkeypatch.setattr(registrations_repo, "create_registration", dup)
+    with TestClient(app) as client:
+        r = _post(client, _valid_payload())
+    assert r.status_code == 409 and r.json()["detail"] == expected

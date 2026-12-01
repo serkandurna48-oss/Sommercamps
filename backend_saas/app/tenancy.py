@@ -88,6 +88,9 @@ class TenantContext:
     # organizations.modules; camps is always on. Default (camps only) keeps
     # directly constructed contexts in tests on the safe, camps-only side.
     modules: frozenset[str] = field(default_factory=lambda: frozenset({"camps"}))
+    # L1 Selbstbucher: 'guardian' (default) or 'self'. Anything unexpected is
+    # treated as 'guardian' (fail safe: the parent fields stay).
+    participant_mode: str = "guardian"
 
 
 def resolve_tenant(slug: str) -> TenantContext:
@@ -131,4 +134,5 @@ def resolve_tenant(slug: str) -> TenantContext:
         name=org["name"],
         plan_status=org["plan_status"],
         modules=frozenset({"camps", *(org.get("modules") or ())}),
+        participant_mode="self" if org.get("participant_mode") == "self" else "guardian",
     )

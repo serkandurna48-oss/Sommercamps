@@ -19,7 +19,7 @@ from pydantic import BaseModel, ConfigDict, EmailStr, Field, field_validator, mo
 
 from .name_validation import validate_name_text, validate_people_list
 
-from app.schemas import RegistrationCreated, RegistrationQuestion
+from app.schemas import ParticipantMode, RegistrationCreated, RegistrationQuestion
 
 # Mirrors chk_organizations_slug_format / chk_camps_slug_format in
 # supabase/migrations/20260917133748_create_saas_schema_v1.sql — validated
@@ -110,6 +110,9 @@ class OrganizationCreate(BaseModel):
     site_published: bool = False
     # KV1: Verein-konfigurierbare Zusatzfragen bei der Anmeldung (max. 5).
     registration_questions: list[RegistrationQuestion] = Field(default_factory=list)
+    # L1 Selbstbucher: 'guardian' = Eltern buchen für ihr Kind (Default),
+    # 'self' = Teilnehmende buchen selbst (Erwachsene).
+    participant_mode: ParticipantMode = "guardian"
 
     @field_validator("slug")
     @classmethod
@@ -185,6 +188,15 @@ class OrganizationUpdate(BaseModel):
     # KV1: Verein-konfigurierbare Zusatzfragen bei der Anmeldung (max. 5).
     # None = nicht mitgeschickt (Feld bleibt unverändert, dank exclude_unset).
     registration_questions: Optional[list[RegistrationQuestion]] = None
+    # L1 Selbstbucher. Explizites null ist ungültig (Spalte NOT NULL), siehe Validator.
+    participant_mode: Optional[ParticipantMode] = None
+
+    @field_validator("participant_mode", mode="before")
+    @classmethod
+    def _participant_mode_not_null(cls, value):
+        if value is None:
+            raise ValueError("participant_mode must be 'guardian' or 'self'")
+        return value
 
     @field_validator("primary_color")
     @classmethod
@@ -437,6 +449,8 @@ class OrganizationOrgAdminOut(BaseModel):
     site_published: bool = False
     # KV1: Zusatzfragen, lesbar für org_admin (Anmeldeformular-Konfiguration).
     registration_questions: list[RegistrationQuestion] = Field(default_factory=list)
+    # L1 Selbstbucher: wer bucht (über OrganizationUpdate vom org_admin setzbar).
+    participant_mode: ParticipantMode = "guardian"
     # S1 Prüfstatus-Felder — nur lesend für org_admin; review_status ist
     # nicht über OrganizationUpdate setzbar (extra="forbid" verhindert das).
     review_status: str = "approved"

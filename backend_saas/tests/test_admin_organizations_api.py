@@ -512,3 +512,76 @@ def test_patch_organization_rejects_protocol_relative_logo_url():
         )
 
     assert response.status_code == 422
+
+
+# ---------- L1 Selbstbucher: participant_mode ----------
+
+def test_create_organization_participant_mode_defaults_to_guardian(monkeypatch):
+    captured = {}
+
+    def _create(data):
+        captured["participant_mode"] = data.participant_mode
+        return _org_row(data.slug, participant_mode=data.participant_mode)
+
+    monkeypatch.setattr(organizations, "create_organization", _create)
+    with TestClient(app) as client:
+        response = client.post("/admin/organizations", json=VALID_PAYLOAD, headers=_auth_headers())
+    assert response.status_code == 201
+    assert captured["participant_mode"] == "guardian"
+    assert response.json()["participant_mode"] == "guardian"
+
+
+@pytest.mark.parametrize("mode", ["guardian", "self"])
+def test_patch_organization_sets_participant_mode(monkeypatch, mode):
+    captured = {}
+
+    def _update(slug, data):
+        captured["fields"] = data.model_dump(exclude_unset=True)
+        return _org_row(slug, participant_mode=data.participant_mode)
+
+    monkeypatch.setattr(organizations, "update_organization", _update)
+    with TestClient(app) as client:
+        response = client.patch("/admin/organizations/demo-fc", json={"participant_mode": mode},
+                                headers=_auth_headers())
+    assert response.status_code == 200
+    assert captured["fields"] == {"participant_mode": mode}
+    assert response.json()["participant_mode"] == mode
+
+
+def test_org_admin_can_patch_participant_mode(monkeypatch):
+    row = _org_row("demo-fc")
+    monkeypatch.setattr(organizations, "get_organization_by_slug", lambda slug: row)
+    monkeypatch.setattr(organizations, "update_organization",
+                        lambda slug, data: {**row, "participant_mode": data.participant_mode})
+    headers = org_admin_headers(organization_id=str(row["id"]))
+    with TestClient(app) as client:
+        response = client.patch("/admin/organizations/demo-fc", json={"participant_mode": "self"}, headers=headers)
+    assert response.status_code == 200
+    assert response.json()["participant_mode"] == "self"
+
+
+@pytest.mark.parametrize("bad", ["parent", "SELF", "", None, 1])
+def test_patch_organization_unknown_participant_mode_returns_422(monkeypatch, bad):
+    called = []
+    monkeypatch.setattr(organizations, "update_organization", lambda slug, data: called.append(1))
+    with TestClient(app) as client:
+        response = client.patch("/admin/organizations/demo-fc", json={"participant_mode": bad},
+                                headers=_auth_headers())
+    assert response.status_code == 422
+    assert called == []
+
+
+def test_create_organization_unknown_participant_mode_returns_422(monkeypatch):
+    monkeypatch.setattr(organizations, "create_organization", lambda data: _org_row(data.slug))
+    with TestClient(app) as client:
+        response = client.post("/admin/organizations", json={**VALID_PAYLOAD, "participant_mode": "kids"},
+                               headers=_auth_headers())
+    assert response.status_code == 422
+
+
+def test_admin_get_organization_returns_participant_mode(monkeypatch):
+    monkeypatch.setattr(organizations, "get_organization_by_slug",
+                        lambda slug: _org_row(slug, participant_mode="self"))
+    with TestClient(app) as client:
+        response = client.get("/admin/organizations/demo-fc", headers=_auth_headers())
+    assert response.json()["participant_mode"] == "self"

@@ -126,6 +126,8 @@ def test_get_organization_response_includes_only_declared_public_fields(monkeypa
         "registration_questions",
         # Enabled modules (club page hides the training section when off)
         "modules",
+        # L1 Selbstbucher: who books (form needs it without admin login)
+        "participant_mode",
     }
 
 
@@ -196,3 +198,18 @@ def test_get_organization_terms_text_null_by_default(monkeypatch):
     with TestClient(app) as client:
         response = client.get("/api/v1/organizations/demo-fc")
     assert response.json()["terms_text"] is None
+
+
+def test_get_organization_participant_mode_defaults_to_guardian(monkeypatch):
+    monkeypatch.setattr(organizations, "get_organization_by_slug", lambda slug: _org_row(slug, "active"))
+    with TestClient(app) as client:
+        response = client.get("/api/v1/organizations/demo-fc")
+    assert response.json()["participant_mode"] == "guardian"
+
+
+def test_get_organization_returns_self_participant_mode(monkeypatch):
+    monkeypatch.setattr(organizations, "get_organization_by_slug",
+                        lambda slug: _org_row(slug, "active", participant_mode="self"))
+    with TestClient(app) as client:
+        response = client.get("/api/v1/organizations/demo-fc")
+    assert response.json()["participant_mode"] == "self"

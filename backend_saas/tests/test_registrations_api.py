@@ -584,3 +584,74 @@ def test_registration_201_even_with_slow_mail_provider(monkeypatch):
 
     assert response.status_code == 201
     assert mail_called  # Mail wurde nach der Antwort als BackgroundTask versucht
+
+
+# --------------------------------------------------------------------------
+# L1 Selbstbucher: participant_mode
+# --------------------------------------------------------------------------
+
+
+def _patch_org_mode(monkeypatch, mode):
+    def row(slug):
+        r = _org_row(slug)
+        r["participant_mode"] = mode
+        r["modules"] = ["camps", "trainings"]
+        return r
+    monkeypatch.setattr(organizations, "get_organization_by_slug", row)
+
+
+def _capture(monkeypatch, *, training=False):
+    seen, mails = [], []
+
+    def create(tenant, camp, data):
+        seen.append(data)
+        return _fake_created_row()
+    monkeypatch.setattr(registrations_repo, "create_training_registration" if training else "create_registration", create)
+    monkeypatch.setattr("app.routers.registrations.send_registration_notification", lambda **kw: mails.append(kw))
+    return seen, mails
+
+
+def test_self_mode_overwrites_parent_names_with_participant_names(monkeypatch):
+    _patch_org_mode(monkeypatch, "self")
+    monkeypatch.setattr(registrations_repo, "get_registration_target", lambda tenant, slug: _target())
+    seen, mails = _capture(monkeypatch)
+    payload = _valid_payload(parent_first_name="Fremd", parent_last_name="Person",
+                             child_first_name="Erwin", child_last_name="Erwachsen")
+    with TestClient(app) as client:
+        assert _post(client, payload).status_code == 201
+    (data,) = seen
+    assert (data.parent_first_name, data.parent_last_name) == ("Erwin", "Erwachsen")
+    assert (data.child_first_name, data.child_last_name) == ("Erwin", "Erwachsen")
+    assert data.parent_email == "max@example.com"  # contact data stays as sent
+    assert (mails[0]["parent_first_name"], mails[0]["parent_last_name"]) == ("Erwin", "Erwachsen")
+
+
+def test_guardian_mode_keeps_parent_names(monkeypatch):
+    _patch_org_mode(monkeypatch, "guardian")
+    monkeypatch.setattr(registrations_repo, "get_registration_target", lambda tenant, slug: _target())
+    seen, _ = _capture(monkeypatch)
+    with TestClient(app) as client:
+        assert _post(client, _valid_payload()).status_code == 201
+    assert (seen[0].parent_first_name, seen[0].parent_last_name) == ("Max", "Mustermann")
+
+
+def test_self_mode_applies_to_training_bookings_too(monkeypatch):
+    _patch_org_mode(monkeypatch, "self")
+    session = _target(offer_id=uuid4(), starts_at=datetime.now(timezone.utc) + timedelta(days=3))
+    monkeypatch.setattr(registrations_repo, "get_registration_target", lambda tenant, slug: session)
+    seen, _ = _capture(monkeypatch, training=True)
+    payload = _valid_payload(payment_method="bar", child_first_name="Erwin", child_last_name="Erwachsen")
+    with TestClient(app) as client:
+        r = _post(client, payload)
+    assert r.status_code == 201, r.text
+    assert (seen[0].parent_first_name, seen[0].parent_last_name) == ("Erwin", "Erwachsen")
+
+
+def test_self_mode_does_not_accept_participant_mode_from_client(monkeypatch):
+    """The mode comes from the organization only; a client field is a 422 (extra=forbid)."""
+    _patch_org_mode(monkeypatch, "guardian")
+    monkeypatch.setattr(registrations_repo, "get_registration_target", lambda tenant, slug: _target())
+    seen, _ = _capture(monkeypatch)
+    with TestClient(app) as client:
+        assert _post(client, _valid_payload(participant_mode="self")).status_code == 422
+    assert seen == []

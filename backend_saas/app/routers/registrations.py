@@ -115,6 +115,15 @@ def create_registration(
                 detail="Online-Zahlung ist für diesen Verein derzeit nicht verfügbar.",
             )
 
+    if tenant.participant_mode == "self":
+        # Selbstbucher: participant and booking person are the same adult, so the
+        # parent name columns get the participant's name (server-side, whatever
+        # the client sent). Contact data (email, phone, address) stays as sent.
+        data = data.model_copy(update={
+            "parent_first_name": data.child_first_name,
+            "parent_last_name": data.child_last_name,
+        })
+
     try:
         registrations_repo.validate_registration_window(camp)
         registrations_repo.validate_child_age(camp, data.child_birth_date)

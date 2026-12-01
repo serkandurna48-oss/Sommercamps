@@ -11,6 +11,7 @@ require_platform_owner or require_org_access dependency.
 from __future__ import annotations
 
 import re
+import unicodedata
 from datetime import date, datetime
 from typing import Literal, Optional
 from uuid import UUID
@@ -66,6 +67,9 @@ def _check_website_url(value):
     value = value.strip()
     if not value:
         return None
+    # Control characters (NUL, U+2028 …) would pass \S but break the DB write or the link.
+    if any(ch.isspace() or unicodedata.category(ch).startswith("C") for ch in value):
+        raise ValueError("website_url must be a full https:// address without spaces (max 500 characters)")
     if len(value) > MAX_WEBSITE_URL_LENGTH or not _WEBSITE_URL_RE.fullmatch(value):
         raise ValueError("website_url must be a full https:// address without spaces (max 500 characters)")
     return value

@@ -664,6 +664,8 @@ def test_patch_organization_empty_website_url_clears_it(monkeypatch, empty):
     "https://",
     "https://coach example.com",
     "https://coach.example.com/\nx",
+    "https://coach.example.com/\x00",
+    "https://coach.example.com/\u2028x",
     "https://example.com/" + "a" * 481,
     1,
 ])

@@ -1,6 +1,6 @@
 ﻿import { describe, expect, it, vi } from 'vitest'
 
-vi.mock('next/font/google', () => ({ Oswald: () => ({ variable: '' }), Work_Sans: () => ({ variable: '' }) }))
+vi.mock('next/font/local', () => ({ default: () => ({ variable: '', className: '' }) }))
 vi.mock('./components/saas/StagingBanner', () => ({ default: () => null }))
 
 import { metadata as adminMetadata } from './admin/layout'

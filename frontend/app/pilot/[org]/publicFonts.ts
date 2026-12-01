@@ -1,49 +1,48 @@
 /**
  * Schriften für den öffentlichen Eltern-Flow — Ticket §4.
  *
- * next/font/google statt next/font/local: Next.js lädt und hostet die Dateien selbst zur
- * Buildzeit (kein Request des Eltern-Browsers an fonts.gstatic.com, keine IP-Weitergabe an
- * Google zur Laufzeit) — dasselbe Ziel, das next/font/local verfolgen würde, ohne Font-Dateien
- * manuell ins Repo ziehen zu müssen. Gleiches Muster wie components/saas/fonts.ts für das
- * Dashboard.
+ * next/font/local mit Dateien im Repo (app/fonts, SIL OFL): next/font/google ließ am
+ * 01.12.2026 mehrere Vercel-Builds scheitern, weil der Download bei Google abbrach. Dieselben
+ * Variable Fonts mit denselben Achsen; weiterhin kein Request des Eltern-Browsers an Google.
  *
  * "Nur laden, was das aktive Theme braucht": jedes Theme bekommt sein eigenes next/font-Objekt;
  * (org-admin: server-rendertes) publicTheme wendet serverseitig nur die className/Variable des
  * tatsächlichen org.theme an — die anderen beiden werden für diese Anfrage nie referenziert.
  */
-import { Archivo, Fraunces, Space_Grotesk } from 'next/font/google'
+import localFont from 'next/font/local'
 
-// tradition: Anzeigeschrift Fraunces (opsz, wght 400–700), Bedienschrift Archivo (wdth 75–125, wght 400–800)
-export const fraunces = Fraunces({
+// tradition: Anzeigeschrift Fraunces (opsz, wght), Bedienschrift Archivo (wdth, wght)
+export const fraunces = localFont({
+  src: '../../fonts/fraunces-variable.woff2',
   variable: '--font-cp-public-display',
-  subsets: ['latin'],
-  axes: ['opsz'],
-  weight: 'variable',
+  weight: '100 900',
   display: 'swap',
 })
 
-export const archivoTradition = Archivo({
+export const archivoTradition = localFont({
+  src: '../../fonts/archivo-variable.woff2',
+  // Width axis (wdth 62–125) for font-stretch in the CSS.
+  declarations: [{ prop: 'font-stretch', value: '62% 125%' }],
   variable: '--font-cp-public-ui',
-  subsets: ['latin'],
-  axes: ['wdth'],
-  weight: 'variable',
+  weight: '100 900',
   display: 'swap',
 })
 
 // akademie: eine variable Familie (Archivo) trägt Anzeige- und Bedienschrift.
-export const archivoAkademie = Archivo({
+export const archivoAkademie = localFont({
+  src: '../../fonts/archivo-variable.woff2',
+  // Width axis (wdth 62–125) for font-stretch in the CSS.
+  declarations: [{ prop: 'font-stretch', value: '62% 125%' }],
   variable: '--font-cp-public-akademie',
-  subsets: ['latin'],
-  axes: ['wdth'],
-  weight: 'variable',
+  weight: '100 900',
   display: 'swap',
 })
 
 // kompakt: eine Familie (Space Grotesk) für Anzeige und Bedienung.
-export const spaceGrotesk = Space_Grotesk({
+export const spaceGrotesk = localFont({
+  src: '../../fonts/space-grotesk-variable.woff2',
   variable: '--font-cp-public-kompakt',
-  subsets: ['latin'],
-  weight: ['300', '400', '500', '600', '700'],
+  weight: '300 700',
   display: 'swap',
 })
 

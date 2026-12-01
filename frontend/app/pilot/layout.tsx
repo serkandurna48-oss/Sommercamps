@@ -1,4 +1,4 @@
-import { Oswald, Work_Sans } from 'next/font/google'
+import localFont from 'next/font/local'
 import StagingBanner from '../components/saas/StagingBanner'
 import type { Metadata } from 'next'
 
@@ -8,16 +8,18 @@ export const metadata: Metadata = { robots: { index: false } }
 // (app/layout.tsx). Oswald (condensed, scoreboard/kit-numbering register)
 // carries camp titles, dates and the org identity; Work Sans carries body
 // copy and form fields. Two families, clearly distinct roles.
-const oswald = Oswald({
+// Fonts ship with the repo (app/fonts, SIL OFL): next/font/google failed builds on Vercel
+// when the Google download broke (01.12.2026). Same files, same axes, no request to Google.
+const oswald = localFont({
+  src: '../fonts/oswald-variable.woff2',
   variable: '--font-pilot-display',
-  subsets: ['latin'],
-  weight: ['500', '600', '700'],
+  weight: '200 700',
 })
 
-const workSans = Work_Sans({
+const workSans = localFont({
+  src: '../fonts/work-sans-variable.woff2',
   variable: '--font-pilot-body',
-  subsets: ['latin'],
-  weight: ['400', '500', '600'],
+  weight: '100 900',
 })
 
 export default function PilotLayout({ children }: { children: React.ReactNode }) {

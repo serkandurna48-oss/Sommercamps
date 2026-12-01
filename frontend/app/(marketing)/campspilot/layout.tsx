@@ -1,16 +1,20 @@
 import type { Metadata } from 'next'
-import { Archivo } from 'next/font/google'
+import localFont from 'next/font/local'
 import './marketing.css'
 import './landing.css'
 
 // Scoped to /campspilot only — the KSV/JK site keeps its Geist fonts and
 // Tailwind utilities (app/layout.tsx). This nested layout adds Archivo and
 // the marketing tokens without touching anything outside this route group.
-const archivo = Archivo({
-  subsets: ['latin'],
-  axes: ['wdth'],
+// Fonts ship with the repo (app/fonts, SIL OFL): next/font/google failed builds on Vercel
+// when the Google download broke (01.12.2026). Same files, same axes, no request to Google.
+const archivo = localFont({
+  src: '../../fonts/archivo-variable.woff2',
+  // Width axis (wdth 62–125) for font-stretch in the CSS.
+  declarations: [{ prop: 'font-stretch', value: '62% 125%' }],
+  weight: '100 900',
   display: 'swap',
-  adjustFontFallback: true,
+  adjustFontFallback: 'Arial',
   variable: '--font-archivo',
 })
 

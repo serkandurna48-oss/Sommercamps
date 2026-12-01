@@ -3,11 +3,15 @@
 // to the new org-admin screens only (via the className this exports, applied
 // in (org-admin)/layout.tsx) — never touches the parent-facing /pilot/[org]
 // flow, which keeps its own Oswald/Work Sans pairing (see pilot/layout.tsx).
-import { Archivo } from 'next/font/google'
+import localFont from 'next/font/local'
 
-export const archivo = Archivo({
+// Fonts ship with the repo (app/fonts, SIL OFL): next/font/google failed builds on Vercel
+// when the Google download broke (01.12.2026). Same files, same axes, no request to Google.
+export const archivo = localFont({
+  src: '../../fonts/archivo-variable.woff2',
+  // Width axis (wdth 62–125) for font-stretch in the CSS.
+  declarations: [{ prop: 'font-stretch', value: '62% 125%' }],
   variable: '--font-cp',
-  subsets: ['latin'],
-  axes: ['wdth'],
+  weight: '100 900',
   display: 'swap',
 })

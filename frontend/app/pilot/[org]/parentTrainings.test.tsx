@@ -125,3 +125,10 @@ it('zeigt ohne hinterlegte Vereinsdaten keinen Shop- und Videobereich', async ()
   vi.mocked(fetchTrainingOffers).mockResolvedValue([offer])
   expect(await render()).not.toContain('id="s-extras"')
 })
+
+it('lässt die leere Camp-Ansicht ohne Spaltenvorgabe', async () => {
+  vi.mocked(fetchCamps).mockResolvedValue([])
+  const html = await render()
+  expect(html).toContain('Aktuell keine Camps')
+  expect(html).toContain('<div class="camps">')
+})

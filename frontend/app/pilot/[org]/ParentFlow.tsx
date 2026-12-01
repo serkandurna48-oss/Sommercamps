@@ -633,7 +633,7 @@ export default function ParentFlow({
             onFilterChange={handleFilterChange}
           />
         )}
-        <div className="camps" data-cols={balancedCols(filteredCamps.length)}>
+        <div className="camps" data-cols={filteredCamps.length > 0 ? balancedCols(filteredCamps.length) : undefined}>
           {camps.length === 0 ? (
             <div className="no-future-camps">
               <PublicState inline org={org} title="Aktuell keine Camps"

@@ -4289,9 +4289,10 @@
   .cp-public #s-trainings .tr-list[data-cols='1'] { grid-template-columns: minmax(0, 560px); }
 }
 @media (min-width: 1100px) {
-  .cp-public #s-trainings .tr-list { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .cp-public #s-trainings .tr-list[data-cols='2'] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .cp-public #s-trainings .tr-list[data-cols='1'] { grid-template-columns: minmax(0, 560px); }
+  /* Drei Spalten nur im Akademie-Theme; die anderen Themes bleiben wie bisher zweispaltig. */
+  .cp-public[data-theme='akademie'] #s-trainings .tr-list { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .cp-public[data-theme='akademie'] #s-trainings .tr-list[data-cols='2'] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .cp-public[data-theme='akademie'] #s-trainings .tr-list[data-cols='1'] { grid-template-columns: minmax(0, 560px); }
 }
 .cp-public #s-trainings .tr-card {
   flex-direction: column;
@@ -4309,7 +4310,7 @@
   transition: transform .25s ease, border-color .25s ease, box-shadow .25s ease;
 }
 .cp-public[data-theme='akademie'] #s-trainings .tr-card,
-.cp-public[data-theme='akademie'] .extra-tile {
+.cp-public[data-theme='akademie'] .extras-grid .extra-tile {
   background: linear-gradient(160deg, rgba(255,255,255,.08), rgba(255,255,255,.03));
   -webkit-backdrop-filter: blur(12px);
   backdrop-filter: blur(12px);
@@ -4361,6 +4362,9 @@
   transition: transform .25s ease;
 }
 .cp-public a.tr-card:hover .tr-go { transform: scale(1.03); }
+/* Akademie: gleiche Knopffarbe wie die Camp-Karten (.c-go). */
+.cp-public[data-theme='akademie'] .tr-go,
+.cp-public[data-theme='akademie'] .extra-cta { background: var(--brand); }
 .cp-public .tr-soon {
   padding: 4px 8px;
   border-radius: 9999px;
@@ -4380,9 +4384,10 @@
 }
 /* Camp-Karten der Akademie: gleicher Schein beim Überfahren wie Trainings und Kacheln. */
 .cp-public[data-theme='akademie'] .camps .camp { transition: transform .25s ease, border-color .25s ease, box-shadow .25s ease; }
-.cp-public[data-theme='akademie'] .camps .camp:not(.past):hover {
+.cp-public[data-theme='akademie'] .camps .camp:not(.past):hover,
+.cp-public[data-theme='akademie'] .camps .camp:not(.past):focus-visible {
   border-color: var(--brand-strong, var(--brand));
-  box-shadow: 0 20px 44px -24px var(--brand-strong, var(--brand));
+  box-shadow: inset 0 1px 1px rgba(255,255,255,.18), 0 20px 44px -24px var(--brand-strong, var(--brand));
 }
 
 /* Kacheln „Shop und Videos“: Bildfläche oben, Text, Knopf über die volle Breite. */
@@ -4473,7 +4478,7 @@
 @media (prefers-reduced-motion: reduce) {
   .cp-public #s-trainings .tr-card,
   .cp-public .tr-go,
-  .cp-public .extra-tile,
+  .cp-public .extras-grid .extra-tile,
   .cp-public .extra-cta,
   .cp-public[data-theme='akademie'] .camps .camp { transition: none; }
   .cp-public #s-trainings a.tr-card:hover,

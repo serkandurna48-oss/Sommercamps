@@ -18,7 +18,6 @@ it('zeigt den Videobereich als „Bald verfügbar“ ohne Link', () => {
   expect(out).toContain('id="s-extras"')
   expect(out).toContain('Mehr von Testverein')
   expect(out).toContain('Bald verfügbar')
-  expect(out).toContain('aria-disabled="true"')
   expect(out).not.toContain('<a ')
   expect(out).toContain('data-cols="1"')
 })

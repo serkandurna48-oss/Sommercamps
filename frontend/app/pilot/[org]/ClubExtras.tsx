@@ -31,7 +31,7 @@ export default function ClubExtras({ orgName, extras }: { orgName: string; extra
         </div>
       </div>
       <ul className="extras-grid" data-cols={merch && video ? 2 : 1}>
-        {merch && merchHref && (
+        {merch && merchHref !== null && (
           <li>
             <a className="extra-tile extra-merch" href={merchHref} target="_blank" rel="noopener noreferrer">
               <span className="extra-media" aria-hidden={merch.imageSrc ? undefined : true}>
@@ -50,7 +50,7 @@ export default function ClubExtras({ orgName, extras }: { orgName: string; extra
         )}
         {video && (
           <li>
-            <div className="extra-tile extra-video" aria-disabled="true">
+            <div className="extra-tile extra-video">
               <span className="extra-media" aria-hidden="true">
                 <span className="extra-play" />
               </span>

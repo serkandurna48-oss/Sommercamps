@@ -553,6 +553,15 @@ export const publicUI = {
       { num: '3', title: 'Bestätigung', body: 'Sie erhalten Ihre Anmeldebestätigung mit allen Infos zum Camp.' },
     ],
   },
+  /** Ablauf für Anbieter, die nur Trainings anbieten (keine Camps). */
+  howItWorksTraining: {
+    heading: 'So einfach geht\'s',
+    steps: [
+      { num: '1', title: 'Angebot wählen', body: 'Wählen Sie unten ein Angebot und einen freien Termin.' },
+      { num: '2', title: 'Buchen', body: 'Füllen Sie das Formular in wenigen Minuten aus – kein Konto nötig.' },
+      { num: '3', title: 'Bestätigung', body: 'Sie erhalten Ihre Buchungsbestätigung mit Termin und Ort per E-Mail.' },
+    ],
+  },
   faq: [
     { q: 'Wie läuft die Bezahlung ab?', a: 'Die Bestätigung zeigt Ihnen, ob ein Platz reserviert ist oder Ihr Kind auf der Warteliste steht. Bei einem reservierten Platz überweisen Sie mit dem angegebenen Verwendungszweck. Falls keine Bankdaten hinterlegt sind, meldet sich das Camp-Team zur Zahlung. Auf der Warteliste entstehen noch keine Kosten.' },
     { q: 'Was passiert, wenn ein Camp ausgebucht ist?', a: 'Sie können sich auf die Warteliste setzen. Sobald ein Platz frei wird, rückt das nächste Kind automatisch nach. Erhält Ihr Kind einen Platz, bekommen Sie automatisch eine E-Mail mit der Bestätigung.' },
@@ -564,7 +573,7 @@ export const publicUI = {
   /** FAQ für Selbstbucher (participant_mode = self): Teilnehmende buchen für sich selbst, ohne Abholung. */
   faqSelf: [
     { q: 'Wie läuft die Bezahlung ab?', a: 'Die Bestätigung zeigt Ihnen, ob ein Platz reserviert ist oder Sie auf der Warteliste stehen. Bei einem reservierten Platz überweisen Sie mit dem angegebenen Verwendungszweck. Falls keine Bankdaten hinterlegt sind, meldet sich das Team zur Zahlung. Auf der Warteliste entstehen noch keine Kosten.' },
-    { q: 'Was passiert, wenn ein Camp ausgebucht ist?', a: 'Sie können sich auf die Warteliste setzen. Sobald ein Platz frei wird, rückt die nächste Person automatisch nach. Erhalten Sie einen Platz, bekommen Sie automatisch eine E-Mail mit der Bestätigung.' },
+    { q: 'Was passiert, wenn ein Termin ausgebucht ist?', a: 'Sie können sich auf die Warteliste setzen. Sobald ein Platz frei wird, rückt die nächste Person automatisch nach. Erhalten Sie einen Platz, bekommen Sie automatisch eine E-Mail mit der Bestätigung.' },
     { q: 'Wie kann ich stornieren?', a: 'Schreiben Sie dem Team einfach eine E-Mail. Die genauen Stornobedingungen stehen in den Teilnahmebedingungen.' },
     { q: 'Wie erreiche ich das Team?', a: 'Die Kontaktdaten finden Sie am Ende dieser Seite.' },
     { q: 'Brauche ich eine Mitgliedschaft?', a: 'Ob eine Mitgliedschaft nötig ist, steht in den Teilnahmebedingungen des Anbieters. Im Zweifel fragen Sie gerne nach.' },

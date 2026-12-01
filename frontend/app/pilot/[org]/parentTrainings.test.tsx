@@ -77,11 +77,11 @@ it('zeigt Camps weiter, wenn das Laden der Trainings fehlschlägt', async () => 
   expect(html).not.toContain('id="s-trainings"')
 })
 
-it('zeigt Trainings auch ohne zukünftige Camps', async () => {
+it('zeigt bei einem Anbieter ganz ohne Camps nur die Trainings, ohne leere Camp-Liste', async () => {
   vi.mocked(fetchCamps).mockResolvedValue([])
   vi.mocked(fetchTrainingOffers).mockResolvedValue([offer])
   const html = await render()
-  expect(html).toContain('Aktuell keine Camps')
+  expect(html).not.toContain('Aktuell keine Camps')
   expect(html).toContain('href="/pilot/testverein/training/torwart"')
 })
 

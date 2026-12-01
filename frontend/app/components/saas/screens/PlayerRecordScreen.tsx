@@ -8,6 +8,7 @@ import DeletePlayerRecord from '../player/DeletePlayerRecord'
 import GoalsSection from '../player/GoalsSection'
 import MeasurementsSection from '../player/MeasurementsSection'
 import NotesTimeline from '../player/NotesTimeline'
+import TrainingPlansSection from '../player/TrainingPlansSection'
 import { NoteComposerProvider, WriteNoteButton } from '../player/NoteComposer'
 import { DISCLOSURE_SUMMARY } from '../player/compact'
 import { ageFromBirthDate, formatDay, hasDocumentationConsent, lastTrainingDate, parseQuickPrefill } from '../player/playerLogic'
@@ -61,6 +62,8 @@ export default function PlayerRecordScreen({ orgSlug, org, record, query, today 
           </div>
 
           <div className="flex min-w-0 flex-col gap-8 lg:col-start-1 lg:row-start-1">
+            <TrainingPlansSection orgSlug={orgSlug} playerId={player.id} plans={record.training_plans ?? []} />
+
             <NotesTimeline orgSlug={orgSlug} playerId={player.id} notes={notes} bookings={bookings}
               initialDate={prefill.date} initialCampId={prefill.campId} />
 

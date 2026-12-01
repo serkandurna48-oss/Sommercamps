@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Knallgas Coaching by VD</title>
+<meta name="description" content="1:1 Coaching mit Volkan, Classic-Physique-Athlet: Online-Coaching im Monatsabo und Personal Training vor Ort. Trainingsplan, Ernährungsplan, Formchecks.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0b0a09">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800;900&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: wie Volkan auf Instagram – direkt, hungrig, Du-Form; keine Fitness-Floskeln.
+   IDEA: die Wettkampfbühne Classic Physique – Startnummer, Wiegen gegen das Weight Cap, Posing-Runden im Vergleich.
+   PICTURE: Volkans eigene Fotos im Bühnenlicht; die Waage als Skala mit seinen echten Wiegewerten.
+   COLOUR and TYPE: Bühnenschwarz, Wettkampfrot #e3122b, Bräunungs-Bronze nur in Bildern und Zahlen; Big Shoulders Display + Barlow.
+   LAYOUT: Bühne (Hero) → Waage → Posing-Runden → Geschichte → Angebote → Portal → Ablauf → Reels → Bewerbung → FAQ. */
+:root{color-scheme:dark;--bg:#0b0a09;--bg2:#141210;--bg3:#1c1916;--line:#2c2723;--ink:#f5efe8;--mute:#b3a89c;--red:#e3122b;--red2:#ff3349;--bronze:#d49a5f;
+--disp:"Big Shoulders Display","Barlow Condensed",sans-serif;--body:Barlow,system-ui,sans-serif;--ease:cubic-bezier(.16,1,.3,1)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:76px;-webkit-text-size-adjust:100%}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 var(--body);overflow-x:clip}
+::selection{background:var(--red);color:#fff}
+::-webkit-scrollbar{width:10px}::-webkit-scrollbar-track{background:var(--bg)}::-webkit-scrollbar-thumb{background:#3a332d;border-radius:10px;border:2px solid var(--bg)}
+html{scrollbar-color:#3a332d var(--bg)}
+a{color:inherit;text-underline-offset:.2em;text-decoration-thickness:1px}
+img{display:block;max-width:100%}
+h1,h2,h3{font-family:var(--disp);font-weight:800;line-height:.98;letter-spacing:-.005em;text-wrap:balance;margin:0;text-transform:uppercase}
+h2{font-size:clamp(40px,6vw,80px);margin-bottom:22px}
+h3{font-size:clamp(26px,3vw,34px);margin-bottom:10px}
+p{margin:0 0 16px;max-width:64ch}
+.band{padding:clamp(72px,10vw,148px) max(5vw,18px)}
+.wrap{max-width:1240px;margin:0 auto}
+.lede{font-size:clamp(18px,1.7vw,21px);color:#ddd3c8;max-width:52ch}
+.num{font-family:var(--disp);font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:.01em}
+:focus-visible{outline:3px solid var(--red2);outline-offset:3px;border-radius:4px}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:54px;padding:0 28px;border-radius:4px;background:var(--red);color:#fff;font:700 16px/1 var(--body);letter-spacing:.02em;text-decoration:none;border:0;cursor:pointer;box-shadow:0 10px 30px -10px rgba(227,18,43,.7);transition:background .2s,transform .2s var(--ease),box-shadow .2s}
+.btn:hover{background:var(--red2);transform:translateY(-1px);box-shadow:0 16px 36px -12px rgba(255,51,73,.75)}
+.btn:active{transform:none}
+.btn svg{width:18px;height:18px}
+.ghost{display:inline-flex;align-items:center;gap:10px;min-height:54px;padding:0 22px;border:1px solid #4a423b;border-radius:4px;color:var(--ink);background:rgba(11,10,9,.35);font:600 16px/1 var(--body);text-decoration:none;cursor:pointer;transition:border-color .2s,background .2s}
+.ghost:hover{border-color:var(--ink);background:rgba(245,239,232,.06)}
+
+/* Kopf */
+.top{position:fixed;inset:0 0 auto;z-index:20;display:flex;justify-content:space-between;align-items:center;gap:16px;padding:14px max(5vw,18px);transition:background .3s,border-color .3s;border-bottom:1px solid transparent}
+.top.solid{background:rgba(11,10,9,.9);backdrop-filter:blur(10px);border-color:var(--line)}
+.logo{font:900 24px/1 var(--disp);letter-spacing:.04em;text-decoration:none;text-transform:uppercase;display:flex;align-items:center;gap:10px}
+.logo svg{width:22px;height:22px}
+.top nav{display:flex;gap:26px;align-items:center}
+.top nav a:not(.btn){text-decoration:none;color:#d6ccc1;font-weight:600;font-size:15px}
+.top nav a:not(.btn):hover{color:#fff}
+.top .btn{min-height:44px;padding:0 18px;font-size:15px}
+@media(max-width:820px){.top nav a:not(.btn){display:none}}
+
+/* Bühne */
+.stage{position:relative;min-height:100svh;display:grid;align-items:end;overflow:hidden;isolation:isolate;background:#000}
+.stage .photo{position:absolute;inset:0 0 0 auto;width:min(64vw,980px);z-index:-2}
+@media(max-width:700px){.stage .photo{width:100%}}
+.stage .photo img{width:100%;height:100%;object-fit:cover;object-position:50% 12%;filter:contrast(1.08) saturate(.92)}
+.stage::before{content:"";position:absolute;inset:0;z-index:-1;background:
+ radial-gradient(120% 90% at 70% 10%,rgba(0,0,0,0) 30%,rgba(11,10,9,.65) 70%),
+ linear-gradient(90deg,var(--bg) 36%,rgba(11,10,9,.6) 52%,rgba(11,10,9,0) 72%),
+ linear-gradient(0deg,var(--bg) 0%,rgba(11,10,9,0) 40%)}
+.stage .inner{width:100%;padding:120px max(5vw,18px) clamp(40px,6vw,80px);max-width:1340px;margin:0 auto}
+.stage h1{position:relative;z-index:2;font-size:clamp(54px,8vw,116px);max-width:9.5em;line-height:.9}
+.stage h1 span{color:var(--red)}
+.stage .lede{margin:24px 0 32px}
+.cta{display:flex;gap:12px;flex-wrap:wrap}
+.bib{position:absolute;right:max(5vw,18px);top:104px;width:min(250px,40vw);background:#f3ede4;color:#141210;border-radius:6px;padding:16px 18px 14px;box-shadow:0 30px 60px -20px rgba(0,0,0,.8);transform:rotate(3deg);font-family:var(--body)}
+.bib::before,.bib::after{content:"";position:absolute;top:10px;width:9px;height:9px;border-radius:50%;background:#8a8178;box-shadow:inset 0 1px 2px rgba(0,0,0,.5)}
+.bib::before{left:10px}.bib::after{right:10px}
+.bib .cls{font:800 12px/1 var(--body);letter-spacing:.14em;text-transform:uppercase;text-align:center;color:#6b6259}
+.bib .no{font:900 clamp(72px,9vw,104px)/.9 var(--disp);text-align:center;color:#141210;margin:6px 0 8px}
+.bib dl{display:grid;grid-template-columns:auto 1fr;gap:3px 10px;margin:0;border-top:1px dashed #b5aa9e;padding-top:10px;font-size:14px}
+.bib dt{color:#6b6259;font-weight:600}.bib dd{margin:0;font-weight:700;text-align:right;font-variant-numeric:tabular-nums}
+@media(max-width:700px){.bib{position:relative;top:auto;right:auto;transform:rotate(3deg);margin:0 0 22px auto;width:184px;padding:12px 14px 10px}.bib .no{font-size:60px}.bib .cls{font-size:10px}.bib dl{font-size:12.5px}.stage .inner{padding-top:96px}.stage .photo img{object-position:70% 18%}.stage::before{background:linear-gradient(0deg,var(--bg) 8%,rgba(11,10,9,.78) 50%,rgba(11,10,9,.35) 100%)}}
+@media(prefers-reduced-motion:no-preference){.bib{animation:swing 1.2s var(--ease) both .2s}@keyframes swing{from{opacity:0;transform:translateY(-30px) rotate(-8deg)}}}
+
+/* Waage */
+.scale-sec{background:var(--bg)}
+.scale-head{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:clamp(24px,5vw,80px);align-items:end}
+@media(max-width:860px){.scale-head{grid-template-columns:minmax(0,1fr)}}
+.readout{display:flex;align-items:baseline;gap:14px;justify-content:flex-end;flex-wrap:wrap}
+.readout .num{font-size:clamp(84px,12vw,168px);line-height:.85;color:var(--ink)}
+.readout small{font:700 24px/1 var(--disp);color:var(--mute);text-transform:uppercase}
+.readout .tag{flex-basis:100%;text-align:right;color:var(--mute);font-size:15px;min-height:1.6em}
+@media(max-width:860px){.readout{justify-content:flex-start}.readout .tag{text-align:left}}
+.track{position:relative;margin-top:48px;height:150px;user-select:none}
+.ruler{position:absolute;left:0;right:0;top:64px;height:28px;border-top:2px solid #4a423b}
+.tick{position:absolute;top:0;width:1px;height:12px;background:#4a423b}
+.tick.big{height:22px;background:#7a7067}
+.tick b{position:absolute;top:28px;left:50%;transform:translateX(-50%);font:700 14px/1 var(--disp);color:var(--mute);white-space:nowrap}
+.cap{position:absolute;top:18px;bottom:6px;width:2px;background:var(--red);transform:translateX(-1px)}
+.cap span{position:absolute;bottom:100%;left:50%;transform:translate(-50%,-6px);white-space:nowrap;font:800 14px/1 var(--body);letter-spacing:.06em;text-transform:uppercase;color:var(--red2)}
+.cap::after{content:"";position:absolute;inset:0 auto 0 2px;width:min(30vw,260px);background:linear-gradient(90deg,rgba(227,18,43,.16),rgba(227,18,43,0));pointer-events:none;display:none}
+.mark{position:absolute;top:44px;transform:translateX(-50%);display:grid;justify-items:center;gap:6px;background:none;border:0;color:var(--ink);cursor:pointer;padding:0;min-width:44px;min-height:44px}
+.mark i{width:18px;height:18px;border-radius:50%;background:var(--bg);border:3px solid var(--bronze);transition:transform .25s var(--ease),background .25s}
+.mark.on i,.mark:hover i{transform:scale(1.3);background:var(--bronze)}
+.mark em{font:normal 700 13px/1.1 var(--body);color:var(--mute);white-space:nowrap;margin-top:50px}
+.mark.on em{color:var(--ink)}
+.scale-note{margin-top:20px;color:var(--mute);font-size:15px}
+@media(max-width:600px){.tick.big b{font-size:12px}.tick:not(.big){display:none}.mark em{font-size:12px}}
+
+/* Posing-Runden */
+.rounds{background:var(--bg2);border-block:1px solid var(--line)}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 28px}
+.tabs button{min-height:46px;padding:0 20px;border-radius:999px;border:1px solid #4a423b;background:transparent;color:var(--ink);font:700 15px/1 var(--body);cursor:pointer;transition:background .2s,border-color .2s}
+.tabs button[aria-selected=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(10px,2vw,22px)}
+.pair figure{margin:0;position:relative;border-radius:6px;overflow:hidden;background:#000;aspect-ratio:3/4}
+.pair img{width:100%;height:100%;object-fit:cover;transition:opacity .45s var(--ease)}
+.pair figcaption{position:absolute;left:14px;bottom:14px;background:rgba(11,10,9,.82);backdrop-filter:blur(6px);padding:8px 14px;border-radius:4px;font:800 clamp(18px,2.2vw,24px)/1 var(--disp);text-transform:uppercase}
+.pair figure:last-child figcaption{background:var(--red)}
+.rounds-foot{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;margin-top:22px;color:var(--mute);font-size:15px}
+
+/* Geschichte */
+.story{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:clamp(28px,6vw,96px);align-items:center}
+@media(max-width:900px){.story{grid-template-columns:minmax(0,1fr)}}
+.story .shot{position:relative;border-radius:6px;overflow:hidden;aspect-ratio:3/4;background:#000}
+.story .shot img{width:100%;height:100%;object-fit:cover;object-position:50% 30%}
+.play{position:absolute;left:16px;right:16px;bottom:16px;display:flex;align-items:center;gap:14px;padding:14px 16px;border-radius:6px;background:rgba(11,10,9,.82);backdrop-filter:blur(8px);border:1px solid rgba(245,239,232,.14);color:var(--ink);text-align:left;cursor:pointer;font:600 15px/1.35 var(--body)}
+.play .disc{flex:none;width:48px;height:48px;border-radius:50%;background:var(--red);display:grid;place-items:center;transition:transform .2s var(--ease)}
+.play:hover .disc{transform:scale(1.08)}
+.play svg{width:18px;height:18px;margin-left:3px}
+.play small{display:block;color:var(--mute);font-size:13px;font-weight:500}
+.ig-frame{position:absolute;inset:0;width:100%;height:100%;border:0;background:#fff}
+.quote{margin:26px 0;padding:26px 0 0;border-top:1px solid var(--line);font:700 clamp(24px,2.6vw,32px)/1.25 var(--body);color:#fff;max-width:30ch}
+.quote span{color:var(--red2)}
+.path{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px;margin-top:30px;background:var(--line);border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.path div{background:var(--bg);padding:18px}
+.path .num{font-size:40px;line-height:1;display:block}
+.path span{color:var(--mute);font-size:14px}
+@media(max-width:520px){.path{grid-template-columns:minmax(0,1fr)}}
+
+/* Vision */
+.vision{background:var(--bg2);border-block:1px solid var(--line)}
+.vlist{list-style:none;margin:30px 0 0;padding:0;border-top:1px solid var(--line)}
+.vlist li{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:20px;align-items:baseline;padding:26px 0;border-bottom:1px solid var(--line)}
+.vlist b{font:800 clamp(28px,3.6vw,48px)/1 var(--disp);text-transform:uppercase}
+.vlist span{color:#d6ccc1;font-size:18px}
+@media(max-width:700px){.vlist li{grid-template-columns:minmax(0,1fr);gap:6px}}
+
+/* Angebote */
+.offers{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:18px;margin-top:34px}
+@media(max-width:900px){.offers{grid-template-columns:minmax(0,1fr)}}
+.offer{border-radius:8px;padding:clamp(26px,3.4vw,44px);border:1px solid var(--line);background:var(--bg2);display:flex;flex-direction:column}
+.offer.main{background:radial-gradient(120% 80% at 100% 0%,rgba(227,18,43,.32),rgba(227,18,43,0) 60%),#160f0e;border-color:#4a1d22}
+.offer .kind{display:inline-flex;align-self:flex-start;align-items:center;gap:8px;padding:6px 12px;border-radius:999px;background:rgba(245,239,232,.08);font:700 13px/1 var(--body);letter-spacing:.04em;margin-bottom:18px}
+.offer.main .kind{background:var(--red)}
+.offer ul{list-style:none;margin:8px 0 28px;padding:0;display:grid;gap:16px}
+.offer li{display:grid;grid-template-columns:26px minmax(0,1fr);gap:12px}
+.offer li svg{width:22px;height:22px;margin-top:3px}
+.offer li b{display:block;font-weight:700}
+.offer li span{color:var(--mute);font-size:15.5px}
+.offer .foot{margin-top:auto;display:flex;flex-direction:column;gap:12px}
+.offer .foot small{color:var(--mute);font-size:14px}
+
+/* Portal */
+.portal{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:clamp(28px,5vw,80px);align-items:center}
+@media(max-width:960px){.portal{grid-template-columns:minmax(0,1fr)}}
+.app{border-radius:12px;background:#f4efe8;color:#191512;box-shadow:0 40px 80px -30px rgba(0,0,0,.9),0 0 0 1px rgba(255,255,255,.06);overflow:hidden;font-size:14px}
+.app header{display:flex;justify-content:space-between;align-items:center;padding:14px 18px;background:#191512;color:#f4efe8}
+.app header b{font:800 18px/1 var(--disp);text-transform:uppercase;letter-spacing:.03em}
+.app header span{font-size:12px;color:#b3a89c}
+.app .tabsx{display:flex;gap:4px;padding:10px 12px 0;border-bottom:1px solid #ddd3c6;overflow-x:auto}
+.app .tabsx button{border:0;background:none;padding:10px 12px;font:700 14px/1 var(--body);color:#7a6f64;border-bottom:3px solid transparent;cursor:pointer;white-space:nowrap}
+.app .tabsx button[aria-selected=true]{color:#191512;border-color:var(--red)}
+.app .pane{padding:16px 18px 20px;min-height:290px}
+.app table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.app th{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:#7a6f64;text-align:left;padding:6px 6px;border-bottom:1px solid #ddd3c6}
+.app td{padding:10px 6px;border-bottom:1px solid #e9e1d6}
+.app td.r,.app th.r{text-align:right;white-space:nowrap}
+@media(max-width:520px){.app{font-size:13px}.app td,.app th{padding-inline:4px}.app td:nth-child(3){white-space:normal}}
+.app .day{font:800 15px/1 var(--disp);text-transform:uppercase;color:var(--red);margin:4px 0 6px}
+.goal{display:grid;gap:6px;padding:12px 0;border-bottom:1px solid #e9e1d6}
+.goal div{display:flex;justify-content:space-between;gap:10px;font-weight:600}
+.bar{height:8px;border-radius:8px;background:#e3d9cc;overflow:hidden}.bar i{display:block;height:100%;background:var(--red);border-radius:8px}
+.app .fig{position:relative;height:200px}
+.app .fig svg{position:absolute;inset:0;width:100%;height:100%}
+.sample{margin-top:12px;color:var(--mute);font-size:13px}
+
+/* Ablauf */
+.flow{list-style:none;margin:34px 0 0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px;background:var(--line);border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.flow li{background:var(--bg);padding:26px 22px}
+.flow b{display:block;font:800 26px/1 var(--disp);text-transform:uppercase;margin-bottom:10px}
+.flow span{color:var(--mute);font-size:15.5px}
+.flow svg{width:30px;height:30px;margin-bottom:16px}
+@media(max-width:900px){.flow{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.flow{grid-template-columns:minmax(0,1fr)}}
+
+/* Reels */
+.reels{background:var(--bg2);border-block:1px solid var(--line)}
+.rhead{display:flex;justify-content:space-between;align-items:end;gap:20px;flex-wrap:wrap}
+.strip{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(180px,1fr);gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;margin-top:30px;padding-bottom:8px}
+.strip a{scroll-snap-align:start;position:relative;border-radius:6px;overflow:hidden;aspect-ratio:9/16;background:#000;display:block}
+.strip img{width:100%;height:100%;object-fit:cover;transition:transform .5s var(--ease),filter .3s}
+.strip a:hover img{transform:scale(1.04);filter:brightness(1.08)}
+.strip span{position:absolute;left:10px;right:10px;bottom:10px;font:700 14px/1.25 var(--body);text-shadow:0 1px 10px rgba(0,0,0,.9)}
+
+/* Bewerbung */
+.apply{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:clamp(28px,5vw,80px);align-items:start}
+@media(max-width:960px){.apply{grid-template-columns:minmax(0,1fr)}}
+.apply aside{position:sticky;top:100px}
+@media(max-width:960px){.apply aside{position:static}}
+.apply aside img{border-radius:6px;aspect-ratio:4/5;object-fit:cover;object-position:50% 25%;width:100%;margin-top:28px}
+@media(max-width:960px){.apply aside img{display:none}}
+form{display:grid;gap:22px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}
+@media(max-width:600px){.row{grid-template-columns:minmax(0,1fr)}}
+label,.lbl{display:block;font-weight:700;margin-bottom:8px;font-size:15px}
+label .opt{color:var(--mute);font-weight:500}
+input,select,textarea{width:100%;min-height:54px;padding:14px 16px;border-radius:4px;border:1px solid #3d3630;background:#100e0c;color:var(--ink);font:16px var(--body);caret-color:var(--red2);transition:border-color .2s}
+input::placeholder,textarea::placeholder{color:#8f8479}
+input:hover,textarea:hover{border-color:#5a5048}
+input:focus,textarea:focus{outline:none;border-color:var(--red2);box-shadow:0 0 0 3px rgba(227,18,43,.25)}
+input[aria-invalid=true],textarea[aria-invalid=true]{border-color:#ff6b7c}
+textarea{min-height:140px;resize:vertical}
+.choice{display:flex;flex-wrap:wrap;gap:10px}
+.choice label{margin:0;font-weight:600;display:inline-flex;align-items:center;gap:10px;min-height:48px;padding:0 18px;border:1px solid #3d3630;border-radius:999px;cursor:pointer;transition:border-color .2s,background .2s}
+.choice label:hover{border-color:#6a5f55}
+.choice input{width:18px;height:18px;min-height:0;margin:0;accent-color:var(--red)}
+.choice label:has(input:checked){border-color:var(--red);background:rgba(227,18,43,.16)}
+.choice label:has(input:focus-visible){outline:3px solid var(--red2);outline-offset:2px}
+.err{color:#ff8a97;font-size:14px;margin-top:7px}
+.err:empty{display:none}
+.consent{display:grid;grid-template-columns:24px minmax(0,1fr);gap:12px;font-weight:500;color:var(--mute);font-size:15px;margin:0}
+.consent input{width:20px;height:20px;min-height:0;margin:2px 0 0;accent-color:var(--red)}
+.done{padding:30px;border:1px solid #4a1d22;border-radius:8px;background:#160f0e}
+.done[hidden]{display:none}
+.done pre{white-space:pre-wrap;background:#0b0a09;border:1px solid var(--line);border-radius:6px;padding:16px;font:14px/1.55 var(--body);color:#ddd3c8;max-height:280px;overflow:auto}
+.done .cta{margin-top:16px}
+
+/* FAQ */
+.faq{max-width:860px}
+.faq details{border-bottom:1px solid var(--line)}
+.faq summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:20px;padding:24px 0;font:700 clamp(19px,2vw,22px)/1.3 var(--body)}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary svg{flex:none;width:22px;height:22px;transition:transform .3s var(--ease)}
+.faq details[open] summary svg{transform:rotate(45deg)}
+.faq details p{color:#d6ccc1;padding-bottom:22px;margin:0}
+
+footer{padding:56px max(5vw,18px) 40px;border-top:1px solid var(--line);color:var(--mute);font-size:15px}
+footer .wrap{display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap;align-items:center}
+footer nav{display:flex;gap:22px;flex-wrap:wrap}
+footer a{text-decoration:none}footer a:hover{color:var(--ink)}
+.wa-float{position:fixed;right:18px;bottom:18px;z-index:15;width:56px;height:56px;border-radius:50%;background:#1fa855;display:grid;place-items:center;box-shadow:0 12px 30px -8px rgba(0,0,0,.7);transition:transform .2s var(--ease)}
+.wa-float:hover{transform:scale(1.06)}
+.wa-float svg{width:28px;height:28px}
+.reveal{opacity:1}
+</style>
+</head>
+<body>
+<script>document.documentElement.classList.add('js')</script>
+
+<header class="top" id="top">
+  <a class="logo" href="#start" aria-label="Knallgas Coaching, zum Anfang">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c1 4 5 5.5 5 10a5 5 0 0 1-10 0c0-2.2 1.2-3.6 2.4-4.6C9.6 9.6 11 10 11.5 11 12.5 8 11 4.5 12 2Z" fill="#e3122b"/></svg>
+    Knallgas
+  </a>
+  <nav aria-label="Hauptmenü">
+    <a href="#waage">Weight Cap</a>
+    <a href="#ueber-mich">Über mich</a>
+    <a href="#coaching">Coaching</a>
+    <a href="#ablauf">Ablauf</a>
+    <a class="btn" href="#bewerbung">Bewerben</a>
+  </nav>
+</header>
+
+<main id="start">
+
+<section class="stage" aria-labelledby="h-stage">
+  <div class="photo"><img src="/knallgas/img/hero.jpg" alt="Volkan im Gym, Front Double Biceps" fetchpriority="high" width="1179" height="1571"></div>
+  <div class="inner">
+    <div class="bib" aria-label="Startkarte">
+      <div class="cls">Classic Physique · Amateur</div>
+      <div class="no" aria-hidden="true">22</div>
+      <dl>
+        <dt>Athlet</dt><dd>Volkan</dd>
+        <dt>Größe</dt><dd>5′8″</dd>
+        <dt>Weight Cap</dt><dd>84,8 kg</dd>
+        <dt>Status</dt><dd>In Prep</dd>
+      </dl>
+    </div>
+    <h1 id="h-stage">Maximaler Muskelaufbau. <span>Keine Zeit&shy;verschwendung.</span></h1>
+    <p class="lede">Bring deinen Körper ohne Umwege auf das nächste Level – mit System, Struktur und 1:1 Support. Online oder vor Ort.</p>
+    <div class="cta">
+      <a class="btn" href="#bewerbung">Jetzt fürs 1:1 Coaching bewerben
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+      <a class="ghost" href="#coaching">Angebote ansehen</a>
+    </div>
+  </div>
+</section>
+
+<section class="band scale-sec" id="waage" aria-labelledby="h-waage">
+  <div class="wrap">
+    <div class="scale-head reveal">
+      <div>
+        <h2 id="h-waage">Ich verkaufe nichts, was ich nicht selbst mache.</h2>
+        <p class="lede">In Classic Physique startest du je nach Körpergröße nur bis zu einem Höchstgewicht. Meins liegt bei 84,8 kg. Das hier sind meine echten Wiegewerte aus dieser Saison – nüchtern, morgens, öffentlich auf Instagram.</p>
+      </div>
+      <div class="readout" aria-live="polite">
+        <span class="num" id="kg">90,0</span><small>kg</small>
+        <span class="tag" id="kg-tag">06.11.2026 · offiziell, nüchtern am Morgen</span>
+      </div>
+    </div>
+    <div class="track reveal" id="track" role="group" aria-label="Wiegewerte auf der Skala"></div>
+    <p class="scale-note">Startpunkt vor rund drei Jahren: 66 kg. Ziel: bühnenfertig unter dem Cap.</p>
+  </div>
+</section>
+
+<section class="band rounds" aria-labelledby="h-rounds">
+  <div class="wrap">
+    <h2 id="h-rounds" class="reveal">Die Bilder trennen nur 3 kg.</h2>
+    <p class="lede reveal">Gleiche Posen, acht Monate dazwischen. Plan, Disziplin, Geduld.</p>
+    <div class="tabs" role="tablist" aria-label="Posing-Runde wählen">
+      <button role="tab" aria-selected="true" data-pose="side" id="t-side" aria-controls="pair">Side Chest</button>
+      <button role="tab" aria-selected="false" data-pose="back" id="t-back" aria-controls="pair">Back Double Biceps</button>
+    </div>
+    <div class="pair reveal" id="pair" role="tabpanel" aria-labelledby="t-side">
+      <figure><img id="img-a" src="/knallgas/img/marz-side.jpg" alt="Volkan im März 2026, Side Chest" loading="lazy" width="1100" height="1466"><figcaption>März 2026</figcaption></figure>
+      <figure><img id="img-b" src="/knallgas/img/nov-side.jpg" alt="Volkan im November 2026, Side Chest" loading="lazy" width="1100" height="1466"><figcaption>November 2026</figcaption></figure>
+    </div>
+    <div class="rounds-foot"><span>Fotos: Volkans Vergleich vom 21.11.2026</span><a href="https://www.instagram.com/p/DgAgh5FCLI8/" target="_blank" rel="noopener">Original auf Instagram</a></div>
+  </div>
+</section>
+
+<section class="band" id="ueber-mich" aria-labelledby="h-story">
+  <div class="wrap story">
+    <div class="shot reveal" id="video-box">
+      <img src="/knallgas/img/gym.jpg" alt="Volkan im Gym zwischen zwei Sätzen" loading="lazy" width="1300" height="1733">
+      <button class="play" type="button" id="play">
+        <span class="disc"><svg viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg></span>
+        <span>Meine Geschichte im Video<small>Lädt das Reel von Instagram. Dabei gehen Daten an Meta.</small></span>
+      </button>
+    </div>
+    <div class="reveal">
+      <h2 id="h-story">Wer steckt hinter Knallgas Coaching?</h2>
+      <p class="lede">Ich bin Volkan, 22, und betreibe seit fast drei Jahren intensiv Bodybuilding. Coach hatte ich nie – ich habe mich von Anfang an selbst gecoacht. Unterwegs habe ich gelernt, wie viel Zeit man ohne den richtigen Plan verliert.</p>
+      <p class="quote">„Mit der richtigen Führung und einem erfahrenen Coach an meiner Seite hätte ich meine heutige Form <span>locker ein ganzes Jahr früher</span> erreicht.“</p>
+      <p>Genau diese Abkürzung gebe ich jetzt an dich weiter: kein Erraten von Übungen oder Diäten mehr, sondern ein Plan, der zu dir passt – und jemand, der hinschaut.</p>
+      <div class="path">
+        <div><span class="num">66 kg</span><span>Start, ohne Coach</span></div>
+        <div><span class="num">90 kg</span><span>Offseason, 06.11.2026</span></div>
+        <div><span class="num">84,8</span><span>Mein Weight Cap für die Bühne</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band vision" aria-labelledby="h-vision">
+  <div class="wrap">
+    <h2 id="h-vision" class="reveal">Dein Ziel ist mein Auftrag.</h2>
+    <ul class="vlist reveal">
+      <li><b>Wohlfühlen im Alltag</b><span>Mehr Energie, mehr Ausstrahlung, mehr Selbstbewusstsein – nicht nur im Gym.</span></li>
+      <li><b>Top-Spiegelbild</b><span>Sichtbare optische Veränderungen, ohne Monate mit dem falschen Plan zu verlieren.</span></li>
+      <li><b>Nachhaltiger Lifestyle</b><span>Ein gesunder Weg zu dauerhaft starker Performance, der in dein Leben passt.</span></li>
+      <li><b>Keine Mythen</b><span>Effiziente Methoden statt ungesunder Modediäten und Instagram-Märchen.</span></li>
+    </ul>
+  </div>
+</section>
+
+<section class="band" id="coaching" aria-labelledby="h-coaching">
+  <div class="wrap">
+    <h2 id="h-coaching" class="reveal">Zwei Wege mit mir zu arbeiten.</h2>
+    <p class="lede reveal">Online im Monatsabo, wo auch immer du trainierst. Oder direkt mit mir auf der Fläche – Termin für Termin.</p>
+    <div class="offers">
+      <article class="offer main reveal" aria-labelledby="h-online">
+        <span class="kind">Online · Monatsabo</span>
+        <h3 id="h-online">Premium 1:1 Coaching</h3>
+        <ul>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="#ff3349" stroke-width="2.6" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5"/></svg><div><b>Individueller Trainingsplan</b><span>Abgestimmt auf deine Anatomie, deine Ziele und deine Trainingstage.</span></div></li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="#ff3349" stroke-width="2.6" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5"/></svg><div><b>Individueller Ernährungsplan</b><span>Passend zu deinem Alltag, ohne sinnlose Verbote.</span></div></li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="#ff3349" stroke-width="2.6" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5"/></svg><div><b>WhatsApp-Support rund um die Uhr</b><span>Schnelle Antworten, Formchecks per Video, laufende Anpassungen.</span></div></li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="#ff3349" stroke-width="2.6" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5"/></svg><div><b>Blutbild- und Gesundheits-Check</b><span>Für optimale Werte und Wohlbefinden.</span></div></li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="#ff3349" stroke-width="2.6" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5"/></svg><div><b>Deine Athletenakte</b><span>Plan, Ziele und Messwerte an einem Ort statt in zehn Chats. Ich führe sie für dich.</span></div></li>
+        </ul>
+        <div class="foot">
+          <a class="btn" href="#bewerbung">Fürs Online-Coaching bewerben</a>
+          <small>Begrenzte Plätze, weil ich jeden Athleten selbst betreue. Konditionen besprechen wir im Erstgespräch.</small>
+        </div>
+      </article>
+      <article class="offer reveal" aria-labelledby="h-pt">
+        <span class="kind">Vor Ort · einzeln buchbar</span>
+        <h3 id="h-pt">Personal Training</h3>
+        <ul>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="#d49a5f" stroke-width="2.6" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5"/></svg><div><b>1:1 auf der Trainingsfläche</b><span>Ich stehe neben dir, Satz für Satz.</span></div></li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="#d49a5f" stroke-width="2.6" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5"/></svg><div><b>Technik, die sitzt</b><span>Saubere Ausführung zuerst, dann Gewicht.</span></div></li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="#d49a5f" stroke-width="2.6" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5"/></svg><div><b>Ohne Abo</b><span>Einzelne Einheiten, so oft du willst.</span></div></li>
+        </ul>
+        <div class="foot">
+          <a class="ghost" id="pt-wa" href="#" target="_blank" rel="noopener">Termin per WhatsApp anfragen</a>
+          <small>Ort und freie Termine nach Absprache.</small>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="band vision" aria-labelledby="h-portal">
+  <div class="wrap portal">
+    <div class="reveal">
+      <h2 id="h-portal">Dein Plan. Deine Zahlen. Ein Ort.</h2>
+      <p class="lede">Für jeden Athleten führe ich eine eigene Akte: Trainingsplan, Ziele und Messwerte mit Verlauf. So sehen wir beide schwarz auf weiß, was passiert.</p>
+      <p>Kein Suchen in WhatsApp-Verläufen nach dem letzten Plan. Kein Raten, ob es vorangeht.</p>
+    </div>
+    <div class="reveal">
+      <div class="app" aria-label="Vorschau Athletenakte">
+        <header><b>Athletenakte · Max</b><span>Knallgas Coaching</span></header>
+        <div class="tabsx" role="tablist" aria-label="Bereich der Akte">
+          <button role="tab" aria-selected="true" data-pane="plan">Trainingsplan</button>
+          <button role="tab" aria-selected="false" data-pane="ziele">Ziele</button>
+          <button role="tab" aria-selected="false" data-pane="werte">Messwerte</button>
+        </div>
+        <div class="pane" id="pane"></div>
+      </div>
+      <p class="sample">Vorschau mit Beispieldaten. Max ist kein echter Kunde.</p>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="ablauf" aria-labelledby="h-ablauf">
+  <div class="wrap">
+    <h2 id="h-ablauf" class="reveal">So startest du.</h2>
+    <ol class="flow reveal">
+      <li><svg viewBox="0 0 24 24" fill="none" stroke="#e3122b" stroke-width="2" aria-hidden="true"><path d="M4 4h16v12H8l-4 4z"/><path d="M8 9h8M8 12h5"/></svg><b>Bewerben</b><span>Zwei Minuten: Ziel, Erfahrung, Gewicht und warum du loslegen willst.</span></li>
+      <li><svg viewBox="0 0 24 24" fill="none" stroke="#e3122b" stroke-width="2" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a1 1 0 0 1-1 1A16 16 0 0 1 4 5a1 1 0 0 1 1-1Z"/></svg><b>Erstgespräch</b><span>Wir sprechen persönlich. Passt es, legen wir los – passt es nicht, sage ich dir das.</span></li>
+      <li><svg viewBox="0 0 24 24" fill="none" stroke="#e3122b" stroke-width="2" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg><b>Dein Plan</b><span>Training und Ernährung, gebaut für dich. Festgehalten in deiner Athletenakte.</span></li>
+      <li><svg viewBox="0 0 24 24" fill="none" stroke="#e3122b" stroke-width="2" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg><b>Dranbleiben</b><span>Formchecks, Messwerte, Anpassungen. Ich schaue hin, bis es sitzt.</span></li>
+    </ol>
+  </div>
+</section>
+
+<section class="band reels" aria-labelledby="h-reels">
+  <div class="wrap">
+    <div class="rhead reveal">
+      <h2 id="h-reels" style="margin:0">Die Prep, live.</h2>
+      <a class="ghost" href="https://www.instagram.com/volk_classic/" target="_blank" rel="noopener">@volk_classic folgen</a>
+    </div>
+    <div class="strip" id="strip"></div>
+  </div>
+</section>
+
+<section class="band" id="bewerbung" aria-labelledby="h-apply">
+  <div class="wrap apply">
+    <aside class="reveal">
+      <h2 id="h-apply">Bewirb dich für dein 1:1 Coaching.</h2>
+      <p class="lede">Ich lese jede Bewerbung selbst und melde mich persönlich bei dir.</p>
+      <img src="/knallgas/img/front.jpg" alt="Volkan, Front Lat Spread im Gym" loading="lazy" width="1100" height="1465">
+    </aside>
+    <div class="reveal">
+      <form id="apply" novalidate>
+        <div class="row">
+          <div><label for="name">Vor- und Nachname</label><input id="name" name="name" autocomplete="name" required><div class="err" id="e-name"></div></div>
+          <div><label for="insta">Instagram-Name <span class="opt">(optional)</span></label><input id="insta" name="insta" placeholder="@deinname" autocomplete="off"></div>
+        </div>
+        <div class="row">
+          <div><label for="email">E-Mail</label><input id="email" name="email" type="email" autocomplete="email" required><div class="err" id="e-email"></div></div>
+          <div><label for="phone">Telefon</label><input id="phone" name="phone" type="tel" autocomplete="tel" required><div class="err" id="e-phone"></div></div>
+        </div>
+        <div><span class="lbl" id="l-mode">Wie willst du trainieren?</span>
+          <div class="choice" role="radiogroup" aria-labelledby="l-mode">
+            <label><input type="radio" name="mode" value="Online-Coaching (Monatsabo)">Online-Coaching</label>
+            <label><input type="radio" name="mode" value="Personal Training vor Ort">Personal Training vor Ort</label>
+            <label><input type="radio" name="mode" value="Weiß ich noch nicht">Weiß ich noch nicht</label>
+          </div><div class="err" id="e-mode"></div></div>
+        <div><span class="lbl" id="l-goal">Hauptziel</span>
+          <div class="choice" role="radiogroup" aria-labelledby="l-goal">
+            <label><input type="radio" name="goal" value="Muskelaufbau">Muskelaufbau</label>
+            <label><input type="radio" name="goal" value="Abnehmen & Definition">Abnehmen &amp; Definition</label>
+            <label><input type="radio" name="goal" value="Transformation">Transformation</label>
+          </div><div class="err" id="e-goal"></div></div>
+        <div><span class="lbl" id="l-exp">Trainingserfahrung</span>
+          <div class="choice" role="radiogroup" aria-labelledby="l-exp">
+            <label><input type="radio" name="exp" value="Anfänger">Anfänger</label>
+            <label><input type="radio" name="exp" value="unter 1 Jahr">unter 1 Jahr</label>
+            <label><input type="radio" name="exp" value="1–3 Jahre">1–3 Jahre</label>
+            <label><input type="radio" name="exp" value="über 3 Jahre">über 3 Jahre</label>
+          </div><div class="err" id="e-exp"></div></div>
+        <div class="row">
+          <div><label for="weight">Gewicht in kg</label><input id="weight" name="weight" inputmode="decimal" placeholder="z. B. 78,5" required><div class="err" id="e-weight"></div></div>
+          <div></div>
+        </div>
+        <div><label for="why">Warum möchtest du mit mir arbeiten?</label><textarea id="why" name="why" placeholder="Wo stehst du gerade, und wo willst du hin?" required></textarea><div class="err" id="e-why"></div></div>
+        <label class="consent"><input type="checkbox" id="ok"><span>Ich bin einverstanden, dass meine Angaben zur Bearbeitung meiner Bewerbung genutzt werden. Mehr in der <a href="#datenschutz">Datenschutzerklärung</a>.</span></label>
+        <div class="err" id="e-ok"></div>
+        <div><button class="btn" type="submit">Bewerbung abschicken</button></div>
+      </form>
+      <div class="done" id="done" role="status" aria-live="polite" hidden>
+        <h3>Fast geschafft.</h3>
+        <p>Ein Tipp noch: Schick mir deine Bewerbung per WhatsApp. Der Text ist schon fertig.</p>
+        <pre id="summary"></pre>
+        <div class="cta">
+          <a class="btn" id="wa" href="#" target="_blank" rel="noopener">Per WhatsApp senden</a>
+          <button class="ghost" type="button" id="copy">Text kopieren</button>
+          <button class="ghost" type="button" id="edit">Angaben ändern</button>
+        </div>
+        <p style="margin-top:16px;color:var(--mute);font-size:14px">WhatsApp: +49 1522 6481132</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band vision" aria-labelledby="h-faq">
+  <div class="wrap">
+    <h2 id="h-faq" class="reveal">Fragen, die immer kommen.</h2>
+    <div class="faq reveal">
+      <details><summary>Ich bin Anfänger. Bin ich hier richtig?<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></summary><p>Ja. Gerade am Anfang sparst du mit einem Plan am meisten Zeit. Wichtig ist nicht, wo du stehst, sondern dass du es ernst meinst.</p></details>
+      <details><summary>Online oder vor Ort – was passt zu mir?<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></summary><p>Online-Coaching läuft im Monatsabo mit Plan, Ernährung und Betreuung per WhatsApp – egal, wo du trainierst. Personal Training vor Ort buchst du einzeln, wenn du mich neben dir auf der Fläche willst. Beides lässt sich kombinieren.</p></details>
+      <details><summary>Was kostet das Coaching?<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></summary><p>Das hängt davon ab, was du brauchst. Die Konditionen besprechen wir im Erstgespräch, bevor du dich festlegst.</p></details>
+      <details><summary>Muss ich auf Wettkampf trainieren?<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></summary><p>Nein. Ich bereite mich selbst auf die Bühne vor, aber dein Ziel bestimmt deinen Plan: Muskelaufbau, Definition oder die komplette Transformation.</p></details>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div>© 2026 Knallgas Coaching by VD</div>
+    <nav aria-label="Rechtliches und Social Media">
+      <a href="https://www.instagram.com/volk_classic/" target="_blank" rel="noopener">Instagram</a>
+      <a href="https://www.tiktok.com/@volkandinho42" target="_blank" rel="noopener">TikTok</a>
+      <a href="#impressum" id="impressum">Impressum</a>
+      <a href="#datenschutz" id="datenschutz">Datenschutz</a>
+    </nav>
+  </div>
+</footer>
+
+<a class="wa-float" id="wa-float" href="#" target="_blank" rel="noopener" aria-label="Volkan auf WhatsApp schreiben">
+  <svg viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6a2.7 2.7 0 0 0 1.8-1.2 2.2 2.2 0 0 0 .1-1.3c0-.1-.2-.2-.5-.3Z"/></svg>
+</a>
+
+<script>
+{
+  const WA = '4915226481132';
+  const waLink = t => 'https://wa.me/' + WA + (t ? '?text=' + encodeURIComponent(t) : '');
+  document.getElementById('wa-float').href = waLink('Hi Volkan, ich interessiere mich für dein Coaching.');
+  document.getElementById('pt-wa').href = waLink('Hi Volkan, ich möchte einen Termin fürs Personal Training anfragen.');
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // Kopfzeile
+  const top = document.getElementById('top');
+  const onScroll = () => top.classList.toggle('solid', scrollY > 40);
+  addEventListener('scroll', onScroll, { passive: true }); onScroll();
+
+  // Waage: nur echte, von Volkan veröffentlichte Werte
+  const weighs = [
+    { kg: 90.0, label: '06.11.', tag: '06.11.2026 · offiziell, nüchtern am Morgen' },
+    { kg: 83.2, label: '21.11.', tag: '21.11.2026 · Pre-Prep-Cut, Woche 1' },
+    { kg: 84.8, label: 'Cap', tag: 'Mein Weight Cap in Classic Physique', cap: true }
+  ];
+  const MIN = 64, MAX = 92, pos = kg => ((kg - MIN) / (MAX - MIN) * 100).toFixed(2) + '%';
+  const track = document.getElementById('track'), kgEl = document.getElementById('kg'), tagEl = document.getElementById('kg-tag');
+  let html = '<div class="ruler">';
+  for (let k = MIN; k <= MAX; k++) html += '<span class="tick' + (k % 4 === 0 ? ' big' : '') + '" style="left:' + pos(k) + '">' + (k % 4 === 0 ? '<b>' + k + '</b>' : '') + '</span>';
+  html += '</div><div class="cap" style="left:' + pos(84.8) + '"><span>Weight Cap 84,8</span></div>';
+  html += '<button class="mark" type="button" style="left:' + pos(66) + '" data-i="-1" aria-label="Start: 66 Kilogramm"><i></i><em>Start</em></button>';
+  weighs.filter(w => !w.cap).forEach((w, i) => { html += '<button class="mark' + (i === 0 ? ' on' : '') + '" type="button" style="left:' + pos(w.kg) + '" data-i="' + i + '" aria-label="' + w.tag + ': ' + String(w.kg).replace('.', ',') + ' Kilogramm"><i></i><em>' + w.label + '</em></button>' });
+  track.innerHTML = html;
+  const fmt = v => v.toFixed(1).replace('.', ',');
+  let cur = 90.0, raf = 0;
+  const show = (kg, tag) => {
+    tagEl.textContent = tag; cancelAnimationFrame(raf);
+    if (reduce) { kgEl.textContent = fmt(kg); cur = kg; return }
+    const from = cur, t0 = performance.now();
+    const step = t => { const p = Math.min(1, (t - t0) / 700), e = 1 - Math.pow(1 - p, 4); cur = from + (kg - from) * e; kgEl.textContent = fmt(cur); if (p < 1) raf = requestAnimationFrame(step) };
+    raf = requestAnimationFrame(step);
+  };
+  track.addEventListener('click', e => {
+    const b = e.target.closest('.mark'); if (!b) return;
+    track.querySelectorAll('.mark').forEach(m => m.classList.toggle('on', m === b));
+    const i = +b.dataset.i;
+    if (i < 0) show(66, 'Startpunkt, vor rund drei Jahren'); else show(weighs[i].kg, weighs[i].tag);
+  });
+
+  // Posing-Runden
+  const poses = { side: ['/knallgas/img/marz-side.jpg', '/knallgas/img/nov-side.jpg', 'Side Chest'], back: ['/knallgas/img/marz-back.jpg', '/knallgas/img/nov-back.jpg', 'Back Double Biceps'] };
+  const a = document.getElementById('img-a'), b = document.getElementById('img-b'), pair = document.getElementById('pair');
+  document.querySelectorAll('.tabs [role=tab]').forEach(t => t.addEventListener('click', () => {
+    document.querySelectorAll('.tabs [role=tab]').forEach(x => x.setAttribute('aria-selected', x === t));
+    pair.setAttribute('aria-labelledby', t.id);
+    const p = poses[t.dataset.pose];
+    [a, b].forEach(img => img.style.opacity = 0);
+    setTimeout(() => { a.src = p[0]; b.src = p[1]; a.alt = 'Volkan im März 2026, ' + p[2]; b.alt = 'Volkan im November 2026, ' + p[2]; [a, b].forEach(img => img.style.opacity = 1) }, reduce ? 0 : 220);
+  }));
+  document.querySelector('.tabs').addEventListener('keydown', e => {
+    if (!['ArrowLeft', 'ArrowRight'].includes(e.key)) return;
+    const tabs = [...document.querySelectorAll('.tabs [role=tab]')], i = tabs.indexOf(document.activeElement);
+    const n = tabs[(i + (e.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length]; n.focus(); n.click();
+  });
+
+  // Video erst nach Klick (Zwei-Klick-Lösung)
+  document.getElementById('play').addEventListener('click', () => {
+    const box = document.getElementById('video-box');
+    const f = document.createElement('iframe');
+    f.className = 'ig-frame'; f.title = 'Instagram-Reel von Volkan'; f.loading = 'lazy'; f.allow = 'autoplay; encrypted-media';
+    f.src = 'https://www.instagram.com/reel/DbffqagISiX/embed/';
+    box.replaceChildren(f);
+  });
+
+  // Portal-Vorschau (Beispieldaten)
+  const panes = {
+    plan: '<div class="day">Tag A · Push</div><table><thead><tr><th>Übung</th><th class="r">Sätze</th><th class="r">Wdh.</th><th class="r">Last</th></tr></thead><tbody>' +
+      [['Schrägbankdrücken KH', 3, '8–10', '32 kg'], ['Maschinen-Brustpresse', 3, '10–12', '70 kg'], ['Seitheben Kabel', 4, '12–15', '10 kg'], ['Dips', 2, 'bis kurz vor Versagen', 'KG']].map(r => '<tr><td>' + r[0] + '</td><td class="r">' + r[1] + '</td><td class="r">' + r[2] + '</td><td class="r">' + r[3] + '</td></tr>').join('') + '</tbody></table>',
+    ziele: [['Körpergewicht 78 kg', 60], ['Bankdrücken 100 kg × 5', 82], ['7 h Schlaf an 5 Tagen', 40]].map(g => '<div class="goal"><div><span>' + g[0] + '</span><span>' + g[1] + ' %</span></div><div class="bar"><i style="width:' + g[1] + '%"></i></div></div>').join(''),
+    werte: '<div class="fig" id="mfig"><svg id="msvg" role="img" aria-label="Körpergewicht der letzten acht Wochen, Beispieldaten"></svg></div>'
+  };
+  const pane = document.getElementById('pane');
+  const series = [72.4, 72.9, 73.1, 73.8, 74.0, 74.6, 75.1, 75.4];
+  const drawChart = () => {
+    const s = document.getElementById('msvg'); if (!s) return;
+    const W = s.clientWidth, H = s.clientHeight, pad = { l: 34, r: 12, t: 14, b: 26 };
+    const lo = 72, hi = 76, x = i => pad.l + i * (W - pad.l - pad.r) / (series.length - 1), y = v => pad.t + (hi - v) / (hi - lo) * (H - pad.t - pad.b);
+    let g = '';
+    [72, 74, 76].forEach(v => g += '<line x1="' + pad.l + '" x2="' + (W - pad.r) + '" y1="' + y(v) + '" y2="' + y(v) + '" stroke="#ddd3c6"/><text x="' + (pad.l - 6) + '" y="' + (y(v) + 4) + '" text-anchor="end" font-size="11" fill="#7a6f64">' + v + '</text>');
+    const d = series.map((v, i) => (i ? 'L' : 'M') + x(i).toFixed(1) + ' ' + y(v).toFixed(1)).join(' ');
+    g += '<path d="' + d + ' L' + x(series.length - 1) + ' ' + (H - pad.b) + ' L' + pad.l + ' ' + (H - pad.b) + 'Z" fill="rgba(227,18,43,.1)"/><path d="' + d + '" fill="none" stroke="#e3122b" stroke-width="2.5" stroke-linejoin="round"/>';
+    series.forEach((v, i) => g += '<circle cx="' + x(i) + '" cy="' + y(v) + '" r="3.5" fill="#e3122b"/>');
+    g += '<text x="' + pad.l + '" y="' + (H - 6) + '" font-size="11" fill="#7a6f64">Woche 1</text><text x="' + (W - pad.r) + '" y="' + (H - 6) + '" text-anchor="end" font-size="11" fill="#7a6f64">Woche 8 · 75,4 kg</text>';
+    s.innerHTML = g;
+  };
+  const setPane = k => { pane.innerHTML = panes[k]; if (k === 'werte') { drawChart(); const ro = new ResizeObserver(drawChart); ro.observe(document.getElementById('mfig')) } };
+  document.querySelectorAll('.tabsx [role=tab]').forEach(t => t.addEventListener('click', () => {
+    document.querySelectorAll('.tabsx [role=tab]').forEach(x => x.setAttribute('aria-selected', x === t)); setPane(t.dataset.pane);
+  }));
+  setPane('plan');
+
+  // Reels
+  const reels = [['r1', 'DgUztcgIBsa', 'Weight Cap 84,8 kg'], ['r2', 'DgSFh-RIJkA', 'Mini Cut, Woche 2'], ['r3', 'DfwcHZRotBH', 'Classic'], ['r4', 'DeojIq3oE8a', 'Offseason'], ['r5', 'DdEXtbBo8Bt', 'Mindset'], ['r6', 'DcqFCcPIAFM', 'Rückblick 01.07.25']];
+  document.getElementById('strip').innerHTML = reels.map(r => '<a href="https://www.instagram.com/reel/' + r[1] + '/" target="_blank" rel="noopener"><img src="/knallgas/img/' + r[0] + '.jpg" alt="Reel: ' + r[2] + '" loading="lazy"><span>' + r[2] + '</span></a>').join('');
+
+  // Bewerbung
+  const form = document.getElementById('apply'), done = document.getElementById('done'), summary = document.getElementById('summary');
+  const val = id => document.getElementById(id).value.trim();
+  const radio = n => (form.querySelector('input[name="' + n + '"]:checked') || {}).value || '';
+  form.addEventListener('submit', e => {
+    e.preventDefault();
+    const d = { name: val('name'), email: val('email'), phone: val('phone'), insta: val('insta'), mode: radio('mode'), goal: radio('goal'), exp: radio('exp'), weight: val('weight'), why: val('why') };
+    let first = null;
+    const check = (id, ok, msg) => {
+      document.getElementById('e-' + id).textContent = ok ? '' : msg;
+      const f = document.getElementById(id); if (f) f.setAttribute('aria-invalid', !ok);
+      if (!ok && !first) first = document.getElementById(id) || form.querySelector('input[name="' + id + '"]');
+    };
+    check('name', /\S+\s+\S+/.test(d.name), 'Bitte Vor- und Nachnamen angeben.');
+    check('email', /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.email), 'Diese E-Mail sieht nicht vollständig aus.');
+    check('phone', d.phone.replace(/\D/g, '').length >= 6, 'Bitte eine Telefonnummer angeben, unter der ich dich erreiche.');
+    check('mode', !!d.mode, 'Bitte wähle, wie du trainieren willst.');
+    check('goal', !!d.goal, 'Bitte wähle dein Hauptziel.');
+    check('exp', !!d.exp, 'Bitte wähle deine Erfahrung.');
+    const w = parseFloat(d.weight.replace(',', '.'));
+    check('weight', w >= 30 && w <= 250, 'Bitte dein Gewicht in kg angeben, z. B. 78,5.');
+    check('why', d.why.length >= 10, 'Erzähl mir in ein, zwei Sätzen, warum.');
+    check('ok', document.getElementById('ok').checked, 'Bitte bestätige die Einwilligung.');
+    if (first) { first.focus(); return }
+    const text = ['Bewerbung 1:1 Coaching', '', 'Name: ' + d.name, 'E-Mail: ' + d.email, 'Telefon: ' + d.phone].concat(d.insta ? ['Instagram: ' + d.insta] : [])
+      .concat(['Wie: ' + d.mode, 'Hauptziel: ' + d.goal, 'Erfahrung: ' + d.exp, 'Gewicht: ' + d.weight + ' kg', '', 'Warum: ' + d.why]).join('\n');
+    summary.textContent = text;
+    document.getElementById('wa').href = waLink(text);
+    form.hidden = true; done.hidden = false;
+    done.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'center' });
+    document.getElementById('wa').focus({ preventScroll: true });
+  });
+  document.getElementById('edit').addEventListener('click', () => { done.hidden = true; form.hidden = false; document.getElementById('name').focus() });
+  document.getElementById('copy').addEventListener('click', async ev => {
+    try { await navigator.clipboard.writeText(summary.textContent); ev.currentTarget.textContent = 'Kopiert' }
+    catch { ev.currentTarget.textContent = 'Bitte markieren und kopieren' }
+  });
+
+}
+</script>
+</body>
+</html>

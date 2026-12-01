@@ -7,7 +7,10 @@ import { getPublicOrganization, getPublicTrainingOffer } from '../../publicData'
 import TrainingOfferFlow from '../TrainingOfferFlow'
 import { neutralTrainingMetadata, trainingOfferMetadata } from '../trainingMetadata'
 
-type PageProps = { params: Promise<{ org: string; offerSlug: string }> }
+type PageProps = {
+  params: Promise<{ org: string; offerSlug: string }>
+  searchParams?: Promise<{ termin?: string | string[] }>
+}
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { org: orgSlug, offerSlug } = await params
@@ -20,8 +23,9 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 }
 
 /** Angebotsdetail mit Terminen und Buchung; der Link wird per WhatsApp geteilt. */
-export default async function TrainingOfferPage({ params }: PageProps) {
+export default async function TrainingOfferPage({ params, searchParams }: PageProps) {
   const { org: orgSlug, offerSlug } = await params
+  const termin = (await searchParams)?.termin
   const [orgOutcome, offerOutcome] = await Promise.allSettled([
     getPublicOrganization(orgSlug),
     getPublicTrainingOffer(orgSlug, offerSlug),
@@ -38,7 +42,7 @@ export default async function TrainingOfferPage({ params }: PageProps) {
   return (
     <LegalShell org={org}>
       <main lang="de">
-        <TrainingOfferFlow org={org} initialOffer={offer} />
+        <TrainingOfferFlow org={org} initialOffer={offer} initialSessionSlug={typeof termin === 'string' ? termin : undefined} />
       </main>
     </LegalShell>
   )

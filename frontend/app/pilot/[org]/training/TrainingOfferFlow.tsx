@@ -29,12 +29,19 @@ const SLOT_TAKEN_NOTICE = {
 } as const
 
 /** Angebot, Terminauswahl, Buchungsformular und Bestätigung auf einer Route. */
-export default function TrainingOfferFlow({ org, initialOffer }: { org: OrganizationPublic; initialOffer: TrainingOfferDetail }) {
+export default function TrainingOfferFlow({ org, initialOffer, initialSessionSlug }: {
+  org: OrganizationPublic
+  initialOffer: TrainingOfferDetail
+  /** Direct link from the provider's own website (?termin=): opens the form for that date. */
+  initialSessionSlug?: string
+}) {
+  // A free session from the link opens the form at once; a full or unknown one shows the list with a notice.
+  const linked = initialSessionSlug ? findBookableSession(initialOffer.sessions, initialSessionSlug) : null
   const [offer, setOffer] = useState(initialOffer)
-  const [screen, setScreen] = useState<Screen>('detail')
-  const [selectedSlug, setSelectedSlug] = useState<string | null>(null)
+  const [screen, setScreen] = useState<Screen>(linked ? 'form' : 'detail')
+  const [selectedSlug, setSelectedSlug] = useState<string | null>(linked?.slug ?? null)
   const [done, setDone] = useState<DoneState | null>(null)
-  const [notice, setNotice] = useState<string | null>(null)
+  const [notice, setNotice] = useState<string | null>(initialSessionSlug && !linked ? SLOT_TAKEN_NOTICE.past : null)
   const [onlineAvailable, setOnlineAvailable] = useState(false)
   const [payeeIsPlatform, setPayeeIsPlatform] = useState(false)
 

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { PlayerTrainingPlan } from '../../../lib/saasAdminApi'
-import { PLAN_LIMITS, draftFromPlan, emptyDraft, exerciseSummary, moveItem, parsePlanInput, type PlanDraft } from './trainingPlanLogic'
+import { PLAN_LIMITS, PLAN_TOO_LARGE, draftFromPlan, emptyDraft, exerciseSummary, moveItem, parsePlanInput, planDaysBytes, type PlanDraft } from './trainingPlanLogic'
 
 const exercise = (patch: Record<string, string> = {}) => ({ key: 'e', name: 'Kniebeuge', sets: '3', reps: '8-10', load: '60 kg', rest: '90 s', note: '', ...patch })
 const draft = (patch: Partial<PlanDraft> = {}): PlanDraft => ({
@@ -66,6 +66,27 @@ describe('parsePlanInput', () => {
 
   it('ein Plan ohne Tage ist gültig', () => {
     expect(parsePlanInput(draft({ days: [] }))).toMatchObject({ ok: true, value: { days: [] } })
+  })
+})
+
+describe('Größe des Plans (wie das Backend: JSON der Tage in UTF-8-Bytes ≤ 200000)', () => {
+  it('planDaysBytes zählt wie Pythons json.dumps(ensure_ascii=False, separators=(", ", ": "))', () => {
+    // Referenzwert aus Python für genau diese Tage: 142 Bytes.
+    expect(planDaysBytes([{ name: 'Tag 1', exercises: [{ name: 'Kniebeuge ä "x"', sets: 3, reps: null, load: '70 kg', rest: null, note: 'a\nb €' }] }])).toBe(142)
+  })
+
+  const bigDays = (perDay: number, note: string) => Array.from({ length: PLAN_LIMITS.days }, (_, i) => ({
+    key: `d${i}`, name: `Tag ${i + 1}`,
+    exercises: Array.from({ length: perDay }, (_, j) => ({ key: `e${i}-${j}`, name: 'n'.repeat(120), sets: '', reps: '', load: '', rest: '', note })),
+  }))
+
+  it('zu großer Plan: eigener Text am Feld days', () => {
+    expect(PLAN_TOO_LARGE).toBe('Der Plan ist zu groß. Bitte Notizen kürzen oder Übungen entfernen.')
+    expect(parsePlanInput(draft({ days: bigDays(25, 'ä'.repeat(300)) }))).toEqual({ ok: false, errors: { days: PLAN_TOO_LARGE } })
+  })
+
+  it('zählt Bytes, nicht Zeichen: dieselbe Länge in ASCII passt', () => {
+    expect(parsePlanInput(draft({ days: bigDays(25, 'a'.repeat(300)) })).ok).toBe(true)
   })
 })
 

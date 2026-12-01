@@ -11,6 +11,24 @@ export const PLAN_LIMITS = {
   title: 200, notes: 4000, days: 14, dayName: 80, exercises: 30, exerciseName: 120, setsMin: 1, setsMax: 20, short: 30, note: 300,
 } as const
 
+/** Größengrenze der Tage im Backend (repositories/players.py _MAX_DAYS_BYTES). */
+export const PLAN_MAX_DAYS_BYTES = 200_000
+export const PLAN_TOO_LARGE = 'Der Plan ist zu groß. Bitte Notizen kürzen oder Übungen entfernen.'
+
+/** JSON text like Python's json.dumps(ensure_ascii=False, separators=(", ", ": ")), which the backend measures. */
+function pythonJson(value: unknown): string {
+  if (Array.isArray(value)) return `[${value.map(pythonJson).join(', ')}]`
+  if (value !== null && typeof value === 'object') {
+    return `{${Object.entries(value).map(([key, item]) => `${JSON.stringify(key)}: ${pythonJson(item)}`).join(', ')}}`
+  }
+  return JSON.stringify(value) ?? 'null'
+}
+
+/** UTF-8 bytes of the days as the backend counts them. */
+export function planDaysBytes(days: PlayerTrainingPlanInput['days']): number {
+  return new TextEncoder().encode(pythonJson(days)).length
+}
+
 export interface ExerciseDraft {
   /** Stable key for React lists and focus; never sent. */
   key: string
@@ -156,6 +174,7 @@ export function parsePlanInput(draft: PlanDraft): Parsed<PlayerTrainingPlanInput
   })
 
   if (Object.keys(errors).length > 0) return { ok: false, errors }
+  if (planDaysBytes(days) > PLAN_MAX_DAYS_BYTES) return { ok: false, errors: { days: PLAN_TOO_LARGE } }
   return { ok: true, value: { title, starts_on: startsOn, notes, days } }
 }
 

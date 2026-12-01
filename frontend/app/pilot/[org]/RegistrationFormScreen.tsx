@@ -12,7 +12,7 @@ import { getClubAssets } from './clubAssets'
 import { demoLegalHref } from './demoMode'
 import { submitErrorMessage } from './submitError'
 import { parentDetailsOnly, type ParentDetails } from './siblingRegistration'
-import type { ParticipantMode } from '../../lib/participantMode'
+import { PARTICIPANT_MINOR_MESSAGE, type ParticipantMode } from '../../lib/participantMode'
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
 const PHONE_RE = /^\+?[\d ]*\d[\d ]*$/
@@ -119,9 +119,22 @@ type FieldKey =
   | 'billingPostalCode'
   | 'billingCity'
 
+/** Today's date in Berlin (YYYY-MM-DD): the backend checks the age on this calendar day. */
+export function berlinToday(now: Date = new Date()): string {
+  return new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Berlin', year: 'numeric', month: '2-digit', day: '2-digit' }).format(now)
+}
+
+/** Full years on `on` (both YYYY-MM-DD). Like backend_saas age_on_date: born on 29.02., a year older on 28.02. in non-leap years. */
+function ageOn(birth: string, on: string): number {
+  const year = Number(on.slice(0, 4))
+  const leap = (year % 4 === 0 && year % 100 !== 0) || year % 400 === 0
+  const birthday = birth.slice(5, 10) === '02-29' && !leap ? '02-28' : birth.slice(5, 10)
+  return year - Number(birth.slice(0, 4)) - (on.slice(5, 10) < birthday ? 1 : 0)
+}
+
 // One source for blur feedback, progress and submit validation.
-// `self`: participants book for themselves, so there is no parent name to check.
-export function validateForm(form: FormState, training = false, needsAddress = false, self = false): Partial<Record<FieldKey, string>> {
+// `self`: participants book for themselves, so there is no parent name to check, and they must be adults.
+export function validateForm(form: FormState, training = false, needsAddress = false, self = false, today: string = berlinToday()): Partial<Record<FieldKey, string>> {
   const bad: Partial<Record<FieldKey, string>> = {}
   const childFirst = form.childFirstName.trim()
   const childLast = form.childLastName.trim()
@@ -129,7 +142,9 @@ export function validateForm(form: FormState, training = false, needsAddress = f
   else { const problem = nameProblem(childFirst); if (problem) bad.childFirstName = problem }
   if (!childLast) bad.childLastName = 'Bitte tragen Sie den Nachnamen ein.'
   else { const problem = nameProblem(childLast); if (problem) bad.childLastName = problem }
-  if (parseGermanDate(form.childBirthDate) === null) bad.childBirthDate = 'Bitte im Format TT.MM.JJJJ.'
+  const birth = parseGermanDate(form.childBirthDate)
+  if (birth === null) bad.childBirthDate = 'Bitte im Format TT.MM.JJJJ.'
+  else if (self && ageOn(birth, today) < 18) bad.childBirthDate = PARTICIPANT_MINOR_MESSAGE
   const parentName = form.parentName.trim()
   if (self) { /* booker = participant, names come from section 1 */ }
   else if (!parentName.includes(' ')) bad.parentName = 'Bitte Vor- und Nachnamen angeben.'
@@ -490,7 +505,7 @@ export default function RegistrationFormScreen({
           if (message) fields[field] = message
         }
         // saasApi words the server's age error for parents; self-bookers are addressed directly.
-        if (self && fields.childBirthDate && /Kind/.test(fields.childBirthDate)) {
+        if (self && outcome.fieldErrorCodes?.child_birth_date === 'age_out_of_range') {
           fields.childBirthDate = 'Ihr Alter passt zum Beginn nicht zur angegebenen Altersgruppe. Bitte prüfen Sie das Geburtsdatum.'
         }
         setServerFields(fields)

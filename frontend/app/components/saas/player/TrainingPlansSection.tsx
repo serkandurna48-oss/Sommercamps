@@ -28,6 +28,12 @@ const EXERCISE_FIELDS: { field: Exclude<ExerciseField, 'name' | 'note'>; label: 
 const SUB_ROW = 'flex flex-col gap-3 rounded-[var(--cp-r-chip)] border p-3'
 const SUB_ROW_STYLE = { borderColor: 'var(--cp-line-2)' }
 const dayLabel = (day: { name: string }, index: number) => day.name.trim() || `Tag ${index + 1}`
+const LOCK_HINT_ID = 'training-plans-lock-hint'
+
+/** Draft content without the local row keys: equal snapshots mean nothing was changed. */
+const snapshot = (draft: PlanDraft) => JSON.stringify(draft, (name, value) => (name === 'key' ? undefined : value))
+const filledExercises = (day: DayDraft) =>
+  day.exercises.filter(e => [e.name, e.sets, e.reps, e.load, e.rest, e.note].some(value => value.trim() !== '')).length
 
 /**
  * Editor für einen Trainingsplan: Titel, Start, Notiz, Tage mit Übungen. Alle Felder gehören
@@ -45,6 +51,9 @@ function PlanEditor({ orgSlug, playerId, plan, onDone, onCancel }: {
   const action = plan ? updatePlanAction.bind(null, orgSlug, playerId, plan.id) : createPlanAction.bind(null, orgSlug, playerId)
   const { pending, result, submit, clearField } = useSubmit(action)
   const [draft, setDraft] = useState<PlanDraft>(() => (plan ? draftFromPlan(plan) : emptyDraft()))
+  const [initial] = useState(() => snapshot(draft))
+  const [confirmCancel, setConfirmCancel] = useState(false)
+  const [confirmDay, setConfirmDay] = useState<string | null>(null)
   const [errors, setErrors] = useState<Record<string, string>>({})
   const [checked, setChecked] = useState(false)
   const pendingFocus = useRef<string | null>(`${id}-title`)
@@ -95,8 +104,34 @@ function PlanEditor({ orgSlug, playerId, plan, onDone, onCancel }: {
 
   function removeDay(dayIndex: number) {
     pendingFocus.current = `${id}-add-day`
+    setConfirmDay(null)
     setErrors({})
     update(current => ({ ...current, days: current.days.filter((_, i) => i !== dayIndex) }))
+  }
+
+  /** A day with filled exercises asks first (inline); an empty day goes at once. */
+  function askRemoveDay(dayIndex: number) {
+    const day = draft.days[dayIndex]
+    if (filledExercises(day) === 0) return removeDay(dayIndex)
+    pendingFocus.current = fieldId(day.key, 'keep')
+    setConfirmDay(day.key)
+  }
+
+  function keepDay(dayKey: string) {
+    pendingFocus.current = fieldId(dayKey, 'remove')
+    setConfirmDay(null)
+  }
+
+  /** Unchanged draft: cancel at once. Changed draft: ask inline first, focus on the safe choice. */
+  function cancel() {
+    if (snapshot(draft) === initial) return onCancel()
+    pendingFocus.current = `${id}-keep-editing`
+    setConfirmCancel(true)
+  }
+
+  function keepEditing() {
+    pendingFocus.current = `${id}-cancel`
+    setConfirmCancel(false)
   }
 
   function addExercise(dayIndex: number) {
@@ -174,6 +209,8 @@ function PlanEditor({ orgSlug, playerId, plan, onDone, onCancel }: {
           {draft.days.map((day, dayIndex) => {
             const label = dayLabel(day, dayIndex)
             const listError = err(`days.${dayIndex}.exercises`)
+            const filled = filledExercises(day)
+            const questionId = fieldId(day.key, 'question')
             return (
               <li key={day.key}>
                 <fieldset className={SUB_ROW} style={SUB_ROW_STYLE}>
@@ -185,10 +222,22 @@ function PlanEditor({ orgSlug, playerId, plan, onDone, onCancel }: {
                           onChange={event => { const value = event.target.value; setDay(dayIndex, current => ({ ...current, name: value })); forget(`days.${dayIndex}.name`) }} />
                       </Field>
                     </div>
-                    <Button type="button" variant="danger" aria-label={`Tag ${dayIndex + 1} entfernen`} disabled={pending} onClick={() => removeDay(dayIndex)}>
+                    <Button type="button" id={fieldId(day.key, 'remove')} variant="danger" aria-label={`Tag ${dayIndex + 1} entfernen`}
+                      disabled={pending || confirmDay === day.key} onClick={() => askRemoveDay(dayIndex)}>
                       Tag entfernen
                     </Button>
                   </div>
+                  {confirmDay === day.key && (
+                    <div role="group" aria-label={`Tag ${dayIndex + 1} entfernen: Bestätigung`} className="cp-body flex flex-col gap-2" style={{ color: 'var(--cp-muted)' }}>
+                      <p id={questionId} className="cp-subheading" style={{ color: 'var(--cp-ink)' }}>
+                        {`Tag mit ${filled} ${filled === 1 ? 'Übung' : 'Übungen'} entfernen?`}
+                      </p>
+                      <div className="flex flex-wrap gap-2">
+                        <Button type="button" variant="danger" aria-describedby={questionId} disabled={pending} onClick={() => removeDay(dayIndex)}>Ja, entfernen</Button>
+                        <Button type="button" id={fieldId(day.key, 'keep')} aria-describedby={questionId} onClick={() => keepDay(day.key)}>Behalten</Button>
+                      </div>
+                    </div>
+                  )}
 
                   {listError && <FormError message={listError} />}
                   <ol className="flex flex-col gap-3">
@@ -257,17 +306,28 @@ function PlanEditor({ orgSlug, playerId, plan, onDone, onCancel }: {
         <Button type="submit" variant="secondary" disabled={pending} className="flex-1">
           {pending ? 'Wird gespeichert …' : 'Plan speichern'}
         </Button>
-        <Button type="button" disabled={pending} onClick={onCancel}>Abbrechen</Button>
+        {!confirmCancel && <Button type="button" id={`${id}-cancel`} disabled={pending} onClick={cancel}>Abbrechen</Button>}
       </div>
+      {confirmCancel && (
+        <div role="group" aria-label="Abbrechen: Bestätigung" className="cp-body flex flex-col gap-2" style={{ color: 'var(--cp-muted)' }}>
+          <p id={`${id}-discard-question`} className="cp-subheading" style={{ color: 'var(--cp-ink)' }}>Änderungen verwerfen?</p>
+          <div className="flex flex-wrap gap-2">
+            <Button type="button" variant="danger" aria-describedby={`${id}-discard-question`} disabled={pending} onClick={onCancel}>Verwerfen</Button>
+            <Button type="button" id={`${id}-keep-editing`} aria-describedby={`${id}-discard-question`} onClick={keepEditing}>Weiter bearbeiten</Button>
+          </div>
+        </div>
+      )}
     </form>
   )
 }
 
-function PlanItem({ orgSlug, playerId, plan, open, onEdit, onNotice }: {
+function PlanItem({ orgSlug, playerId, plan, open, locked, onEdit, onNotice }: {
   orgSlug: string
   playerId: string
   plan: PlayerTrainingPlan
   open: boolean
+  /** Another plan is open in the editor: editing this one would drop that draft. */
+  locked: boolean
   onEdit: () => void
   onNotice: (notice: NoticeState) => void
 }) {
@@ -306,7 +366,7 @@ function PlanItem({ orgSlug, playerId, plan, open, onEdit, onNotice }: {
           </section>
         ))}
         <div className="flex flex-wrap items-start gap-2 border-t pt-3" style={{ borderTopColor: 'var(--cp-line-2)' }}>
-          <Button type="button" onClick={onEdit}>Bearbeiten</Button>
+          <Button type="button" disabled={locked} aria-describedby={locked ? LOCK_HINT_ID : undefined} onClick={onEdit}>Bearbeiten</Button>
           <ActionForm action={deletePlanAction.bind(null, orgSlug, playerId, plan.id)} label="Löschen" pendingLabel="Wird gelöscht …" variant="danger"
             cancelLabel="Behalten"
             requireConfirm={<>
@@ -328,19 +388,32 @@ export default function TrainingPlansSection({ orgSlug, playerId, plans }: {
 }) {
   const [notice, setNotice] = useState<NoticeState | null>(null)
   const [editing, setEditing] = useState<'new' | string | null>(null)
-  const done = () => { setEditing(null); setNotice({ kind: 'ok', text: 'Trainingsplan gespeichert.' }) }
-  const cancel = () => setEditing(null)
+  const headingRef = useRef<HTMLHeadingElement>(null)
+  const focusHeading = useRef(false)
+  useEffect(() => {
+    if (!focusHeading.current || editing !== null) return
+    focusHeading.current = false
+    headingRef.current?.focus()
+  })
+  const close = () => { focusHeading.current = true; setEditing(null) }
+  const done = () => { close(); setNotice({ kind: 'ok', text: 'Trainingsplan gespeichert.' }) }
+  const cancel = close
+  const locked = editing !== null
 
   return (
     <section className="flex min-w-0 flex-col gap-3" aria-labelledby="training-plans-heading">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 id="training-plans-heading" className="cp-heading" style={{ color: 'var(--cp-ink)' }}>
+        <h2 id="training-plans-heading" ref={headingRef} tabIndex={-1} className="cp-heading" style={{ color: 'var(--cp-ink)' }}>
           Trainingspläne <span className="cp-chip align-middle" style={{ color: 'var(--cp-muted)' }}>{plans.length}</span>
         </h2>
         {editing !== 'new' && plans.length > 0 && (
-          <Button type="button" onClick={() => { setNotice(null); setEditing('new') }}>Plan anlegen</Button>
+          <Button type="button" disabled={locked} aria-describedby={locked ? LOCK_HINT_ID : undefined}
+            onClick={() => { setNotice(null); setEditing('new') }}>Plan anlegen</Button>
         )}
       </div>
+      {locked && (
+        <p id={LOCK_HINT_ID} className="cp-chip" style={{ color: 'var(--cp-muted)' }}>Erst den offenen Plan speichern oder abbrechen.</p>
+      )}
       <Notice notice={notice} />
       {editing === 'new' && <PlanEditor orgSlug={orgSlug} playerId={playerId} plan={null} onDone={done} onCancel={cancel} />}
       {plans.length === 0 ? (
@@ -356,7 +429,7 @@ export default function TrainingPlansSection({ orgSlug, playerId, plans }: {
             <li key={plan.id} data-plan-id={plan.id}>
               {editing === plan.id
                 ? <PlanEditor orgSlug={orgSlug} playerId={playerId} plan={plan} onDone={done} onCancel={cancel} />
-                : <PlanItem orgSlug={orgSlug} playerId={playerId} plan={plan} open={index === 0} onEdit={() => { setNotice(null); setEditing(plan.id) }} onNotice={setNotice} />}
+                : <PlanItem orgSlug={orgSlug} playerId={playerId} plan={plan} open={index === 0} locked={locked} onEdit={() => { setNotice(null); setEditing(plan.id) }} onNotice={setNotice} />}
             </li>
           ))}
         </ol>

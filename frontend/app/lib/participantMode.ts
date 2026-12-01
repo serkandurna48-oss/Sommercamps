@@ -9,3 +9,6 @@ export type ParticipantMode = 'guardian' | 'self'
 export function participantModeOf(org: { participant_mode?: string | null } | null | undefined): ParticipantMode {
   return org?.participant_mode === 'self' ? 'self' : 'guardian'
 }
+
+/** Selbstbucher unter 18 (am Buchungstag, Berliner Datum): Text am Geburtsdatum, client- wie serverseitig. */
+export const PARTICIPANT_MINOR_MESSAGE = 'Selbst buchen können nur Volljährige. Für Minderjährige bucht ein Elternteil.'

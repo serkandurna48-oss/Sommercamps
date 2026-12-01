@@ -237,6 +237,16 @@ describe('Wer bucht?', () => {
     expect(radios().find(radio => radio.checked)?.value).toBe('guardian')
   })
 
+  it('Option self trägt den Hinweis, dass dann nur Volljährige buchen können', async () => {
+    await render()
+    const self = radios().find(radio => radio.value === 'self')!
+    const hintId = self.getAttribute('aria-describedby')
+    expect(hintId).toBeTruthy()
+    expect(document.getElementById(hintId!)?.textContent)
+      .toBe('Dann können nur Volljährige buchen. Anmeldungen für Kinder sind nicht mehr möglich.')
+    expect(radios().find(radio => radio.value === 'guardian')!.getAttribute('aria-describedby')).toBeNull()
+  })
+
   it('zeigt den gespeicherten Modus und sendet den gewählten Wert beim Speichern', async () => {
     await act(() => root.render(<OrganizationConfigForm orgSlug="review" org={{ ...org, participant_mode: 'self' }} />))
     expect(radios().find(radio => radio.checked)?.value).toBe('self')

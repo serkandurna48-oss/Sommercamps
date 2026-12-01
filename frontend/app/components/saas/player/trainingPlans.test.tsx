@@ -182,6 +182,10 @@ describe('Trainingsplan-Editor (interaktiv)', () => {
     })
     expect(editor()).toBeNull()
     expect(section().querySelector('[role="status"]')?.textContent).toContain('Trainingsplan gespeichert.')
+    // K5: focus returns to the section heading.
+    const heading = document.getElementById('training-plans-heading')!
+    expect(heading.getAttribute('tabindex')).toBe('-1')
+    expect(document.activeElement).toBe(heading)
   })
 
   it('zeigt Prüffehler am Feld, ruft die Aktion nicht auf und setzt den Fokus auf das erste Feld', async () => {
@@ -227,6 +231,7 @@ describe('Trainingsplan-Editor (interaktiv)', () => {
     expect(byLabel(editor()!, 'Übung', 2).value).toBe('Kniebeuge')
     await click(button(editor()!, 'Abbrechen'))
     expect(editor()).toBeNull()
+    expect(document.activeElement).toBe(document.getElementById('training-plans-heading'))
     await click(button(item(), 'Bearbeiten'))
     await setValue(byLabel(editor()!, 'Titel'), 'Kraft Block B2')
     await click(button(editor()!, 'Übung 2 von Oberkörper entfernen'))
@@ -236,6 +241,79 @@ describe('Trainingsplan-Editor (interaktiv)', () => {
     expect(sent.title).toBe('Kraft Block B2')
     expect(sent.days[0].exercises.map((e: { name: string }) => e.name)).toEqual(['Bankdrücken'])
     expect(sent.days[1].exercises[0]).toMatchObject({ name: 'Kniebeuge', sets: '5', load: '90 kg' })
+  })
+
+  it('offener Editor sperrt „Bearbeiten“ anderer Pläne und „Plan anlegen“ mit Hinweis', async () => {
+    await act(() => root.render(screen()))
+    const item = (id: string) => section().querySelector(`[data-plan-id="${id}"]`)!
+    await click(button(item('tp2'), 'Bearbeiten'))
+    const other = button(item('tp1'), 'Bearbeiten') as HTMLButtonElement
+    const create = button(section(), 'Plan anlegen') as HTMLButtonElement
+    for (const locked of [other, create]) {
+      expect(locked.disabled).toBe(true)
+      const hint = document.getElementById(locked.getAttribute('aria-describedby') ?? '')
+      expect(hint?.textContent).toBe('Erst den offenen Plan speichern oder abbrechen.')
+    }
+    await click(button(editor()!, 'Abbrechen'))
+    expect((button(item('tp1'), 'Bearbeiten') as HTMLButtonElement).disabled).toBe(false)
+    expect((button(section(), 'Plan anlegen') as HTMLButtonElement).disabled).toBe(false)
+    expect(section().textContent).not.toContain('Erst den offenen Plan speichern oder abbrechen.')
+  })
+
+  it('Abbrechen bei geändertem Entwurf fragt inline nach: Weiter bearbeiten behält, Verwerfen schließt', async () => {
+    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(true)
+    await act(() => root.render(screen()))
+    await click(button(section().querySelector('[data-plan-id="tp2"]')!, 'Bearbeiten'))
+    await setValue(byLabel(editor()!, 'Titel'), 'Kraft Block B neu')
+    await click(button(editor()!, 'Abbrechen'))
+    expect(editor()).not.toBeNull()
+    expect(editor()!.textContent).toContain('Änderungen verwerfen?')
+    expect(document.activeElement).toBe(button(editor()!, 'Weiter bearbeiten'))
+    await click(button(editor()!, 'Weiter bearbeiten'))
+    expect(editor()!.textContent).not.toContain('Änderungen verwerfen?')
+    expect(byLabel(editor()!, 'Titel').value).toBe('Kraft Block B neu')
+    expect(document.activeElement).toBe(button(editor()!, 'Abbrechen'))
+    await click(button(editor()!, 'Abbrechen'))
+    await click(button(editor()!, 'Verwerfen'))
+    expect(editor()).toBeNull()
+    expect(document.activeElement).toBe(document.getElementById('training-plans-heading'))
+    expect(confirm).not.toHaveBeenCalled()
+    expect(updatePlanAction).not.toHaveBeenCalled()
+  })
+
+  it('„Tag entfernen“ fragt bei Übungen mit Inhalt nach, leerer Tag geht sofort', async () => {
+    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(true)
+    await act(() => root.render(screen()))
+    await click(button(section().querySelector('[data-plan-id="tp2"]')!, 'Bearbeiten'))
+    await click(button(editor()!, 'Tag 1 entfernen'))
+    expect(byLabel(editor()!, 'Name des Tages', 0).value).toBe('Oberkörper')
+    expect(editor()!.textContent).toContain('Tag mit 2 Übungen entfernen?')
+    expect(document.activeElement).toBe(button(editor()!, 'Behalten'))
+    await click(button(editor()!, 'Behalten'))
+    expect(editor()!.textContent).not.toContain('Übungen entfernen?')
+    expect(document.activeElement).toBe(button(editor()!, 'Tag 1 entfernen'))
+    await click(button(editor()!, 'Tag 2 entfernen'))
+    expect(editor()!.textContent).toContain('Tag mit 1 Übung entfernen?')
+    await click(button(editor()!, 'Ja, entfernen'))
+    expect(byLabel(editor()!, 'Name des Tages', 1)).toBeNull()
+    expect(byLabel(editor()!, 'Name des Tages', 0).value).toBe('Oberkörper')
+    // A new day has only an empty exercise row: removed at once.
+    await click(button(editor()!, 'Tag hinzufügen'))
+    await click(button(editor()!, 'Tag 2 entfernen'))
+    expect(byLabel(editor()!, 'Name des Tages', 1)).toBeNull()
+    expect(confirm).not.toHaveBeenCalled()
+  })
+
+  it('zu großer Plan: eigener Hinweis, keine Aktion', async () => {
+    await act(() => root.render(screen(record({ training_plans: [plan({
+      days: Array.from({ length: 14 }, (_, i) => ({ name: `Tag ${i + 1}`, exercises: Array.from({ length: 25 }, () => (
+        { name: 'n'.repeat(120), sets: null, reps: null, load: null, rest: null, note: 'ä'.repeat(300) })) })),
+    })] }))))
+    await click(button(section().querySelector('[data-plan-id="tp2"]')!, 'Bearbeiten'))
+    await submit()
+    expect(updatePlanAction).not.toHaveBeenCalled()
+    expect([...editor()!.querySelectorAll('[role="alert"]')].map(el => el.textContent))
+      .toContain('Der Plan ist zu groß. Bitte Notizen kürzen oder Übungen entfernen.')
   })
 
   it('Löschen fragt inline nach (kein Browser-Dialog) und meldet das Ergebnis', async () => {

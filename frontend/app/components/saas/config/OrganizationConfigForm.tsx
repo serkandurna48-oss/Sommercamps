@@ -239,18 +239,27 @@ export default function OrganizationConfigForm({
             Bestimmt das Anmeldeformular: Bei Erwachsenen gibt es kein Feld für Eltern, und die Texte sprechen die Teilnehmenden direkt an.
           </p>
           {PARTICIPANT_MODES.map(option => (
-            <label key={option.value} htmlFor={`${modeId}-${option.value}`} className="cp-body flex min-h-[44px] cursor-pointer items-center gap-3" style={{ color: 'var(--cp-ink)' }}>
-              <input
-                id={`${modeId}-${option.value}`}
-                type="radio"
-                name="participant_mode"
-                value={option.value}
-                checked={participantMode === option.value}
-                onChange={() => setParticipantMode(option.value)}
-                className="cp-focus h-5 w-5 shrink-0"
-              />
-              <span>{option.label}</span>
-            </label>
+            <div key={option.value} className="flex flex-col gap-1">
+              <label htmlFor={`${modeId}-${option.value}`} className="cp-body flex min-h-[44px] cursor-pointer items-center gap-3" style={{ color: 'var(--cp-ink)' }}>
+                <input
+                  id={`${modeId}-${option.value}`}
+                  type="radio"
+                  name="participant_mode"
+                  value={option.value}
+                  checked={participantMode === option.value}
+                  onChange={() => setParticipantMode(option.value)}
+                  aria-describedby={option.value === 'self' ? `${modeId}-self-hint` : undefined}
+                  className="cp-focus h-5 w-5 shrink-0"
+                />
+                <span>{option.label}</span>
+              </label>
+              {option.value === 'self' && (
+                // The server refuses self bookings by minors: say so before the switch is saved.
+                <p id={`${modeId}-self-hint`} className="cp-chip pl-8" style={{ color: 'var(--cp-muted)' }}>
+                  Dann können nur Volljährige buchen. Anmeldungen für Kinder sind nicht mehr möglich.
+                </p>
+              )}
+            </div>
           ))}
         </fieldset>
 

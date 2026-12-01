@@ -165,7 +165,8 @@ it('Eltern-Modus (Standard und ausdrücklich): Elternfeld, Geschwister-Auswahl u
 
 it('Selbstbucher: Altersfehler des Servers (Backend englisch, Client „Kind“) erscheint ohne „Kind“', async () => {
   vi.mocked(submitRegistration).mockResolvedValueOnce({ ok: false, status: 422, detail: 'x',
-    fieldErrors: { child_birth_date: 'Das Alter Ihres Kindes passt zum Campbeginn nicht zur angegebenen Altersgruppe.' } } as never)
+    fieldErrors: { child_birth_date: 'Das Alter Ihres Kindes passt zum Campbeginn nicht zur angegebenen Altersgruppe.' },
+    fieldErrorCodes: { child_birth_date: 'age_out_of_range' } } as never)
   let nodes = render({ mode: 'self' })
   fillSelf(nodes)
   nodes = render({ mode: 'self' })
@@ -174,4 +175,62 @@ it('Selbstbucher: Altersfehler des Servers (Backend englisch, Client „Kind“)
   expect(byId(nodes, 'child_birth_date')?.props['aria-invalid']).toBe(true)
   expect(allText(nodes)).toContain('Ihr Alter passt')
   expect(allText(nodes)).not.toMatch(/Kind/)
+})
+
+const MINOR = 'Selbst buchen können nur Volljährige. Für Minderjährige bucht ein Elternteil.'
+
+it('Selbstbucher: Server lehnt Minderjährige ab (participant_minor) → Text am Geburtsdatum', async () => {
+  vi.mocked(submitRegistration).mockResolvedValueOnce({ ok: false, status: 422, detail: 'x',
+    fieldErrors: { child_birth_date: MINOR }, fieldErrorCodes: { child_birth_date: 'participant_minor' } } as never)
+  let nodes = render({ mode: 'self' })
+  fillSelf(nodes)
+  nodes = render({ mode: 'self' })
+  await submit(nodes)
+  nodes = render({ mode: 'self' })
+  expect(byId(nodes, 'child_birth_date')?.props['aria-invalid']).toBe(true)
+  expect(byId(nodes, 'err-child-birth-date')?.props.children).toBe(MINOR)
+})
+
+it('Selbstbucher: unter 18 am heutigen Tag → Feldfehler am Geburtsdatum, kein Absenden', async () => {
+  vi.useFakeTimers({ toFake: ['Date'] })
+  vi.setSystemTime(new Date('2026-12-01T10:00:00Z'))
+  try {
+    let nodes = render({ mode: 'self' })
+    fillSelf(nodes)
+    change(byId(nodes, 'child_birth_date')!, '02.12.2008') // 18 erst morgen
+    nodes = render({ mode: 'self' })
+    await submit(nodes)
+    nodes = render({ mode: 'self' })
+    expect(submitRegistration).not.toHaveBeenCalled()
+    expect(byId(nodes, 'child_birth_date')?.props['aria-invalid']).toBe(true)
+    expect(byId(nodes, 'err-child-birth-date')?.props.children).toBe(MINOR)
+  } finally {
+    vi.useRealTimers()
+  }
+})
+
+it('Selbstbucher: genau 18 am heutigen Tag (Berliner Datum) → Absenden', async () => {
+  vi.useFakeTimers({ toFake: ['Date'] })
+  // 23:30 UTC am 30.11. ist in Berlin schon der 01.12.
+  vi.setSystemTime(new Date('2026-11-30T23:30:00Z'))
+  try {
+    let nodes = render({ mode: 'self' })
+    fillSelf(nodes)
+    change(byId(nodes, 'child_birth_date')!, '01.12.2008')
+    nodes = render({ mode: 'self' })
+    await submit(nodes)
+    expect(submitRegistration).toHaveBeenCalledTimes(1)
+  } finally {
+    vi.useRealTimers()
+  }
+})
+
+it('Eltern-Modus: minderjähriges Kind wird ohne Altersfehler abgesendet (unverändert)', async () => {
+  let nodes = render({ mode: 'guardian' })
+  fillSelf(nodes)
+  change(byId(nodes, 'parent_name')!, 'Eva Beispiel')
+  change(byId(nodes, 'child_birth_date')!, '01.02.2015')
+  nodes = render({ mode: 'guardian' })
+  await submit(nodes)
+  expect(submitRegistration).toHaveBeenCalledTimes(1)
 })

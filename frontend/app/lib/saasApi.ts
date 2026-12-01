@@ -12,6 +12,7 @@
  */
 
 import { trainingConflictKind, type TrainingConflict } from './trainingFormat'
+import { PARTICIPANT_MINOR_MESSAGE } from './participantMode'
 
 function baseUrl(): string {
   return process.env.NEXT_PUBLIC_SAAS_API_URL ?? 'http://localhost:8000'
@@ -202,9 +203,18 @@ export async function fetchTrainingOffer(orgSlug: string, offerSlug: string): Pr
   return res.json() as Promise<TrainingOfferDetail>
 }
 
+export { PARTICIPANT_MINOR_MESSAGE }
+
+/** Woran ein Feldfehler erkannt wurde: das Formular wählt damit seinen Text, ohne Texte zu vergleichen. */
+export type RegistrationFieldErrorCode = 'age_out_of_range' | 'participant_minor'
+
 export type SubmitRegistrationResult =
   | { ok: true; data: RegistrationCreated }
-  | { ok: false; status: number; detail: string; conflict?: TrainingConflict; fieldErrors?: Partial<Record<keyof RegistrationCreateInput, string>> }
+  | {
+      ok: false; status: number; detail: string; conflict?: TrainingConflict
+      fieldErrors?: Partial<Record<keyof RegistrationCreateInput, string>>
+      fieldErrorCodes?: Partial<Record<keyof RegistrationCreateInput, RegistrationFieldErrorCode>>
+    }
 
 export async function submitRegistration(
   orgSlug: string,
@@ -238,8 +248,15 @@ export async function submitRegistration(
       }
       if (Object.keys(fieldErrors).length === 0) fieldErrors.parent_street = BILLING_ADDRESS_REQUIRED_DETAIL
     }
+    const fieldErrorCodes: Partial<Record<keyof RegistrationCreateInput, RegistrationFieldErrorCode>> = {}
     if (body?.detail === "Child's age does not meet this camp's age requirements") {
       fieldErrors.child_birth_date = 'Das Alter Ihres Kindes passt zum Campbeginn nicht zur angegebenen Altersgruppe.'
+      fieldErrorCodes.child_birth_date = 'age_out_of_range'
+    }
+    if (res.status === 422 && body?.detail?.code === 'participant_minor') {
+      // Own constant, not the server text: raw upstream text is never shown.
+      fieldErrors.child_birth_date = PARTICIPANT_MINOR_MESSAGE
+      fieldErrorCodes.child_birth_date = 'participant_minor'
     }
     const detail = Object.keys(fieldErrors).length > 0
       ? 'Bitte prüfen Sie die markierten Angaben.'
@@ -252,6 +269,7 @@ export async function submitRegistration(
           : 'Die Anmeldung konnte nicht gespeichert werden. Bitte versuchen Sie es erneut.'
     return {
       ok: false, status: res.status, detail, fieldErrors,
+      ...(Object.keys(fieldErrorCodes).length > 0 ? { fieldErrorCodes } : {}),
       ...(res.status === 409 ? { conflict: trainingConflictKind(body?.detail) } : {}),
     }
   }

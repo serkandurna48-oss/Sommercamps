@@ -54,7 +54,8 @@ def test_delete_player_record_removes_everything_and_unlinks_cancelled_bookings(
     assert response.status_code == 204
     assert _counts(cursor, tenant) == {"players": 0, "player_notes": 0, "player_goals": 0, "player_measurements": 0}
     assert audit[0]["action"] == "player.deleted"
-    assert audit[0]["metadata"] == {"notes": 0, "goals": 1, "measurements": 1, "anonymized_bookings": 1}
+    assert audit[0]["metadata"] == {"notes": 0, "goals": 1, "measurements": 1, "training_plans": 0,
+                                     "anonymized_bookings": 1}
     assert audit[0]["target_id"] == str(player_id)
 
 

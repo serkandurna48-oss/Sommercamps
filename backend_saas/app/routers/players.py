@@ -1,6 +1,6 @@
 """
 Admin API for player records (Spielerakte): players, internal training notes,
-goals and measurements.
+goals, measurements and training plans.
 
 Child data (performance and mental notes): admin only (`require_org_access`),
 organization resolved from the slug server-side, every repository call filters
@@ -121,6 +121,31 @@ class MeasurementOut(BaseModel):
     updated_at: datetime
 
 
+class ExerciseOut(BaseModel):
+    name: str
+    sets: Optional[int] = None
+    reps: Optional[str] = None
+    load: Optional[str] = None
+    rest: Optional[str] = None
+    note: Optional[str] = None
+
+
+class PlanDayOut(BaseModel):
+    name: str
+    exercises: list[ExerciseOut]
+
+
+class PlanOut(BaseModel):
+    id: UUID
+    player_id: UUID
+    title: str
+    starts_on: Optional[date] = None
+    notes: Optional[str] = None
+    days: list[PlanDayOut]
+    created_at: datetime
+    updated_at: datetime
+
+
 class MetricOut(BaseModel):
     metric: str
     unit: str
@@ -133,6 +158,7 @@ class PlayerDetailOut(BaseModel):
     goals: list[GoalOut]
     measurements: list[MeasurementOut]  # newest first (measured_on desc)
     metrics: list[MetricOut]  # standard metrics with their fixed units
+    training_plans: list[PlanOut]  # newest first (created_at desc)
 
 
 # ---------------------------------------------------------------- helpers
@@ -180,8 +206,9 @@ def _prepare(data: dict, *, dates: dict[str, bool], uuids: tuple[str, ...] = ())
     return out
 
 
-def _call(func, *args, **fields):
-    """Runs a repository write; maps validation/reference errors to 422 (field only)."""
+def _call(func, /, *args, **fields):
+    """Runs a repository write; maps validation/reference errors to 422 (field only).
+    Positional-only `func`, so a body key named "func" stays a plain (unknown) field."""
     try:
         return func(*args, **fields)
     except repo.PlayerValidationError as exc:
@@ -257,12 +284,13 @@ def get_player(organization_slug: str, player_id: UUID, auth: AuthContext = Depe
         goals=[GoalOut(**r) for r in repo.list_goals(org_id, player_id)],
         measurements=[_measurement(r) for r in repo.list_measurements(org_id, player_id)],
         metrics=[MetricOut(metric=k, unit=v) for k, v in repo.STANDARD_METRICS.items()],
+        training_plans=[PlanOut(**r) for r in repo.list_training_plans(org_id, player_id)],
     )
 
 
 @router.delete(_BASE + "/{player_id}", status_code=204)
 def delete_player(organization_slug: str, player_id: UUID, auth: AuthContext = Depends(require_org_access)) -> Response:
-    """Deletes the whole player record (notes, goals, measurements). 409
+    """Deletes the whole player record (notes, goals, measurements, training plans). 409
     `player_has_active_registrations` while a booking is still active. The
     audit entry carries counts only, no personal data."""
     organization = require_organization(organization_slug)
@@ -401,4 +429,43 @@ def delete_measurement(
     if not repo.delete_measurement(organization["id"], player_id, measurement_id):
         raise HTTPException(status_code=404, detail="Measurement not found")
     _audit(auth, organization, "player_measurement.deleted", "player_measurement", measurement_id, player_id)
+    return Response(status_code=204)
+
+
+# ---------------------------------------------------------------- training plans
+
+_PLAN_DATES = {"starts_on": True}
+
+
+@router.post(_BASE + "/{player_id}/training-plans", response_model=PlanOut, status_code=status.HTTP_201_CREATED)
+def create_training_plan(
+    organization_slug: str, player_id: UUID, auth: AuthContext = Depends(require_org_access), data: dict = Depends(_json_body),
+) -> dict:
+    organization = require_organization(organization_slug)
+    _player_or_404(organization, player_id)
+    row = _call(repo.create_training_plan, organization["id"], player_id, **_prepare(data, dates=_PLAN_DATES))
+    _audit(auth, organization, "player_training_plan.created", "player_training_plan", row["id"], player_id)
+    return row
+
+
+@router.patch(_BASE + "/{player_id}/training-plans/{plan_id}", response_model=PlanOut)
+def update_training_plan(
+    organization_slug: str, player_id: UUID, plan_id: UUID, auth: AuthContext = Depends(require_org_access), data: dict = Depends(_json_body),
+) -> dict:
+    organization = require_organization(organization_slug)
+    row = _call(repo.update_training_plan, organization["id"], player_id, plan_id, **_prepare(data, dates=_PLAN_DATES))
+    if row is None:
+        raise HTTPException(status_code=404, detail="Training plan not found")
+    _audit(auth, organization, "player_training_plan.updated", "player_training_plan", plan_id, player_id)
+    return row
+
+
+@router.delete(_BASE + "/{player_id}/training-plans/{plan_id}", status_code=204)
+def delete_training_plan(
+    organization_slug: str, player_id: UUID, plan_id: UUID, auth: AuthContext = Depends(require_org_access)
+) -> Response:
+    organization = require_organization(organization_slug)
+    if not repo.delete_training_plan(organization["id"], player_id, plan_id):
+        raise HTTPException(status_code=404, detail="Training plan not found")
+    _audit(auth, organization, "player_training_plan.deleted", "player_training_plan", plan_id, player_id)
     return Response(status_code=204)

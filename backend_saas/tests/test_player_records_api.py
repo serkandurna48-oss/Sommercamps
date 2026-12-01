@@ -179,7 +179,8 @@ def test_detail_shape_and_ordering(ctx):
     cl.post(f"{b}/{pid}/measurements", headers=h, json={"measured_on": "2027-02-01", "metric": "sprint_10m", "value": "2.0"})
     cl.post(f"{b}/{pid}/goals", headers=h, json={"title": "Ziel", "area": "athletik", "target_date": "2027-06-01"})
     d = cl.get(f"{b}/{pid}", headers=h).json()
-    assert set(d) == {"player", "bookings", "notes", "goals", "measurements", "metrics"}
+    assert set(d) == {"player", "bookings", "notes", "goals", "measurements", "metrics", "training_plans"}
+    assert d["training_plans"] == []
     assert set(d["player"]) == {"id", "first_name", "last_name", "birth_date", "age", "is_member"}
     assert [n["body"] for n in d["notes"]] == ["neu", "alt"]
     assert set(d["notes"][0]) == {"id", "player_id", "camp_id", "note_date", "focus", "body", "rating",

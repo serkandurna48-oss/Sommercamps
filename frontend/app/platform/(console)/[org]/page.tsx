@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
-import Button, { ButtonLink } from '../../../components/saas/ui/Button'
+import Button from '../../../components/saas/ui/Button'
 import { notFound, redirect } from 'next/navigation'
 import { getValidAccessToken } from '../../../lib/supabaseServer'
 import { fetchCampsAdmin, fetchFeeMonthAdmin, fetchFeeRulesAdmin, fetchOrganizationAdmin, fetchOrganizationMembersAdmin, fetchPayoutsAdmin, fetchStripePaymentStatusAdmin } from '../../../lib/saasAdminApi'
@@ -16,8 +16,9 @@ import { feeMonthSummary, formatFeeRule, formatStripeStatus, resolveFeeMonth } f
 import ModulesForm from './ModulesForm'
 import { orgModules } from '../../../lib/orgModules'
 import ReviewBox from './ReviewBox'
+import OrgDetailActions from './OrgDetailActions'
 import { computeSetupSteps, setupProgressCount } from '../../setupProgress'
-import { isPubliclyServed, publicReachBlocker } from '../../../lib/publicReach'
+import { publicReachBlocker } from '../../../lib/publicReach'
 
 /** Ohne das erbt diese Seite den Layout-Titel "CampsPilot Plattform" —
  * gleicher Tab-Titel egal welchen Verein man sich gerade ansieht
@@ -101,12 +102,7 @@ export default async function PlatformOrgDetailPage({ params, searchParams }: {
             {org.contact_person_name ? ` · Ansprechpartner: ${org.contact_person_name}` : ''}
           </p>
         </div>
-        <div className="flex flex-wrap gap-2">
-          <ButtonLink href={`/pilot/${org.slug}/dashboard`} variant="primary">Vereinsverwaltung öffnen</ButtonLink>
-          <ButtonLink href={`/pilot/${org.slug}/konfiguration`}>Bearbeiten</ButtonLink>
-          <ButtonLink href={`/platform/${org.slug}/preview`}>Vorschau</ButtonLink>
-          {isPubliclyServed(org) && <ButtonLink href={`/pilot/${org.slug}`}>Öffentliche Seite</ButtonLink>}
-        </div>
+        <OrgDetailActions org={org} />
       </div>
 
       <div className="mb-8">

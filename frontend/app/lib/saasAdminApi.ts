@@ -91,6 +91,8 @@ export interface OrganizationAdmin {
   modules?: string[]
   /** Wer bucht: Eltern (guardian, Standard) oder Teilnehmende selbst (self). */
   participant_mode?: 'guardian' | 'self'
+  /** Eigene Website des Anbieters (nur https://); null/fehlt = kein Link. */
+  website_url?: string | null
 }
 
 export interface RegistrationAdmin {
@@ -301,6 +303,8 @@ export interface OrganizationConfigUpdate {
   registration_questions?: RegistrationQuestion[]
   /** Wer bucht: Eltern (guardian) oder Teilnehmende selbst (self). */
   participant_mode?: 'guardian' | 'self'
+  /** Eigene Website (nur https://); null löscht den Link. */
+  website_url?: string | null
 }
 
 /** Internal contract notes may only be changed by platform owners. */

@@ -17,6 +17,7 @@ import RegistrationQuestionsBuilder from './RegistrationQuestionsBuilder'
 import BrandPreview, { previewTheme } from '../brand/BrandPreview'
 import ColorField, { normalizeHex } from '../brand/ColorField'
 import { isAllowedImageUrl } from '../../../lib/imageUrl'
+import { isValidWebsiteUrl } from '../../../lib/websiteUrl'
 
 const _URL_FIELDS = ['logo_url', 'hero_image_url', 'trainer_image_url'] as const
 type _UrlField = typeof _URL_FIELDS[number]
@@ -28,6 +29,7 @@ type ParticipantModeValue = typeof PARTICIPANT_MODES[number]['value']
 const modeOf = (org: OrganizationAdmin): ParticipantModeValue => (org.participant_mode === 'self' ? 'self' : 'guardian')
 
 const _URL_ERROR_MSG = 'Bitte eine https-Adresse oder einen Pfad wie /clubs/verein/logo.png eintragen.'
+const _WEBSITE_ERROR_MSG = 'Bitte die vollständige Adresse mit https:// eintragen.'
 
 export default function OrganizationConfigForm({
   orgSlug,
@@ -43,6 +45,7 @@ export default function OrganizationConfigForm({
   const [submitted, setSubmitted] = useState<Record<string, string> | null>(null)
   const [previousOrg, setPreviousOrg] = useState(org)
   const [urlErrors, setUrlErrors] = useState<Partial<Record<_UrlField, string>>>({})
+  const [websiteError, setWebsiteError] = useState<string | undefined>(undefined)
   const [participantMode, setParticipantMode] = useState<ParticipantModeValue>(modeOf(org))
   const modeId = useId()
   if (org !== previousOrg) {
@@ -54,6 +57,7 @@ export default function OrganizationConfigForm({
     setTheme(previewTheme(org.theme))
     setSubmitted(null)
     setUrlErrors({})
+    setWebsiteError(undefined)
   }
   const inputValue = (field: string, fallback: string) => submitted?.[field] ?? fallback
   // Eine Primäraktion: Veröffentlichen ist nur nach der Freigabe möglich (fehlendes
@@ -81,6 +85,12 @@ export default function OrganizationConfigForm({
       return { error: null, saved: false }
     }
     setUrlErrors({})
+    const website = String(data.get('website_url') ?? '').trim()
+    if (website && !isValidWebsiteUrl(website)) {
+      setWebsiteError(_WEBSITE_ERROR_MSG)
+      return { error: null, saved: false }
+    }
+    setWebsiteError(undefined)
     if (submittedColor && !normalizeHex(submittedColor)) return { error: null, saved: false }
     return boundAction(previous, data)
   }, { error: null, saved: false })
@@ -186,6 +196,20 @@ export default function OrganizationConfigForm({
           <p className="cp-chip" style={{ color: 'var(--cp-muted)' }}>
             Erscheinen auf der öffentlichen Vereinsseite. Leer lassen für die Standard-Gestaltung.
           </p>
+          <Field label="Eigene Website (optional)" htmlFor="website_url" hint="Vollständige Adresse mit https://" error={websiteError}>
+            <input
+              id="website_url"
+              name="website_url"
+              type="text"
+              inputMode="url"
+              autoComplete="url"
+              maxLength={500}
+              defaultValue={inputValue('website_url', org.website_url ?? '')}
+              placeholder="https://"
+              className={INPUT_CLASS}
+              style={INPUT_STYLE}
+            />
+          </Field>
           <Field label="Überschrift" htmlFor="intro_heading">
             <input
               id="intro_heading"

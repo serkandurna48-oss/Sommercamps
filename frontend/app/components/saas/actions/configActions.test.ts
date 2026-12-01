@@ -208,3 +208,27 @@ it.each([undefined, '', 'kinder'])('lässt „Wer bucht?“ weg, wenn der Wert f
   await updateOrganizationConfigAction('demo', { error: null, saved: false }, fd)
   expect(vi.mocked(updateOrganizationAdmin).mock.calls[0][2]).not.toHaveProperty('participant_mode')
 })
+
+it('sendet die eigene Website mit dem PATCH der Organisation', async () => {
+  const state = await updateOrganizationConfigAction('demo', { error: null, saved: false },
+    makeFormData({ ...BASE_FIELDS, website_url: '  https://coach.example.com  ' }))
+  expect(state.saved).toBe(true)
+  expect(vi.mocked(updateOrganizationAdmin).mock.calls[0][2].website_url).toBe('https://coach.example.com')
+})
+
+it('leeres Website-Feld löscht die Website (null)', async () => {
+  await updateOrganizationConfigAction('demo', { error: null, saved: false }, makeFormData({ ...BASE_FIELDS, website_url: '   ' }))
+  expect(vi.mocked(updateOrganizationAdmin).mock.calls[0][2].website_url).toBeNull()
+})
+
+it('lässt die Website weg, wenn das Feld nicht im Formular ist', async () => {
+  await updateOrganizationConfigAction('demo', { error: null, saved: false }, makeFormData(BASE_FIELDS))
+  expect(vi.mocked(updateOrganizationAdmin).mock.calls[0][2]).not.toHaveProperty('website_url')
+})
+
+it('lehnt eine Website ohne https:// ab, ohne zu speichern', async () => {
+  const state = await updateOrganizationConfigAction('demo', { error: null, saved: false },
+    makeFormData({ ...BASE_FIELDS, website_url: 'http://coach.example.com' }))
+  expect(state).toEqual({ error: 'Eigene Website: bitte die vollständige Adresse mit https:// eintragen.', saved: false })
+  expect(updateOrganizationAdmin).not.toHaveBeenCalled()
+})

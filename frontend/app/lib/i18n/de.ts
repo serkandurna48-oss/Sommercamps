@@ -561,4 +561,12 @@ export const publicUI = {
     { q: 'Wie erreiche ich das Camp-Team?', a: 'Die Kontaktdaten des Camp-Teams finden Sie am Ende dieser Seite.' },
     { q: 'Kommen Kinder ohne Vereinsmitgliedschaft?', a: 'Ob eine Vereinsmitgliedschaft nötig ist, steht in den Teilnahmebedingungen des Anbieters. Im Zweifel fragen Sie gerne das Camp-Team.' },
   ],
+  /** FAQ für Selbstbucher (participant_mode = self): Teilnehmende buchen für sich selbst, ohne Abholung. */
+  faqSelf: [
+    { q: 'Wie läuft die Bezahlung ab?', a: 'Die Bestätigung zeigt Ihnen, ob ein Platz reserviert ist oder Sie auf der Warteliste stehen. Bei einem reservierten Platz überweisen Sie mit dem angegebenen Verwendungszweck. Falls keine Bankdaten hinterlegt sind, meldet sich das Team zur Zahlung. Auf der Warteliste entstehen noch keine Kosten.' },
+    { q: 'Was passiert, wenn ein Camp ausgebucht ist?', a: 'Sie können sich auf die Warteliste setzen. Sobald ein Platz frei wird, rückt die nächste Person automatisch nach. Erhalten Sie einen Platz, bekommen Sie automatisch eine E-Mail mit der Bestätigung.' },
+    { q: 'Wie kann ich stornieren?', a: 'Schreiben Sie dem Team einfach eine E-Mail. Die genauen Stornobedingungen stehen in den Teilnahmebedingungen.' },
+    { q: 'Wie erreiche ich das Team?', a: 'Die Kontaktdaten finden Sie am Ende dieser Seite.' },
+    { q: 'Brauche ich eine Mitgliedschaft?', a: 'Ob eine Mitgliedschaft nötig ist, steht in den Teilnahmebedingungen des Anbieters. Im Zweifel fragen Sie gerne nach.' },
+  ],
 }

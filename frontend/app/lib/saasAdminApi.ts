@@ -89,6 +89,8 @@ export interface OrganizationAdmin {
   approved_at?: string | null
   /** Freigeschaltete Module (camps immer); fehlt das Feld: nur camps. Siehe lib/orgModules.ts. */
   modules?: string[]
+  /** Wer bucht: Eltern (guardian, Standard) oder Teilnehmende selbst (self). */
+  participant_mode?: 'guardian' | 'self'
 }
 
 export interface RegistrationAdmin {
@@ -297,6 +299,8 @@ export interface OrganizationConfigUpdate {
   site_published?: boolean
   // KV1: Verein-konfigurierbare Zusatzfragen bei der Anmeldung (max. 5).
   registration_questions?: RegistrationQuestion[]
+  /** Wer bucht: Eltern (guardian) oder Teilnehmende selbst (self). */
+  participant_mode?: 'guardian' | 'self'
 }
 
 /** Internal contract notes may only be changed by platform owners. */
@@ -1208,6 +1212,40 @@ export interface PlayerMetric {
   lower_is_better?: boolean
 }
 
+export interface PlayerTrainingExercise {
+  name: string
+  /** 1–20 oder leer. */
+  sets: number | null
+  reps: string | null
+  load: string | null
+  rest: string | null
+  note: string | null
+}
+
+export interface PlayerTrainingDay {
+  name: string
+  exercises: PlayerTrainingExercise[]
+}
+
+/** Trainingsplan der Akte (PlanOut): Tage mit Übungen, neueste Pläne zuerst. */
+export interface PlayerTrainingPlan {
+  id: string
+  player_id: string
+  title: string
+  starts_on: string | null
+  notes: string | null
+  days: PlayerTrainingDay[]
+  created_at: string
+  updated_at: string
+}
+
+export interface PlayerTrainingPlanInput {
+  title: string
+  starts_on: string | null
+  notes: string | null
+  days: PlayerTrainingDay[]
+}
+
 export interface PlayerDetail {
   player: { id: string; first_name: string; last_name: string; birth_date: string; age: number; is_member?: boolean | null }
   bookings: PlayerBooking[]
@@ -1215,6 +1253,8 @@ export interface PlayerDetail {
   goals: PlayerGoal[]
   measurements: PlayerMeasurement[]
   metrics: PlayerMetric[]
+  /** Neueste zuerst. Fehlt bei älteren Backends: dann keine Pläne. */
+  training_plans?: PlayerTrainingPlan[]
 }
 
 /** Notiz-Eingabe; Felder wie im Backend (`video_url` nur https). */
@@ -1312,6 +1352,18 @@ export async function deletePlayerRecordAdmin(orgSlug: string, playerId: string,
   if (res.status === 409) throw new PlayerRecordError('Es gibt noch aktive Buchungen. Storniere oder lösche sie zuerst.')
   if (res.status === 404) throw new PlayerRecordError('Die Spielerakte gibt es nicht mehr – lade die Seite neu.')
   if (!res.ok) throw new PlayerRecordError('Spielerakte konnte nicht gelöscht werden.')
+}
+
+export async function createPlayerTrainingPlanAdmin(orgSlug: string, playerId: string, token: string, data: PlayerTrainingPlanInput): Promise<PlayerTrainingPlan> {
+  return playerWrite(`${playerPath(orgSlug, playerId)}/training-plans`, token, 'POST', data, 'Trainingsplan konnte nicht gespeichert werden.')
+}
+
+export async function updatePlayerTrainingPlanAdmin(orgSlug: string, playerId: string, planId: string, token: string, data: Partial<PlayerTrainingPlanInput>): Promise<PlayerTrainingPlan> {
+  return playerWrite(`${playerPath(orgSlug, playerId)}/training-plans/${encodeURIComponent(planId)}`, token, 'PATCH', data, 'Trainingsplan konnte nicht gespeichert werden.')
+}
+
+export async function deletePlayerTrainingPlanAdmin(orgSlug: string, playerId: string, planId: string, token: string): Promise<void> {
+  return playerDelete(`${playerPath(orgSlug, playerId)}/training-plans/${encodeURIComponent(planId)}`, token, 'Trainingsplan konnte nicht gelöscht werden.')
 }
 
 export async function deletePlayerMeasurementAdmin(orgSlug: string, playerId: string, measurementId: string, token: string): Promise<void> {

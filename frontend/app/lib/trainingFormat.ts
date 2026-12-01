@@ -80,16 +80,21 @@ export function trainingConflictKind(detail: unknown): TrainingConflict {
   return 'unknown'
 }
 
-export function trainingSubmitErrorMessage(status: number, conflict?: TrainingConflict): string {
+export function trainingSubmitErrorMessage(status: number, conflict?: TrainingConflict, mode: 'guardian' | 'self' = 'guardian'): string {
+  const self = mode === 'self'
   if (status === 0) return 'Die Verbindung zum Server ist fehlgeschlagen; der Buchungsstatus ist unklar. Bitte prüfen Sie Ihre Verbindung und versuchen Sie es erneut.'
   if (status === 404) return 'Dieser Termin ist nicht mehr verfügbar. Bitte wählen Sie einen anderen Termin.'
   if (status === 409) {
     if (conflict === 'full') return 'Dieser Termin wurde gerade vergeben. Bitte wählen Sie einen anderen Termin.'
     if (conflict === 'past') return 'Dieser Termin ist nicht mehr buchbar. Bitte wählen Sie einen anderen Termin.'
-    if (conflict === 'duplicate') return 'Für dieses Kind liegt für diesen Termin bereits eine Buchung vor. Bitte wenden Sie sich bei Fragen an den Verein.'
+    if (conflict === 'duplicate') return self
+      ? 'Für Sie liegt für diesen Termin bereits eine Buchung vor. Bitte wenden Sie sich bei Fragen an den Anbieter.'
+      : 'Für dieses Kind liegt für diesen Termin bereits eine Buchung vor. Bitte wenden Sie sich bei Fragen an den Verein.'
     return 'Die Buchung konnte nicht abgeschlossen werden. Bitte laden Sie die Seite neu oder wenden Sie sich an den Verein.'
   }
-  if (status === 422) return 'Die Buchung konnte mit diesen Angaben nicht abgeschlossen werden. Bitte prüfen Sie Ihre Angaben, insbesondere das Alter Ihres Kindes.'
+  if (status === 422) return self
+    ? 'Die Buchung konnte mit diesen Angaben nicht abgeschlossen werden. Bitte prüfen Sie Ihre Angaben, insbesondere das Geburtsdatum.'
+    : 'Die Buchung konnte mit diesen Angaben nicht abgeschlossen werden. Bitte prüfen Sie Ihre Angaben, insbesondere das Alter Ihres Kindes.'
   if (status === 429) return 'Es wurden zu viele Buchungsversuche in kurzer Zeit gesendet. Bitte warten Sie einen Moment und versuchen Sie es erneut.'
   return 'Der Server konnte die Buchung nicht bestätigen; der Buchungsstatus ist unklar. Bitte versuchen Sie es später erneut.'
 }

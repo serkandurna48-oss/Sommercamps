@@ -20,6 +20,13 @@ import { isAllowedImageUrl } from '../../../lib/imageUrl'
 
 const _URL_FIELDS = ['logo_url', 'hero_image_url', 'trainer_image_url'] as const
 type _UrlField = typeof _URL_FIELDS[number]
+const PARTICIPANT_MODES = [
+  { value: 'guardian', label: 'Eltern buchen für ihr Kind' },
+  { value: 'self', label: 'Teilnehmer buchen selbst (Erwachsene)' },
+] as const
+type ParticipantModeValue = typeof PARTICIPANT_MODES[number]['value']
+const modeOf = (org: OrganizationAdmin): ParticipantModeValue => (org.participant_mode === 'self' ? 'self' : 'guardian')
+
 const _URL_ERROR_MSG = 'Bitte eine https-Adresse oder einen Pfad wie /clubs/verein/logo.png eintragen.'
 
 export default function OrganizationConfigForm({
@@ -36,7 +43,10 @@ export default function OrganizationConfigForm({
   const [submitted, setSubmitted] = useState<Record<string, string> | null>(null)
   const [previousOrg, setPreviousOrg] = useState(org)
   const [urlErrors, setUrlErrors] = useState<Partial<Record<_UrlField, string>>>({})
+  const [participantMode, setParticipantMode] = useState<ParticipantModeValue>(modeOf(org))
+  const modeId = useId()
   if (org !== previousOrg) {
+    setParticipantMode(modeOf(org))
     setPreviousOrg(org)
     setName(org.name)
     setLogoUrl(org.logo_url ?? '')
@@ -222,6 +232,27 @@ export default function OrganizationConfigForm({
             />
           </Field>
         </section>
+
+        <fieldset className="flex min-w-0 flex-col gap-3" data-participant-mode aria-describedby={`${modeId}-hint`}>
+          <legend className="cp-heading mb-1" style={{ color: 'var(--cp-ink)' }}>Wer bucht?</legend>
+          <p id={`${modeId}-hint`} className="cp-chip" style={{ color: 'var(--cp-muted)' }}>
+            Bestimmt das Anmeldeformular: Bei Erwachsenen gibt es kein Feld für Eltern, und die Texte sprechen die Teilnehmenden direkt an.
+          </p>
+          {PARTICIPANT_MODES.map(option => (
+            <label key={option.value} htmlFor={`${modeId}-${option.value}`} className="cp-body flex min-h-[44px] cursor-pointer items-center gap-3" style={{ color: 'var(--cp-ink)' }}>
+              <input
+                id={`${modeId}-${option.value}`}
+                type="radio"
+                name="participant_mode"
+                value={option.value}
+                checked={participantMode === option.value}
+                onChange={() => setParticipantMode(option.value)}
+                className="cp-focus h-5 w-5 shrink-0"
+              />
+              <span>{option.label}</span>
+            </label>
+          ))}
+        </fieldset>
 
         <section className="flex flex-col gap-4">
           <h3 className="cp-heading" style={{ color: 'var(--cp-ink)' }}>

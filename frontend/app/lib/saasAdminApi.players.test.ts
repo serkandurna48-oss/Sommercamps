@@ -11,6 +11,9 @@ import {
   fetchPlayersAdmin,
   updatePlayerGoalAdmin,
   updatePlayerNoteAdmin,
+  createPlayerTrainingPlanAdmin,
+  updatePlayerTrainingPlanAdmin,
+  deletePlayerTrainingPlanAdmin,
 } from './saasAdminApi'
 
 afterEach(() => vi.unstubAllGlobals())
@@ -83,4 +86,37 @@ it('Fehlertexte sind fest: 422 nennt nur das Feld, nie Eingaben oder Antwortinha
   await expect(deletePlayerNoteAdmin('ksv', 'p1', 'n1', 'tok')).rejects.toThrow('nicht gefunden')
   stubFetch(500, 'GEHEIM')
   await expect(createPlayerNoteAdmin('ksv', 'p1', 'tok', NOTE)).rejects.toThrow('Notiz konnte nicht gespeichert werden.')
+})
+
+const PLAN = {
+  title: 'Kraft Block A', starts_on: '2027-01-04', notes: null,
+  days: [{ name: 'Tag 1', exercises: [{ name: 'Kniebeuge', sets: 3, reps: '8-10', load: '60 kg', rest: '90 s', note: null }] }],
+}
+
+it('Trainingspläne: anlegen (POST), ändern (PATCH), löschen (DELETE) unter dem Spieler-Pfad', async () => {
+  let fn = stubFetch(201, { id: 'tp1', ...PLAN })
+  expect(await createPlayerTrainingPlanAdmin('ksv', 'p1', 'tok', PLAN)).toMatchObject({ id: 'tp1' })
+  expect(lastCall(fn)).toMatchObject({ init: { method: 'POST' }, body: PLAN })
+  expect(lastCall(fn).url).toMatch(/\/admin\/organizations\/ksv\/players\/p1\/training-plans$/)
+  expect(lastCall(fn).headers.Authorization).toBe('Bearer tok')
+  fn = stubFetch(200, { id: 'tp/1' })
+  await updatePlayerTrainingPlanAdmin('ksv', 'p1', 'tp/1', 'tok', { title: 'Neu' })
+  expect(lastCall(fn).url).toMatch(/\/players\/p1\/training-plans\/tp%2F1$/)
+  expect(lastCall(fn)).toMatchObject({ init: { method: 'PATCH' }, body: { title: 'Neu' } })
+  fn = stubFetch(204)
+  await deletePlayerTrainingPlanAdmin('ksv', 'p1', 'tp1', 'tok')
+  expect(lastCall(fn).init.method).toBe('DELETE')
+  expect(lastCall(fn).url).toMatch(/\/players\/p1\/training-plans\/tp1$/)
+})
+
+it('Trainingspläne: 422 nennt nur das Feld, 404 und andere Fehler feste Texte ohne Inhalt', async () => {
+  stubFetch(422, { detail: { code: 'validation_error', field: 'days', reason: 'too many days', input: 'GEHEIM-PLAN' } })
+  const error = await createPlayerTrainingPlanAdmin('ksv', 'p1', 'tok', PLAN).catch((e: unknown) => e)
+  expect(error).toBeInstanceOf(PlayerRecordError)
+  expect((error as PlayerRecordError).field).toBe('days')
+  expect((error as Error).message).toBe('Trainingsplan konnte nicht gespeichert werden. Bitte die Eingaben prüfen.')
+  stubFetch(404, { detail: 'Plan not found' })
+  await expect(updatePlayerTrainingPlanAdmin('ksv', 'p1', 'x', 'tok', { title: 'A' })).rejects.toThrow('nicht gefunden')
+  stubFetch(500, 'GEHEIM')
+  await expect(deletePlayerTrainingPlanAdmin('ksv', 'p1', 'x', 'tok')).rejects.toThrow('Trainingsplan konnte nicht gelöscht werden.')
 })

@@ -198,3 +198,25 @@ describe('BookingView', () => {
     expect(text()).toContain('später erneut')
   })
 })
+
+describe('BookingView für Selbstbucher', () => {
+  const waitlist = { status: 'waitlist' as const, self_cancel: { possible: true, reason: 'waitlist' as const, deadline: null, refund_cents: null, days: 14 } }
+  async function showSelf(data: Partial<api.BookingStatus>) {
+    vi.mocked(api.fetchBookingStatus).mockResolvedValue({ kind: 'ok', data: { ...base, ...data } })
+    await act(async () => { root.render(<BookingView orgSlug="coach" token="tok" org={{ ...contact, participant_mode: 'self' }} />) })
+  }
+
+  it('spricht die Person an: kein „Kind“ in Angaben, Warteliste und Abmeldung', async () => {
+    await showSelf(waitlist)
+    expect(text()).toContain('Name')
+    expect(text()).toContain('Sie stehen auf der Warteliste')
+    expect(text()).not.toMatch(/Kind/)
+    await act(() => button('Von der Warteliste abmelden')!.click())
+    expect(text()).not.toMatch(/Kind/)
+  })
+
+  it('Eltern-Modus bleibt beim Kind', async () => {
+    await show(waitlist)
+    expect(text()).toContain('Ihr Kind steht auf der Warteliste')
+  })
+})

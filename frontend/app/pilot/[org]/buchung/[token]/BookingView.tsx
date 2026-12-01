@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react'
 import { cancelBookingAsParent, fetchBookingStatus, type BookingStatus } from '../../../../lib/saasApi'
 import { endWithName, formatCampDateRange, formatPrice } from '../../../../lib/parentFlowFormat'
 
-type Contact = { name: string; contact_email: string; contact_phone?: string | null }
+type Contact = { name: string; contact_email: string; contact_phone?: string | null; participant_mode?: 'guardian' | 'self' }
 type Load =
   | { kind: 'loading' }
   | { kind: 'ok'; data: BookingStatus }
@@ -77,6 +77,7 @@ function NoSelfCancel({ data, org }: { data: BookingStatus; org: Contact }) {
 
 /** "Meine Buchung": status of one booking; parents cancel themselves when they paid online in time. */
 export default function BookingView({ orgSlug, token, org }: { orgSlug: string; token: string; org: Contact }) {
+  const self = org.participant_mode === 'self'
   const [load, setLoad] = useState<Load>({ kind: 'loading' })
   const [confirming, setConfirming] = useState(false)
   const [sending, setSending] = useState(false)
@@ -160,7 +161,7 @@ export default function BookingView({ orgSlug, token, org }: { orgSlug: string; 
         <dl className="booking-facts">
           <div><dt>{data.starts_at ? 'Training' : 'Camp'}</dt><dd>{data.camp_title}</dd></div>
           <div><dt>Zeitraum</dt><dd>{whenText(data)}</dd></div>
-          <div><dt>Kind</dt><dd>{data.child_first_name}</dd></div>
+          <div><dt>{self ? 'Name' : 'Kind'}</dt><dd>{data.child_first_name}</dd></div>
           <div><dt>Status</dt><dd>{isCancelled ? STATUS_LABEL.cancelled : STATUS_LABEL[data.status]}</dd></div>
           {showPayment && (
             <>
@@ -170,7 +171,7 @@ export default function BookingView({ orgSlug, token, org }: { orgSlug: string; 
           )}
         </dl>
         {data.status === 'waitlist' && !isCancelled && (
-          <p>Ihr Kind steht auf der Warteliste. Es entstehen noch keine Kosten. {org.name} meldet sich, sobald ein Platz frei wird.</p>
+          <p>{self ? 'Sie stehen' : 'Ihr Kind steht'} auf der Warteliste. Es entstehen noch keine Kosten. {org.name} meldet sich, sobald ein Platz frei wird.</p>
         )}
         {data.invoice_available && (
           <p>Ihre Rechnung wurde Ihnen per E-Mail geschickt. {`Falls sie fehlt, wenden Sie sich bitte an ${endWithName(org.name)}`}</p>
@@ -185,7 +186,7 @@ export default function BookingView({ orgSlug, token, org }: { orgSlug: string; 
           ) : confirming ? (
             <div ref={confirmRef} tabIndex={-1} role="group" aria-label="Stornierung bestätigen">
               {onWaitlist ? (
-                <p>Möchten Sie Ihr Kind wirklich von der Warteliste abmelden? Es entstehen keine Kosten.</p>
+                <p>{self ? 'Möchten Sie sich wirklich von der Warteliste abmelden? Es entstehen keine Kosten.' : 'Möchten Sie Ihr Kind wirklich von der Warteliste abmelden? Es entstehen keine Kosten.'}</p>
               ) : (
                 <p>
                   Möchten Sie die Anmeldung wirklich stornieren?
@@ -204,7 +205,7 @@ export default function BookingView({ orgSlug, token, org }: { orgSlug: string; 
           ) : (
             <>
               {onWaitlist ? (
-                <p>Sie möchten nicht mehr warten? Dann können Sie Ihr Kind hier von der Warteliste abmelden.</p>
+                <p>{self ? 'Sie möchten nicht mehr warten? Dann können Sie sich hier von der Warteliste abmelden.' : 'Sie möchten nicht mehr warten? Dann können Sie Ihr Kind hier von der Warteliste abmelden.'}</p>
               ) : (
                 <p>
                   Sie können nicht mehr teilnehmen?

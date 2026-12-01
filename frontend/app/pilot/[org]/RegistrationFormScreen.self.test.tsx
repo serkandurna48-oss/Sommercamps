@@ -162,3 +162,16 @@ it('Eltern-Modus (Standard und ausdrücklich): Elternfeld, Geschwister-Auswahl u
     expect(allText(nodes)).toContain('melde mein Kind verbindlich an')
   }
 })
+
+it('Selbstbucher: Altersfehler des Servers (Backend englisch, Client „Kind“) erscheint ohne „Kind“', async () => {
+  vi.mocked(submitRegistration).mockResolvedValueOnce({ ok: false, status: 422, detail: 'x',
+    fieldErrors: { child_birth_date: 'Das Alter Ihres Kindes passt zum Campbeginn nicht zur angegebenen Altersgruppe.' } } as never)
+  let nodes = render({ mode: 'self' })
+  fillSelf(nodes)
+  nodes = render({ mode: 'self' })
+  await submit(nodes)
+  nodes = render({ mode: 'self' })
+  expect(byId(nodes, 'child_birth_date')?.props['aria-invalid']).toBe(true)
+  expect(allText(nodes)).toContain('Ihr Alter passt')
+  expect(allText(nodes)).not.toMatch(/Kind/)
+})

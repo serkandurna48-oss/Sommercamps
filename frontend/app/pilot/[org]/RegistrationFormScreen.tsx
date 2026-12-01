@@ -489,6 +489,10 @@ export default function RegistrationFormScreen({
           const message = outcome.fieldErrors?.[apiField as keyof typeof mapping]
           if (message) fields[field] = message
         }
+        // saasApi words the server's age error for parents; self-bookers are addressed directly.
+        if (self && fields.childBirthDate && /Kind/.test(fields.childBirthDate)) {
+          fields.childBirthDate = 'Ihr Alter passt zum Beginn nicht zur angegebenen Altersgruppe. Bitte prüfen Sie das Geburtsdatum.'
+        }
         setServerFields(fields)
         captureSaasEvent('camp_registration_failed', orgSlug, camp.slug, {
           error_kind: 'api', status_code: outcome.status, fields: Object.keys(fields),

@@ -112,9 +112,9 @@ const JK_ASSETS: ClubAssets = {
     ],
   },
   extras: {
-    // Shop link still open (Serkan, 01.12.2026): set `href` to the https address to show the tile.
+    // External shop at Grinta, link from Serkan (01.12.2026).
     merch: {
-      href: null,
+      href: 'https://app.grinta.eu/jkperformanceacademy/kid/official',
       title: 'Trikots, Hoodies und mehr',
       text: 'Die Kollektion der JK Performance Academy für Training und Alltag.',
       cta: 'Zum Shop',

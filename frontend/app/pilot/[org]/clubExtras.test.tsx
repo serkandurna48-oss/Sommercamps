@@ -43,6 +43,7 @@ it('blendet Merch ohne sicheren https-Link aus', () => {
 
 it('ist nur für JK hinterlegt', () => {
   expect(getClubAssets('jk-performance-academy')?.extras?.video).toBeTruthy()
+  expect(getClubAssets('jk-performance-academy')?.extras?.merch?.href).toBe('https://app.grinta.eu/jkperformanceacademy/kid/official')
   expect(getClubAssets('jk-academy-demo')?.extras?.video).toBeTruthy()
   expect(getClubAssets('ksv-baunatal')?.extras).toBeUndefined()
   expect(getClubAssets('unbekannt')?.extras).toBeUndefined()

@@ -15,7 +15,7 @@ export function safeExternalHref(href: string | null | undefined): string | null
 /** mailto link to a plain single address; anything else (empty, spaces, extra mail headers) gives null. */
 export function contactMailHref(email: string | null | undefined, subject: string): string | null {
   const address = email?.trim() ?? ''
-  if (!/^[^\s@?&,;<>"]+@[^\s@?&,;<>"]+\.[^\s@?&,;<>"]+$/.test(address)) return null
+  if (!/^[^\s@?&,;:<>"#%]+@[^\s@?&,;:<>"#%]+\.[^\s@?&,;:<>"#%]+$/.test(address)) return null
   return `mailto:${address}?subject=${encodeURIComponent(subject)}`
 }
 

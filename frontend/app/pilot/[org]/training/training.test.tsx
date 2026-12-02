@@ -338,4 +338,12 @@ describe('Hinweis „Nur für Mitglieder“ auf den Trainingsseiten', () => {
     expect(list + detail).not.toContain(TAG)
     expect(renderToStaticMarkup(<TrainingOfferFlow org={jkOrg} initialOffer={offer} />)).not.toContain(TAG)
   })
+
+  it('zeigt bei einem anderen Verein mit gleichem Angebots-Slug keinen Hinweis', async () => {
+    vi.mocked(getPublicTrainingOffers).mockResolvedValue([{ ...jkOffer, from_price_member_cents: 10000, from_price_nonmember_cents: 10000 }])
+    const list = renderToStaticMarkup(await TrainingOffersPage({ params: listParams }))
+    expect(list).toContain('/training/fussball-einzeltraining')
+    expect(list).not.toContain(TAG)
+    expect(renderToStaticMarkup(<TrainingOfferFlow org={org} initialOffer={jkOffer} />)).not.toContain(TAG)
+  })
 })

@@ -1,6 +1,6 @@
 import { renderToStaticMarkup } from 'react-dom/server'
 import { expect, it } from 'vitest'
-import ClubExtras, { safeExternalHref } from './ClubExtras'
+import ClubExtras, { contactMailHref, safeExternalHref } from './ClubExtras'
 import { getClubAssets } from './clubAssets'
 
 const video = { title: 'Videobereich', text: 'Trainingsvideos für unsere Spieler.' }
@@ -102,4 +102,17 @@ it('wirbt bei JK für den Videobereich, ohne einen Preis zu nennen', () => {
     expect(jkVideo?.title).toBe('Training für zu Hause')
     expect(`${jkVideo?.title} ${jkVideo?.text} ${jkVideo?.label}`).not.toMatch(/€|Euro|\d/)
   }
+})
+
+it('bleibt ohne Knopftext auch mit Kontaktadresse bei „Bald verfügbar“ ohne Link', () => {
+  const out = html({ video }, 'kontakt@example.org')
+  expect(out).not.toContain('<a ')
+  expect(out).toContain('Bald verfügbar')
+})
+
+it('lehnt Adressen mit Fragment- oder Prozentzeichen ab', () => {
+  for (const email of ['a#b@x.de', 'a@b.de#frag', 'a@b.de%0D%0ABcc:x', 'mailto:a@b.de']) {
+    expect(contactMailHref(email, 'Betreff')).toBeNull()
+  }
+  expect(contactMailHref(' kontakt@example.org ', 'Betreff')).toBe('mailto:kontakt@example.org?subject=Betreff')
 })

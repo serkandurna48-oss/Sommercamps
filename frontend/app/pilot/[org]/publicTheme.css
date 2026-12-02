@@ -4466,6 +4466,9 @@
 .cp-public a.extra-tile:hover .extra-media.has-photo img { transform: scale(1.04); }
 .cp-public .extra-video .extra-media.has-photo { filter: saturate(.55); opacity: 1; }
 .cp-public .extra-video .extra-media.has-photo img { opacity: .6; }
+/* Als Link ("Vormerken lassen") ist die Video-Kachel Werbung: Foto nicht mehr ausgegraut. */
+.cp-public a.extra-video .extra-media.has-photo { filter: none; }
+.cp-public a.extra-video .extra-media.has-photo img { opacity: .85; }
 .cp-public .extra-media.has-photo .extra-play { z-index: 1; background: rgba(11,15,14,.45); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
 .cp-public .extra-body { display: flex; flex: 1; flex-direction: column; align-items: flex-start; gap: 8px; padding: 24px; }
 .cp-public .extra-label { font-size: 13px; font-weight: 600; letter-spacing: .22em; text-transform: uppercase; opacity: .65; }

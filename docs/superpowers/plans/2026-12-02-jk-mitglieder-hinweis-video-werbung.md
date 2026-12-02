@@ -29,5 +29,5 @@
 
 - [x] `npm test`, `npx tsc --noEmit`, `npx eslint` in `frontend`
 - [x] Ansicht lokal gegen Mock-API, 1440×900 und 390×844
-- [ ] Unabhängiger Review
+- [x] Unabhängiger Review (kein Blocker; Testlücken und ausgegrautes Foto der Link-Kachel nachgezogen)
 - [ ] Serkan: Einzeltraining in der Prod-Verwaltung auf 100 € (beide Preise), Athletiktraining archivieren

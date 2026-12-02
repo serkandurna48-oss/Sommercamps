@@ -68,6 +68,12 @@ it('zeigt den Hinweis nur an der hinterlegten Trainingskarte', async () => {
   expect(card).toContain('ab 100 €')
 })
 
+it('reicht die Kontaktadresse des Vereins an die Video-Kachel durch', async () => {
+  const html = await render(org)
+  expect(html).toContain(`href="mailto:kontakt@example.org?subject=${encodeURIComponent('Videobereich: bitte vormerken')}"`)
+  expect(html).toContain('Vormerken lassen')
+})
+
 it('zeigt bei anderen Vereinen keinen Hinweis, auch bei gleichem Angebotsnamen', async () => {
   const html = await render({ ...org, slug: 'testverein', name: 'Testverein' })
   expect(html).toContain('/training/fussball-einzeltraining')

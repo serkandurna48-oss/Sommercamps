@@ -12,14 +12,39 @@ export function safeExternalHref(href: string | null | undefined): string | null
   }
 }
 
+/** mailto link to a plain single address; anything else (empty, spaces, extra mail headers) gives null. */
+export function contactMailHref(email: string | null | undefined, subject: string): string | null {
+  const address = email?.trim() ?? ''
+  if (!/^[^\s@?&,;:<>"#%]+@[^\s@?&,;:<>"#%]+\.[^\s@?&,;:<>"#%]+$/.test(address)) return null
+  return `mailto:${address}?subject=${encodeURIComponent(subject)}`
+}
+
 /**
- * Club extras below the trainings: a merch tile linking to the club's external shop and a
- * "coming soon" tile for the video area. Renders nothing when no tile is visible.
+ * Club extras below the trainings: a merch tile linking to the club's external shop and a tile for
+ * the video area. The video tile is a "coming soon" note, or with a button text and a contact
+ * address an e-mail link to be put on the list. Renders nothing when no tile is visible.
  */
-export default function ClubExtras({ orgName, extras }: { orgName: string; extras?: ClubAssets['extras'] }) {
+export default function ClubExtras({ orgName, extras, contactEmail }: { orgName: string; extras?: ClubAssets['extras']; contactEmail?: string | null }) {
   const merchHref = safeExternalHref(extras?.merch?.href)
   const merch = merchHref ? extras?.merch : undefined
   const video = extras?.video
+  const videoHref = video?.cta ? contactMailHref(contactEmail, video.mailSubject ?? video.title) : null
+  const videoInner = video && (
+    <>
+      <span className={`extra-media${video.imageSrc ? ' has-photo' : ''}`} aria-hidden={video.imageSrc ? undefined : true}>
+        {video.imageSrc && <Image src={video.imageSrc} alt={video.imageAlt ?? ''} unoptimized fill sizes="(min-width: 700px) 50vw, 100vw" style={{ objectFit: 'cover', objectPosition: video.imagePosition ?? 'center' }} />}
+        <span className="extra-play" aria-hidden="true" />
+      </span>
+      <span className="extra-body">
+        <span className="extra-label">{video.label ?? 'Video'}</span>
+        <span className="extra-title">{video.title}</span>
+        <span className="extra-text">{video.text}</span>
+        {videoHref
+          ? <span className="extra-cta">{video.cta}<span className="sr-only"> (öffnet Ihr E-Mail-Programm)</span></span>
+          : <span className="extra-soon">Bald verfügbar</span>}
+      </span>
+    </>
+  )
   if (!merch && !video) return null
   const heading = merch && video ? 'Shop und Videos' : merch ? 'Shop' : 'Videos'
   return (
@@ -50,18 +75,9 @@ export default function ClubExtras({ orgName, extras }: { orgName: string; extra
         )}
         {video && (
           <li>
-            <div className="extra-tile extra-video">
-              <span className={`extra-media${video.imageSrc ? ' has-photo' : ''}`} aria-hidden={video.imageSrc ? undefined : true}>
-                {video.imageSrc && <Image src={video.imageSrc} alt={video.imageAlt ?? ''} unoptimized fill sizes="(min-width: 700px) 50vw, 100vw" style={{ objectFit: 'cover', objectPosition: video.imagePosition ?? 'center' }} />}
-                <span className="extra-play" aria-hidden="true" />
-              </span>
-              <span className="extra-body">
-                <span className="extra-label">Video</span>
-                <span className="extra-title">{video.title}</span>
-                <span className="extra-text">{video.text}</span>
-                <span className="extra-soon">Bald verfügbar</span>
-              </span>
-            </div>
+            {videoHref
+              ? <a className="extra-tile extra-video" href={videoHref}>{videoInner}</a>
+              : <div className="extra-tile extra-video">{videoInner}</div>}
           </li>
         )}
       </ul>

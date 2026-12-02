@@ -1,11 +1,11 @@
 import { renderToStaticMarkup } from 'react-dom/server'
 import { expect, it } from 'vitest'
-import ClubExtras, { safeExternalHref } from './ClubExtras'
+import ClubExtras, { contactMailHref, safeExternalHref } from './ClubExtras'
 import { getClubAssets } from './clubAssets'
 
 const video = { title: 'Videobereich', text: 'Trainingsvideos für unsere Spieler.' }
 const merch = (href: string | null) => ({ href, title: 'Trikots und mehr', text: 'Die Kollektion.', cta: 'Zum Shop' })
-const html = (extras?: Parameters<typeof ClubExtras>[0]['extras']) => renderToStaticMarkup(<ClubExtras orgName="Testverein" extras={extras} />)
+const html = (extras?: Parameters<typeof ClubExtras>[0]['extras'], contactEmail?: string | null) => renderToStaticMarkup(<ClubExtras orgName="Testverein" extras={extras} contactEmail={contactEmail} />)
 
 it('zeigt ohne Kacheln keinen Abschnitt', () => {
   expect(html()).toBe('')
@@ -67,4 +67,52 @@ it('hat für JK Fotos zu Merch und Video hinterlegt', () => {
   const extras = getClubAssets('jk-performance-academy')?.extras
   expect(extras?.merch?.imageSrc).toBe('/jk/slideshow/01.jpg')
   expect(extras?.video?.imageSrc).toBe('/jk/about/04.jpg')
+})
+
+const promoVideo = { ...video, label: 'Video · startet bald', cta: 'Vormerken lassen', mailSubject: 'Videobereich: bitte vormerken' }
+
+it('macht die Video-Kachel mit Knopftext und Kontaktadresse zum Vormerken per E-Mail', () => {
+  const out = html({ video: promoVideo }, 'kontakt@example.org')
+  expect(out.match(/<a /g)).toHaveLength(1)
+  expect(out).toContain(`href="mailto:kontakt@example.org?subject=${encodeURIComponent('Videobereich: bitte vormerken')}"`)
+  expect(out).toContain('Vormerken lassen')
+  expect(out).toContain('Video · startet bald')
+  expect(out).not.toContain('Bald verfügbar')
+  expect(out).not.toContain('target="_blank"')
+})
+
+it('nimmt ohne eigenen Betreff den Titel der Kachel als Betreff', () => {
+  const out = html({ video: { ...video, cta: 'Vormerken lassen' } }, 'kontakt@example.org')
+  expect(out).toContain(`href="mailto:kontakt@example.org?subject=${encodeURIComponent('Videobereich')}"`)
+})
+
+it('bleibt ohne brauchbare Kontaktadresse bei „Bald verfügbar“ ohne Link', () => {
+  for (const email of [undefined, null, '', '   ', 'keine-adresse', 'a@b.de?cc=x@y.de', 'a b@c.de']) {
+    const out = html({ video: promoVideo }, email)
+    expect(out).not.toContain('<a ')
+    expect(out).toContain('Bald verfügbar')
+    expect(out).not.toContain('Vormerken lassen')
+  }
+})
+
+it('wirbt bei JK für den Videobereich, ohne einen Preis zu nennen', () => {
+  for (const slug of ['jk-performance-academy', 'jk-academy-demo']) {
+    const jkVideo = getClubAssets(slug)?.extras?.video
+    expect(jkVideo?.cta).toBe('Vormerken lassen')
+    expect(jkVideo?.title).toBe('Training für zu Hause')
+    expect(`${jkVideo?.title} ${jkVideo?.text} ${jkVideo?.label}`).not.toMatch(/€|Euro|\d/)
+  }
+})
+
+it('bleibt ohne Knopftext auch mit Kontaktadresse bei „Bald verfügbar“ ohne Link', () => {
+  const out = html({ video }, 'kontakt@example.org')
+  expect(out).not.toContain('<a ')
+  expect(out).toContain('Bald verfügbar')
+})
+
+it('lehnt Adressen mit Fragment- oder Prozentzeichen ab', () => {
+  for (const email of ['a#b@x.de', 'a@b.de#frag', 'a@b.de%0D%0ABcc:x', 'mailto:a@b.de']) {
+    expect(contactMailHref(email, 'Betreff')).toBeNull()
+  }
+  expect(contactMailHref(' kontakt@example.org ', 'Betreff')).toBe('mailto:kontakt@example.org?subject=Betreff')
 })

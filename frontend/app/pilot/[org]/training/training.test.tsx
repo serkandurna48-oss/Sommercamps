@@ -308,3 +308,42 @@ describe('Angebotsart als Label', () => {
     expect(none).not.toContain('offer-category')
   })
 })
+
+describe('Hinweis „Nur für Mitglieder“ auf den Trainingsseiten', () => {
+  const jkOrg = { ...org, slug: 'jk-academy-demo', name: 'JK Demo' }
+  const jkOffer = { ...offer, slug: 'fussball-einzeltraining', title: 'Fußball-Einzeltraining' }
+  const TAG = 'data-testid="offer-members-only"'
+
+  it('zeigt den Hinweis in der Angebotsliste nur am hinterlegten Angebot', async () => {
+    vi.mocked(getPublicOrganization).mockResolvedValue(jkOrg)
+    vi.mocked(getPublicTrainingOffers).mockResolvedValue([
+      { ...jkOffer, from_price_member_cents: 10000, from_price_nonmember_cents: 10000 },
+      { ...offer, from_price_member_cents: 3500, from_price_nonmember_cents: 4500 },
+    ])
+    const html = renderToStaticMarkup(await TrainingOffersPage({ params: Promise.resolve({ org: 'jk-academy-demo' }) }))
+    expect(html.match(new RegExp(TAG, 'g'))).toHaveLength(1)
+    expect(html).toContain('Nur für Mitglieder')
+  })
+
+  it('zeigt den Hinweis auf der Angebotsseite vor der Terminwahl', () => {
+    const html = renderToStaticMarkup(<TrainingOfferFlow org={jkOrg} initialOffer={jkOffer} />)
+    expect(html).toContain(TAG)
+    expect(html).toContain('Dieses Angebot ist nur für Mitglieder von JK Demo.')
+    expect(html.indexOf(TAG)).toBeLessThan(html.indexOf('Termin wählen'))
+  })
+
+  it('zeigt ohne Hinterlegung keinen Hinweis', async () => {
+    const list = renderToStaticMarkup(await TrainingOffersPage({ params: listParams }))
+    const detail = renderToStaticMarkup(<TrainingOfferFlow org={org} initialOffer={offer} />)
+    expect(list + detail).not.toContain(TAG)
+    expect(renderToStaticMarkup(<TrainingOfferFlow org={jkOrg} initialOffer={offer} />)).not.toContain(TAG)
+  })
+
+  it('zeigt bei einem anderen Verein mit gleichem Angebots-Slug keinen Hinweis', async () => {
+    vi.mocked(getPublicTrainingOffers).mockResolvedValue([{ ...jkOffer, from_price_member_cents: 10000, from_price_nonmember_cents: 10000 }])
+    const list = renderToStaticMarkup(await TrainingOffersPage({ params: listParams }))
+    expect(list).toContain('/training/fussball-einzeltraining')
+    expect(list).not.toContain(TAG)
+    expect(renderToStaticMarkup(<TrainingOfferFlow org={org} initialOffer={jkOffer} />)).not.toContain(TAG)
+  })
+})

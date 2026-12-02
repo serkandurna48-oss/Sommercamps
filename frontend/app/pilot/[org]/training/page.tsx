@@ -5,6 +5,7 @@ import { notFound } from 'next/navigation'
 import { hasModule } from '../../../lib/orgModules'
 import { fromPriceText } from '../../../lib/trainingFormat'
 import { offerCategoryLabel } from '../../../components/saas/training/trainingLogic'
+import { isMembersOnlyOffer, MEMBERS_ONLY_LABEL } from '../clubAssets'
 import LegalShell from '../LegalShell'
 import PublicLoadError from '../PublicLoadError'
 import { getPublicOrganization, getPublicTrainingOffers } from '../publicData'
@@ -55,6 +56,7 @@ export default async function TrainingOffersPage({ params }: PageProps) {
                 <Link className="tr-card" href={`/pilot/${org.slug}/training/${offer.slug}`}>
                   <span className="d3">{offer.title}</span>
                   {offerCategoryLabel(offer.category) && <span className="tr-badge" data-testid="offer-category">{offerCategoryLabel(offer.category)}</span>}
+                  {isMembersOnlyOffer(org.slug, offer.slug) && <span className="tr-meta" data-testid="offer-members-only"><strong>{MEMBERS_ONLY_LABEL}</strong></span>}
                   <span className="tr-meta">{offer.duration_minutes} Minuten{offer.location ? ` · ${offer.location}` : ''}</span>
                   {offer.description && <span className="tr-meta" style={{ whiteSpace: 'pre-line' }}>{offer.description}</span>}
                   {fromPrice && <span className="tr-price">{fromPrice}</span>}

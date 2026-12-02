@@ -48,8 +48,17 @@ export interface ClubAssets {
   extras?: {
     /** Shown only with an absolute https link; `null` keeps the tile hidden until the shop link is known. */
     merch?: { href: string | null; title: string; text: string; cta: string; imageSrc?: string; imageAlt?: string; imagePosition?: string }
-    video?: { title: string; text: string; imageSrc?: string; imageAlt?: string; imagePosition?: string }
+    /**
+     * Without `cta` the tile is a plain "Bald verfügbar" note. With `cta` (and a contact address of the
+     * club) the whole tile opens an e-mail to the club, so parents can ask to be put on the list.
+     */
+    video?: { title: string; text: string; label?: string; cta?: string; mailSubject?: string; imageSrc?: string; imageAlt?: string; imagePosition?: string }
   }
+  /**
+   * Slugs of training offers shown with a "Nur für Mitglieder" note. A note only: the booking is not
+   * blocked, and the note disappears if the offer's slug changes.
+   */
+  membersOnlyOffers?: readonly string[]
   /** Trainer team shown below the founder/trainer block. */
   team?: {
     label: string
@@ -123,14 +132,21 @@ const JK_ASSETS: ClubAssets = {
       imageAlt: 'Spieler der JK Performance Academy im Trikot der Akademie',
       imagePosition: 'center 30%',
     },
+    // Promotes the video area before it exists (Serkan 02.12.2026). No price here until the
+    // monthly price is final; "Vormerken lassen" opens an e-mail to the club.
     video: {
-      title: 'Videobereich',
-      text: 'Trainingsvideos und Analysen für unsere Spielerinnen und Spieler.',
+      label: 'Video · startet bald',
+      title: 'Training für zu Hause',
+      text: 'Übungen von den JK-Trainern als Video, zum Nachmachen, wann immer es passt. Lassen Sie sich vormerken, wir melden uns zum Start.',
+      cta: 'Vormerken lassen',
+      mailSubject: 'Videobereich: bitte vormerken',
       imageSrc: '/jk/about/04.jpg',
       imageAlt: 'Spieler bei einer Ballübung im Training',
       imagePosition: 'center 40%',
     },
   },
+  // Serkan 02.12.2026: Einzeltraining is for members only (slug from the production page).
+  membersOnlyOffers: ['fussball-einzeltraining'],
   team: {
     label: 'Trainerteam',
     heading: 'Unser Team',
@@ -196,3 +212,10 @@ const ASSETS: Record<string, ClubAssets> = {
 export function getClubAssets(orgSlug: string): ClubAssets | null {
   return ASSETS[orgSlug] ?? null
 }
+
+/** True when the club marks this training offer as "Nur für Mitglieder" (a note, not a booking rule). */
+export function isMembersOnlyOffer(orgSlug: string, offerSlug: string): boolean {
+  return getClubAssets(orgSlug)?.membersOnlyOffers?.includes(offerSlug) ?? false
+}
+
+export const MEMBERS_ONLY_LABEL = 'Nur für Mitglieder'

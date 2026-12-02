@@ -19,7 +19,7 @@ import {
   buildUrlSearch,
   parseUrlFilter,
 } from './campFilterUtils'
-import { getClubAssets } from './clubAssets'
+import { getClubAssets, MEMBERS_ONLY_LABEL } from './clubAssets'
 import AboutSlideshow from './AboutSlideshow'
 import CampFilter from './CampFilter'
 import CampRow from './CampRow'
@@ -722,6 +722,7 @@ export default function ParentFlow({
                       <span className="d3">{offer.title}</span>
                       <span className="tr-tags">
                         {offerCategoryLabel(offer.category) && <span className="tr-badge" data-testid="offer-category">{offerCategoryLabel(offer.category)}</span>}
+                        {clubAssets?.membersOnlyOffers?.includes(offer.slug) && <span className="tr-soon" data-testid="offer-members-only">{MEMBERS_ONLY_LABEL}</span>}
                         {!hasDates && <span className="tr-soon">Termine folgen</span>}
                       </span>
                       <span className="tr-meta">{offerKindLabel[offer.kind] ?? offer.kind} · {offer.duration_minutes} Minuten</span>
@@ -738,7 +739,7 @@ export default function ParentFlow({
         </div>
       )}
 
-      <ClubExtras orgName={org.name} extras={clubAssets?.extras} />
+      <ClubExtras orgName={org.name} extras={clubAssets?.extras} contactEmail={org.contact_email} />
 
       {sponsorPlacement === 'afterTrainings' && sponsorSection}
 

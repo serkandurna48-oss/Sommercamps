@@ -11,6 +11,7 @@ import RegistrationFormScreen from '../RegistrationFormScreen'
 import { participantModeOf } from '../../../lib/participantMode'
 import TrainingDoneScreen from './TrainingDoneScreen'
 import { offerCategoryLabel } from '../../../components/saas/training/trainingLogic'
+import { isMembersOnlyOffer } from '../clubAssets'
 import './trainingPages.css'
 
 type Screen = 'detail' | 'form' | 'done'
@@ -137,6 +138,7 @@ export default function TrainingOfferFlow({ org, initialOffer, initialSessionSlu
         {offer.location && <div className="r"><dt>Ort</dt><dd>{offer.location}</dd></div>}
         {uniformPrice && <div className="r"><dt>Preis</dt><dd>{uniformPrice}</dd></div>}
       </dl>
+      {isMembersOnlyOffer(org.slug, offer.slug) && <p className="note quiet tr-notice" data-testid="offer-members-only" style={{ fontWeight: 600 }}>{`Dieses Angebot ist nur für Mitglieder von ${org.name}.`}</p>}
       <p className="note quiet tr-notice">{`Kostenlose Absage bis 24 h vorher – bitte direkt bei ${org.name} melden.`}</p>
 
       {notice && <div className="note tr-notice" role="status">{notice}</div>}
